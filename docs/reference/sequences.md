@@ -59,9 +59,9 @@ Both steps ran and none failed. `still_running` says the list ended with the gam
         "route": "guest",
         "posted": 1,
         "bytes": 2,
-        "frames": 2,
-        "frame_before": 309,
-        "frame_after": 316,
+        "frames": "<volatile>",
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>",
         "verify": {
           "checked": true,
           "seen": true,
@@ -75,8 +75,8 @@ Both steps ran and none failed. `still_running` says the list ended with the gam
         },
         "session": {"alive": true, "running": true, "altered": true}
       },
-      "frame_before": 309,
-      "frame_after": 316
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
     },
     {
       "op": "send_keys",
@@ -88,9 +88,9 @@ Both steps ran and none failed. `still_running` says the list ended with the gam
         "route": "guest",
         "posted": 1,
         "bytes": 2,
-        "frames": 2,
-        "frame_before": 316,
-        "frame_after": 326,
+        "frames": "<volatile>",
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>",
         "verify": {
           "checked": true,
           "seen": true,
@@ -104,8 +104,8 @@ Both steps ran and none failed. `still_running` says the list ended with the gam
         },
         "session": {"alive": true, "running": true, "altered": true}
       },
-      "frame_before": 316,
-      "frame_after": 326
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
     }
   ],
   "steps_completed": 2,
@@ -448,17 +448,17 @@ The summary says a new log line matched `expect` after the key went in. The line
           "route": "guest",
           "posted": 1,
           "bytes": 2,
-          "frames": 2,
-          "frame_before": 264,
-          "frame_after": 272,
+          "frames": "<volatile>",
+          "frame_before": "<volatile>",
+          "frame_after": "<volatile>",
           "verify": {
             "checked": false,
             "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
           },
           "session": {"alive": true, "running": true, "altered": true}
         },
-        "frame_before": 264,
-        "frame_after": 272
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>"
       }
     ],
     "steps_completed": 1,

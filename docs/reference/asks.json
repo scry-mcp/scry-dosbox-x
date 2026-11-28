@@ -2688,10 +2688,9 @@
     "keys",
     "route",
     "posted",
-    "bytes",
-    "frames"
+    "bytes"
    ],
-   "reads": "\"reaction seen\" means the game wrote a line matching `SERVE$` to its log after the key. One key (`posted`) went in as two scan-code bytes, each a command (`frames`) to the helper inside DOS, the `guest` route.",
+   "reads": "\"reaction seen\" means the game wrote a line matching `SERVE$` to its log after the key. One key (`posted`) went in as two scan-code bytes, each a command to the helper inside DOS, the `guest` route.",
    "arguments": {
     "keys": "The names of the keys to send, in order: at most 64, such as `enter`, `a`, `f1` or `left`.",
     "modifiers": "Keys held around the others: `shift`, `ctrl` (or `control`) and `alt` (or `option`), in any case. Left out, none.",

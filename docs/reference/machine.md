@@ -232,7 +232,7 @@ Call:
 interrupt_vectors(number="0x33")
 ```
 
-Reply, 3 of 7 fields:
+Reply, 3 of 8 fields:
 
 ```json
 {
@@ -274,7 +274,16 @@ INT 33h points at `C402:0010`, inside the memory block at segment 9FFF, which is
     "bios_mem": ["BIOS MEM"],
     "control": ["CPU"]
   },
-  "coverage_note": "read from the debugger's own listings at this stop. `gdt` and `ldt` are absent: the cpu is in real mode, where the debugger reads the interrupt vector table as descriptors. `paging` is absent: paging is off"
+  "coverage_note": "read from the debugger's own listings at this stop. `gdt` and `ldt` are absent: the cpu is in real mode, where the debugger reads the interrupt vector table as descriptors. `paging` is absent: paging is off",
+  "names": [
+    {
+      "field": "vectors[].number",
+      "number": "0x33",
+      "kind": "vector",
+      "name": "mouse driver",
+      "id": "ibm-pc:vector:0x33"
+    }
+  ]
 }
 ```
 

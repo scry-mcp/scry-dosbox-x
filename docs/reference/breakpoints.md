@@ -324,7 +324,7 @@ The first call's:
       "field": "given.number",
       "number": "0x21/0x4C",
       "kind": "call",
-      "name": "exit",
+      "name": "terminate with code",
       "id": "ibm-pc:call:0x21/0x4C"
     }
   ]
@@ -385,7 +385,7 @@ The second call's:
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
-    "note": "terminate with code (0x4C)",
+    "note": "DOS function calls (0x21); terminate with code (0x4C)",
     "note_live": true,
     "symbol": "main_loop",
     "delta": 30

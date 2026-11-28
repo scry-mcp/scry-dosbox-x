@@ -211,7 +211,7 @@
      "field": "given.number",
      "number": "0x21/0x4C",
      "kind": "call",
-     "name": "exit",
+     "name": "terminate with code",
      "id": "ibm-pc:call:0x21/0x4C"
     }
    ]
@@ -285,7 +285,7 @@
      "flow": "call",
      "code_bits": 16,
      "bytes_from": "memory",
-     "note": "terminate with code (0x4C)",
+     "note": "DOS function calls (0x21); terminate with code (0x4C)",
      "note_live": true,
      "symbol": "main_loop",
      "delta": 30
@@ -785,9 +785,9 @@
        "route": "guest",
        "posted": 1,
        "bytes": 2,
-       "frames": 2,
-       "frame_before": 264,
-       "frame_after": 272,
+       "frames": "<volatile>",
+       "frame_before": "<volatile>",
+       "frame_after": "<volatile>",
        "verify": {
         "checked": false,
         "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
@@ -798,8 +798,8 @@
         "altered": true
        }
       },
-      "frame_before": 264,
-      "frame_after": 272
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
      }
     ],
     "steps_completed": 1,
@@ -981,11 +981,20 @@
      "CPU"
     ]
    },
-   "coverage_note": "read from the debugger's own listings at this stop. `gdt` and `ldt` are absent: the cpu is in real mode, where the debugger reads the interrupt vector table as descriptors. `paging` is absent: paging is off"
+   "coverage_note": "read from the debugger's own listings at this stop. `gdt` and `ldt` are absent: the cpu is in real mode, where the debugger reads the interrupt vector table as descriptors. `paging` is absent: paging is off",
+   "names": [
+    {
+     "field": "vectors[].number",
+     "number": "0x33",
+     "kind": "vector",
+     "name": "mouse driver",
+     "id": "ibm-pc:vector:0x33"
+    }
+   ]
   }
  },
  "knowledge_find": {
-  "from": "tests/test_dosbox_x_knowledge.py: the dictionaries of rows read whole, sealed or not; `PYTHONPATH=tools uv run python tests/test_dosbox_x_knowledge.py` writes it",
+  "from": "docs/reference/tour/TRANSCRIPT.md: call 19",
   "call": {
    "kind": "call",
    "key": "0x21/0x4C"
@@ -1480,9 +1489,9 @@
       "route": "guest",
       "posted": 1,
       "bytes": 2,
-      "frames": 2,
-      "frame_before": 309,
-      "frame_after": 316,
+      "frames": "<volatile>",
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>",
       "verify": {
        "checked": true,
        "seen": true,
@@ -1500,8 +1509,8 @@
        "altered": true
       }
      },
-     "frame_before": 309,
-     "frame_after": 316
+     "frame_before": "<volatile>",
+     "frame_after": "<volatile>"
     },
     {
      "op": "send_keys",
@@ -1515,9 +1524,9 @@
       "route": "guest",
       "posted": 1,
       "bytes": 2,
-      "frames": 2,
-      "frame_before": 316,
-      "frame_after": 326,
+      "frames": "<volatile>",
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>",
       "verify": {
        "checked": true,
        "seen": true,
@@ -1535,8 +1544,8 @@
        "altered": true
       }
      },
-     "frame_before": 316,
-     "frame_after": 326
+     "frame_before": "<volatile>",
+     "frame_after": "<volatile>"
     }
    ],
    "steps_completed": 2,
@@ -2423,9 +2432,9 @@
    "route": "guest",
    "posted": 1,
    "bytes": 2,
-   "frames": 2,
-   "frame_before": 316,
-   "frame_after": 326,
+   "frames": "<volatile>",
+   "frame_before": "<volatile>",
+   "frame_after": "<volatile>",
    "verify": {
     "checked": true,
     "seen": true,
@@ -2471,8 +2480,8 @@
    },
    "driver_arrived": true,
    "motion": true,
-   "frame_before": 277,
-   "frame_after": 288,
+   "frame_before": "<volatile>",
+   "frame_after": "<volatile>",
    "verify": {
     "checked": true,
     "seen": true,

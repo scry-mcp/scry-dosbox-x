@@ -37,7 +37,7 @@ Call:
 send_keys(keys=["space"], expect="SERVE$", seconds=10)
 ```
 
-Reply, 7 of 11 fields:
+Reply, 6 of 11 fields:
 
 ```json
 {
@@ -46,12 +46,11 @@ Reply, 7 of 11 fields:
   "keys": ["space"],
   "route": "guest",
   "posted": 1,
-  "bytes": 2,
-  "frames": 2
+  "bytes": 2
 }
 ```
 
-"reaction seen" means the game wrote a line matching `SERVE$` to its log after the key. One key (`posted`) went in as two scan-code bytes, each a command (`frames`) to the helper inside DOS, the `guest` route.
+"reaction seen" means the game wrote a line matching `SERVE$` to its log after the key. One key (`posted`) went in as two scan-code bytes, each a command to the helper inside DOS, the `guest` route.
 
 <details><summary>The whole reply</summary>
 
@@ -64,9 +63,9 @@ Reply, 7 of 11 fields:
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
-  "frame_before": 316,
-  "frame_after": 326,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -296,8 +295,8 @@ The pointer went to the centre of `court`: pixel 240,100 of a 320x200 screen, 48
   },
   "driver_arrived": true,
   "motion": true,
-  "frame_before": 277,
-  "frame_after": 288,
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,

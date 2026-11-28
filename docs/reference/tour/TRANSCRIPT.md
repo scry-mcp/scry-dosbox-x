@@ -2879,7 +2879,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
+  "frames": "<volatile>",
   "polls": "<volatile>",
   "pc": "<volatile>",
   "cpu_mode": "real",
@@ -2975,17 +2975,17 @@ Also attached: image/png.
           "route": "guest",
           "posted": 1,
           "bytes": 2,
-          "frames": 2,
-          "frame_before": 264,
-          "frame_after": 273,
+          "frames": "<volatile>",
+          "frame_before": "<volatile>",
+          "frame_after": "<volatile>",
           "verify": {
             "checked": false,
             "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
           },
           "session": {"alive": true, "running": true, "altered": true}
         },
-        "frame_before": 264,
-        "frame_after": 273
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>"
       }
     ],
     "steps_completed": 1,
@@ -3050,8 +3050,8 @@ Also attached: image/png.
   },
   "driver_arrived": true,
   "motion": true,
-  "frame_before": 278,
-  "frame_after": 289,
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -3124,9 +3124,9 @@ Also attached: image/png.
         "route": "guest",
         "posted": 1,
         "bytes": 2,
-        "frames": 2,
-        "frame_before": 332,
-        "frame_after": 339,
+        "frames": "<volatile>",
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>",
         "verify": {
           "checked": true,
           "seen": true,
@@ -3140,8 +3140,8 @@ Also attached: image/png.
         },
         "session": {"alive": true, "running": true, "altered": true}
       },
-      "frame_before": 332,
-      "frame_after": 339
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
     },
     {
       "op": "send_keys",
@@ -3153,9 +3153,9 @@ Also attached: image/png.
         "route": "guest",
         "posted": 1,
         "bytes": 2,
-        "frames": 2,
-        "frame_before": 339,
-        "frame_after": 350,
+        "frames": "<volatile>",
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>",
         "verify": {
           "checked": true,
           "seen": true,
@@ -3169,8 +3169,8 @@ Also attached: image/png.
         },
         "session": {"alive": true, "running": true, "altered": true}
       },
-      "frame_before": 339,
-      "frame_after": 350
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
     }
   ],
   "steps_completed": 2,
