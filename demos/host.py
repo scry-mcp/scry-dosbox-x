@@ -1,6 +1,5 @@
 """What the demos share: whether this host can start DOSBox-X, what differs between two honest
-runs, a declaration store of each run's own, and the checks more than
-one demo makes."""
+runs, and a declaration store of each run's own."""
 
 from __future__ import annotations
 
@@ -71,11 +70,11 @@ NORMAL_CORE = ["-set", "cpu core=normal"]
 KEPT_ELSEWHERE = {"kept": "it names the repository the program sits in, a directory of the host"}
 
 
-#: Counts an input step reports that depend on when the host delivered the input, not on what
-#: the game did with it.
+#: What an input step reports that depends on when the host delivered the input: the log's
+#: counts, and the frames the key or the pointer went in between.
 INPUT_TIMING = {key: "it depends on when the host delivered the input"
                 for key in ("lines_before", "seen_before_waiting", "lines_total", "lines_written",
-                            "since_mark")}
+                            "since_mark", "frames", "frame_before", "frame_after")}
 
 
 def seen(what: str) -> Any:
