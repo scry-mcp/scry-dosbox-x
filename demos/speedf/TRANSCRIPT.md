@@ -86,6 +86,15 @@ Every call of the run with its reply, in order: 10 calls. `<volatile>` stands fo
   "entry": "BPINT 10 AH=4F",
   "omitted": ["output", "output_chars", "clipped"],
   "how": "detail=True adds what the debugger printed for this command",
+  "names": [
+    {
+      "field": "given.number",
+      "number": "0x10/0x4F",
+      "kind": "call",
+      "name": "vesa vbe",
+      "id": "ibm-pc:call:0x10/0x4F"
+    }
+  ],
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -146,7 +155,7 @@ Every call of the run with its reply, in order: 10 calls. `<volatile>` stands fo
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
-    "note": "vbe get mode info (0x4F)",
+    "note": "video (0x10); vbe get mode info (0x4F)",
     "note_live": true,
     "symbol": "hw_init_video",
     "delta": 14

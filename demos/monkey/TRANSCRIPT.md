@@ -7,15 +7,14 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 ```json
 {
   "shared": true,
-  "background": false,
+  "background": true,
   "display": "<host>",
   "conf": "./tmp/demos/monkey/monkey.conf",
   "cwd": "./tmp/demos/monkey",
   "session_seconds": 1800,
   "program": "D:\\MONKEY.COM",
   "logfile": "./tmp/demos/monkey/monkey-e9.log",
-  "state_dir": "./tmp/demos/monkey/monkey-states",
-  "binary": "<host>"
+  "state_dir": "./tmp/demos/monkey/monkey-states"
 }
 ```
 
@@ -25,7 +24,6 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "status": "ok",
   "pid": "<volatile>",
   "conf": "./tmp/demos/monkey/monkey.conf",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 1800,
@@ -41,7 +39,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "debugger_commands": ["A20", "BPIF", "CAPTURE", "DOSTRACE", "LOADSTATE", "MEMDUMPLIN", "PIC", "PORTINFO", "PRESENCE", "RUNSTATE", "SAVESTATE", "STEPIN", "TAP", "VGAMEMDUMP"],
   "stub": "./src/scry_dosbox_x/guest/SCRY.COM",
   "input_port": "<volatile>",
-  "background": false,
+  "background": true,
   "presence": true,
   "overlay": {"layers": ["edge", "pointer", "record"]},
   "window": "<volatile>",
@@ -3043,7 +3041,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
-    "note": "cdrom driver request (0x15)",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
     "note_live": true,
     "symbol": {"available": false, "why": "no symbol table is loaded"},
     "delta": {"available": false, "why": "no symbol table is loaded"}
@@ -3188,7 +3186,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
-    "note": "cdrom driver request (0x15)",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
     "note_live": true,
     "symbol": {"available": false, "why": "no symbol table is loaded"},
     "delta": {"available": false, "why": "no symbol table is loaded"}
@@ -3333,7 +3331,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
-    "note": "cdrom driver request (0x15)",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
     "note_live": true,
     "symbol": {"available": false, "why": "no symbol table is loaded"},
     "delta": {"available": false, "why": "no symbol table is loaded"}
@@ -4076,25 +4074,22 @@ Also attached: image/png.
 
 ```json
 {
-  "summary": "close: quit, no exit code: the emulator's exit code could not be read",
+  "summary": "close: quit, exit code 0",
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
   "conf": "./tmp/demos/monkey/monkey.conf",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 1800,
   "elapsed_s": "<volatile>",
+  "output_bytes_dropped": "<volatile>",
   "captures": "off",
   "state_dir": "./tmp/demos/monkey/monkey-states",
   "ended_by": "quit",
-  "exit_code": {"available": false, "why": "the emulator's exit code could not be read"},
-  "stdout_tail": {
-    "available": false,
-    "why": "the emulator wrote to a console of its own, which this server does not read (Windows, a build whose debugger draws a screen)"
-  },
-  "errorlog_tail": "0305 \n58: 2b0400 2a1500 2d1801 311b04-341f08 38230c 3b2710 3f2c15 \n60: 2b0400 2c0700 2d0b01 2e0f01-2f1302 301703 311b04 153f3f \n68: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \n70: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \n78: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \n80: 131537 131736 131835 131a34-141c33 141d32 141f31 142030 \n88: 14212f 14222e 14222d 14232c-14242b 14242a 142429 142528 \n90: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \n98: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \na0: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \na8: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \nb0: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \nb8: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \nc0: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \nc8: 153f3f 153f3f 153f3f 153f3f-153f3f 153f3f 153f3f 153f3f \nd0: 3f3f27 3f391f 3f3118 3f2611-3c1d16 382526 3e231f 311c19 \nd8: 342135 350436 271021 1b001b-100010 13001d 0d002a 000038 \ne0: 00191f 00001d 130a00 082a3f-053037 3e3e3e 012719 011000 \ne8: 0f1b00 272600 331c01 350601-2c0301 2e190c 190000 100000 \nf0: 000000 353535 2c2c2c 232323-171717 111111 0c0c0c 3f3d00 \nf8: 2d3a00 1c3500 002613 081500-241a10 221203 1a0d01 3e3e3e \nPRESENCE held frames=3324 pointer=1 output=640x400x32 px_read=0 px_written=0 bytes_presented=0 uploads=254 upload_bytes=2021460 layers=edge,pointer,record\nSDLNET: Closed client TCP listening socket\n--END OF LOG--\n",
+  "exit_code": 0,
+  "omitted": ["stdout_tail", "errorlog_tail"],
+  "how": "close(detail=True) keeps the emulator's last words on a clean quit too; once a close has answered its output is gone (the logfile stays at its path)",
   "draft": "<volatile>",
   "session": "<volatile>"
 }

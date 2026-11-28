@@ -7,14 +7,13 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 ```json
 {
   "shared": true,
-  "background": false,
+  "background": true,
   "display": "<host>",
   "profile": "<host>",
   "symbols": "<host>",
   "flags": ["-set", "cpu core=normal"],
   "capture_video": true,
   "captures_dir": "<host>",
-  "binary": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "cwd": "<host>"
 }
 ```
@@ -25,7 +24,6 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "status": "ok",
   "pid": "<volatile>",
   "conf": "<volatile>",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 14400,
@@ -41,7 +39,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "debugger_commands": ["A20", "BPIF", "CAPTURE", "DOSTRACE", "LOADSTATE", "MEMDUMPLIN", "PIC", "PORTINFO", "PRESENCE", "RUNSTATE", "SAVESTATE", "STEPIN", "TAP", "VGAMEMDUMP"],
   "stub": "./src/scry_dosbox_x/guest/SCRY.COM",
   "input_port": "<volatile>",
-  "background": false,
+  "background": true,
   "presence": true,
   "overlay": {"layers": ["edge", "pointer", "record"]},
   "window": "<volatile>",
@@ -141,9 +139,9 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
-  "frame_before": 719,
-  "frame_after": 726,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -214,9 +212,9 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
-  "frame_before": 730,
-  "frame_after": 748,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -591,9 +589,9 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
-  "frame_before": 1135,
-  "frame_after": 1141,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -655,9 +653,9 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
-  "frame_before": 1281,
-  "frame_after": 1300,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -718,9 +716,9 @@ Also attached: image/png.
   "route": "guest",
   "posted": 2,
   "bytes": 6,
-  "frames": 6,
-  "frame_before": 1442,
-  "frame_after": 1470,
+  "frames": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
   "verify": {
     "checked": true,
     "seen": true,
@@ -748,12 +746,11 @@ Also attached: image/png.
 
 ```json
 {
-  "summary": "close: quit, no exit code: the emulator's exit code could not be read",
+  "summary": "close: quit, exit code 0",
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
   "conf": "<volatile>",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 14400,
@@ -761,12 +758,9 @@ Also attached: image/png.
   "captures": "./tmp/demos/rechip/video",
   "state_dir": "<volatile>",
   "ended_by": "quit",
-  "exit_code": {"available": false, "why": "the emulator's exit code could not be read"},
-  "stdout_tail": {
-    "available": false,
-    "why": "the emulator wrote to a console of its own, which this server does not read (Windows, a build whose debugger draws a screen)"
-  },
-  "errorlog_tail": "6.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3847218124 ms=20927.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3848032057 ms=20929.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3848439023 ms=20930.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3849252956 ms=20932.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3849659923 ms=20933.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3850473856 ms=20935.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3850880825 ms=20936.000002457 frames=1468\nDEBUG: RUNSTATE running cycles=3851694800 ms=20938.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3852101767 ms=20939.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3852915700 ms=20941.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3853322667 ms=20942.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3854136600 ms=20944.000000000 frames=1469\nDEBUG: RUNSTATE running cycles=3854543567 ms=20945.000000000 frames=1469\nDEBUG: RUNSTATE running cycles=3855357501 ms=20947.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3855764468 ms=20948.000002457 frames=1469\nDEBUG: RUNSTATE running cycles=3861369583 ms=20962.000002457 frames=1470\nDEBUG: RUNSTATE running cycles=3861776550 ms=20963.000002457 frames=1470\nPRESENCE held frames=578 pointer=0 output=720x400x32 px_read=0 px_written=0 bytes_presented=0 uploads=1 upload_bytes=1152000 layers=edge,pointer,record\nSDLNET: Closed client TCP listening socket\nStopped capturing video.\n--END OF LOG--\n",
+  "exit_code": 0,
+  "omitted": ["stdout_tail", "errorlog_tail"],
+  "how": "close(detail=True) keeps the emulator's last words on a clean quit too; once a close has answered its output is gone (the logfile stays at its path)",
   "draft": "<volatile>",
   "session": {"alive": false, "running": false, "altered": false}
 }

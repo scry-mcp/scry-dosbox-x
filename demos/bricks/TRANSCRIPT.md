@@ -7,7 +7,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
 ```json
 {
   "shared": true,
-  "background": false,
+  "background": true,
   "display": "<host>",
   "conf": "./tmp/demos/bricks/bricks-capture.conf",
   "cwd": "./demos/bricks",
@@ -16,8 +16,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "logfile": "./tmp/demos/bricks/bricks-e9.log",
   "state_dir": "./tmp/demos/bricks/bricks-states",
   "program": "BRICKS.COM",
-  "captures_dir": "<host>",
-  "binary": "~/.local/state/scry/apps/Scry DOSBox-X.app"
+  "captures_dir": "<host>"
 }
 ```
 
@@ -27,7 +26,6 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "status": "ok",
   "pid": "<volatile>",
   "conf": "./tmp/demos/bricks/bricks-capture.conf",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "10ae0e9fac043b43",
   "watched": true,
   "bound_s": 900,
@@ -43,7 +41,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "debugger_commands": ["A20", "BPIF", "CAPTURE", "DOSTRACE", "LOADSTATE", "MEMDUMPLIN", "PIC", "PORTINFO", "PRESENCE", "RUNSTATE", "SAVESTATE", "STEPIN", "TAP", "VGAMEMDUMP"],
   "stub": "./src/scry_dosbox_x/guest/SCRY.COM",
   "input_port": "<volatile>",
-  "background": false,
+  "background": true,
   "presence": true,
   "overlay": {"layers": ["edge", "pointer", "record"]},
   "window": "<volatile>",
@@ -112,6 +110,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
     "flow": "call",
     "code_bits": 16,
     "bytes_from": "memory",
+    "note": "breakpoint (0x03)",
     "symbol": {"available": false, "why": "no symbol table is loaded"},
     "delta": {"available": false, "why": "no symbol table is loaded"}
   },
@@ -760,7 +759,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
+  "frames": "<volatile>",
   "polls": 16,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -849,7 +848,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
+  "frames": "<volatile>",
   "polls": 20,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -938,7 +937,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 4,
-  "frames": 4,
+  "frames": "<volatile>",
   "polls": 20,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -1104,7 +1103,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
+  "frames": "<volatile>",
   "polls": 6,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -1506,7 +1505,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
+  "frames": "<volatile>",
   "polls": 11,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -1913,7 +1912,7 @@ Also attached: image/png.
   "route": "guest",
   "posted": 1,
   "bytes": 2,
-  "frames": 2,
+  "frames": "<volatile>",
   "polls": 6,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
@@ -2208,12 +2207,11 @@ Also attached: image/png.
 
 ```json
 {
-  "summary": "close: quit, no exit code: the emulator's exit code could not be read",
+  "summary": "close: quit, exit code 0",
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
   "conf": "./tmp/demos/bricks/bricks-capture.conf",
-  "bundle": "~/.local/state/scry/apps/Scry DOSBox-X.app",
   "conf_digest": "10ae0e9fac043b43",
   "watched": true,
   "bound_s": 900,
@@ -2221,12 +2219,9 @@ Also attached: image/png.
   "captures": "off",
   "state_dir": "./tmp/demos/bricks/bricks-states",
   "ended_by": "quit",
-  "exit_code": {"available": false, "why": "the emulator's exit code could not be read"},
-  "stdout_tail": {
-    "available": false,
-    "why": "the emulator wrote to a console of its own, which this server does not read (Windows, a build whose debugger draws a screen)"
-  },
-  "errorlog_tail": "s=924\nDEBUG: RUNSTATE stopped cycles=30573391 ms=11372.098600000 frames=925\nEV of 'EAX EBX ECX EDX ESI EDI EBP ESP EIP CS DS ES FS GS SS EFLAGS CR0' is:\nd05b0004 0 5b0004 3da 580 e46e 91c fffc 53f 8df 8df a000 0 0 8df 7246 10\nBreakpoint list:\n-------------------------------------------------------------------------\n00. FM 000005CB (03)\n01. BPINT 03\nEV of 'PSPSEG' is:\n8df\nDEBUG: Memory dump binary success.\nDEBUG: Memory dump binary success.\nDEBUG: Memory dump binary success.\nDEBUG: RUNSTATE stopped cycles=30573391 ms=11372.098600000 frames=925\nStopped capturing video.\nDEBUG: CAPTURE VIDEO off path=./tmp/demos/bricks/video/bricks_000.avi\nPRESENCE acting frames=510 pointer=1 output=640x400x32 px_read=0 px_written=0 bytes_presented=0 uploads=10 upload_bytes=1080576 layers=edge,pointer,record\nPRESENCE held frames=510 pointer=1 output=640x400x32 px_read=0 px_written=0 bytes_presented=0 uploads=10 upload_bytes=1080576 layers=edge,pointer,record\nEV of 'EAX EBX ECX EDX ESI EDI EBP ESP EIP CS DS ES FS GS SS EFLAGS CR0' is:\nd05b0004 0 5b0004 3da 580 e46e 91c fffc 53f 8df 8df a000 0 0 8df 7246 10\nDEBUG: Memory dump binary success.\nBreakpoint list:\n-------------------------------------------------------------------------\n00. FM 000005CB (03)\n01. BPINT 03\nDEBUG: Breakpoint deletion success.\nBreakpoint list:\n-------------------------------------------------------------------------\n00. BPINT 03\nSDLNET: Closed client TCP listening socket\n--END OF LOG--\n",
+  "exit_code": 0,
+  "omitted": ["stdout_tail", "errorlog_tail"],
+  "how": "close(detail=True) keeps the emulator's last words on a clean quit too; once a close has answered its output is gone (the logfile stays at its path)",
   "draft": "<volatile>",
   "session": {"alive": false, "running": false, "altered": false}
 }
