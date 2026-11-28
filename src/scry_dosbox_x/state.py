@@ -477,7 +477,8 @@ def regpoint_hit(attribution: dict[str, Any]) -> dict[str, Any]:
     ref = attribution["ref"] if attribution.get("by") == "regpoint" else attribution.get("regpoint")
     if not ref:
         return {}
-    return {"regpoint_hit": regpoint.hit(ref, ref, attribution["at"])}
+    return {"regpoint_hit": regpoint.hit(ref, ref, attribution["at"],
+                                         note=regpoint.WAITS_WHILE_HELD)}
 
 
 def cause(attribution: dict[str, Any]) -> str:

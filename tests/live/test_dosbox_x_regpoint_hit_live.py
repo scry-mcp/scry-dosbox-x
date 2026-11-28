@@ -1,4 +1,4 @@
-"""A registerpoint's hit says it stays armed, and it does: the next advance stops again."""
+"""A registerpoint's hit says this emulator waits while the condition already holds."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -15,7 +15,7 @@ pytestmark = pytest.mark.live
 
 
 @REAL_PROGRAM
-def test_a_registerpoint_hit_carries_the_still_armed_note_and_the_next_advance_stops_again(
+def test_a_registerpoint_hit_carries_the_waits_while_held_note_and_a_later_rise_stops(
         tmp_path: Path) -> None:
     _load_seg, cs, _eip = reach_realmode(tmp_path)
     added = cast(dict[str, Any], server.regpoint_add(condition=f"CS=={cs:X}"))
@@ -23,7 +23,7 @@ def test_a_registerpoint_hit_carries_the_still_armed_note_and_the_next_advance_s
     first = cast(dict[str, Any], server.resume(seconds=2))
     hit = first.get("regpoint_hit")
     assert first["status"] == "ok" and hit is not None, first
-    assert hit["note"] == regpoint.STILL_ARMED and hit["condition"] == hit["ref"], hit
+    assert hit["note"] == regpoint.WAITS_WHILE_HELD and hit["condition"] == hit["ref"], hit
     again = cast(dict[str, Any], server.resume(seconds=2))
     assert again["status"] == "ok" and again["verdict"] == "OTHER_STOP", again
     assert again["stop_seq"] > first["stop_seq"], (first["stop_seq"], again["stop_seq"])

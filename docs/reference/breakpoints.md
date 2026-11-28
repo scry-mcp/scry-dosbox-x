@@ -589,7 +589,7 @@ The second call's:
     "ref": "DX==3DA",
     "condition": "DX==3DA",
     "pc": "08DF:00000539",
-    "note": "still armed: a registerpoint stops at every instruction where its condition holds, so the next advance stops again; `declaration_clear(kind=\"regpoint\")` removes it"
+    "note": "still armed: a registerpoint stops as its condition comes true and waits while it already holds, so a resumed machine does not stop again at once; `declaration_clear(kind=\"regpoint\")` removes it"
   },
   "e9": {"lines_total": 1, "truncated": false, "lines": ["Bochs port E9h: HIT 0 7"], "mark": "<volatile>"},
   "stop_seq": 7,

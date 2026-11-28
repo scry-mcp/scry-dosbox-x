@@ -181,7 +181,7 @@ def test_a_registerpoint_stop_carries_a_regpoint_hit_object(
                               "at": "00A7:00000000"})
     got = running.stop_reply(fake)  # type: ignore[arg-type]
     assert got["regpoint_hit"] == {"ref": "AX==1", "condition": "AX==1", "pc": "00A7:00000000",
-                                   "note": regpoint.STILL_ARMED}
+                                   "note": regpoint.WAITS_WHILE_HELD}
     assert got["cause"].startswith("registerpoint AX==1"), "the sentence stays beside the object"
     _attributed(monkeypatch, {"attributed": True, "ref": "a", "by": "address",
                               "at": "00A7:00000000"})
