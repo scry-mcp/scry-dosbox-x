@@ -203,6 +203,10 @@ Reference: REFERENCE.md, Reading and writing.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end machine_map -->
 
 <!-- scry-reference:begin interrupt_vectors -->
@@ -348,6 +352,10 @@ Reference: REFERENCE.md, Reading and writing.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end interrupt_vectors -->
 
 <!-- scry-reference:begin log -->
@@ -501,6 +509,10 @@ Reference: REFERENCE.md, The log.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the logfile DOSBox-X writes and the `DOSTRACE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end log -->
 
 <!-- scry-reference:begin log_wait -->
@@ -647,4 +659,8 @@ Reference: REFERENCE.md, The log.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the logfile DOSBox-X writes and the `DOSTRACE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end log_wait -->

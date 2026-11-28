@@ -129,6 +129,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the conf's comment file.
 <!-- scry-reference:end comment_list -->
 
 <!-- scry-reference:begin comment_write -->
@@ -307,4 +311,8 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it writes the conf's comment file.
 <!-- scry-reference:end comment_write -->

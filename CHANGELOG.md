@@ -4,6 +4,11 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.125.0: every reference entry, and its page on the site, ends with one
+  generated line saying what the tool uses from DOSBox-X and whether our build adds it, so a
+  reader learns how each answer is reached. REFERENCE.md's table of the debugger commands a
+  build may lack is now the inverse view of the same declarations, and `build_check`'s
+  `disables` names the tools a missing command takes away.
 - Pins scry-core 0.124.3: a registerpoint stop's `note` says what this emulator does with a held
   condition, that it waits while the condition already holds and stops when it comes true.
 - Pins scry-core 0.124.2: a disassembled line carries its vector's note on the 68000 and the

@@ -242,6 +242,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end breakpoint_at -->
 
 <!-- scry-reference:begin breakpoint_interrupt -->
@@ -465,6 +469,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `BPINT` debugger command.
 <!-- scry-reference:end breakpoint_interrupt -->
 
 <!-- scry-reference:begin regpoint_add -->
@@ -684,6 +692,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `BPIF` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end regpoint_add -->
 
 <!-- scry-reference:begin watch_add -->
@@ -1015,6 +1027,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `BP` debugger commands and the `TAP` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end watch_add -->
 
 <!-- scry-reference:begin declaration_list -->
@@ -1286,6 +1302,10 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end declaration_list -->
 
 <!-- scry-reference:begin declaration_clear -->
@@ -1396,4 +1416,8 @@ Reference: REFERENCE.md, Breakpoints and watches.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end declaration_clear -->

@@ -120,6 +120,7 @@ from scry_dosbox_x import (
     running,  # noqa: E402
     screen,  # noqa: E402
     sequence,  # noqa: E402
+    standing,  # noqa: E402
     start_symbols,  # noqa: E402
     stepping,  # noqa: E402
     vga,  # noqa: E402
@@ -1847,7 +1848,8 @@ sequence.GATE.check_folds(folds.METHODS)
 #: (`tests/test_dosbox_x_reference_pages.py`).
 REFERENCE = reference.Registry(server=mcp, models=dosbox_replies.MODELS, roster=ROSTER,
                                envelope=dosbox_replies.DosboxEnvelope,
-                               root=Path(__file__).resolve().parents[2])
+                               root=Path(__file__).resolve().parents[2],
+                               emulator="DOSBox-X", standing=standing.STANDS_ON)
 
 
 def _close_held_session() -> None:

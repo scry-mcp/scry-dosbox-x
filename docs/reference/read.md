@@ -110,6 +110,10 @@ tables: `machine_map(sections=["control"])`.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end registers -->
 
 <!-- scry-reference:begin read_memory -->
@@ -214,6 +218,10 @@ machine stopped. An absent or ambiguous symbol is refused.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end read_memory -->
 
 <!-- scry-reference:begin disassemble -->
@@ -375,6 +383,10 @@ Reference: REFERENCE.md, Reading and writing.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end disassemble -->
 
 <!-- scry-reference:begin call_stack -->
@@ -503,6 +515,10 @@ Reference: REFERENCE.md, Reading and writing.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end call_stack -->
 
 <!-- scry-reference:begin memdump -->
@@ -628,6 +644,10 @@ symbol; in protected mode a 16-bit segment, a range past its limit, or no descri
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `MEMDUMPLIN` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end memdump -->
 
 <!-- scry-reference:begin find -->
@@ -740,6 +760,10 @@ Reply: `ref`, `seg_off`, `length`, `span`, `hits` (`SEG:OFF`, at most 400, highe
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end find -->
 
 <!-- scry-reference:begin screen_map_find -->
@@ -862,6 +886,10 @@ Reference: REFERENCE.md, Screen maps.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end screen_map_find -->
 
 <!-- scry-reference:begin screen_map_write -->
@@ -1053,4 +1081,8 @@ Reference: REFERENCE.md, Screen maps.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it writes the screen map file.
 <!-- scry-reference:end screen_map_write -->

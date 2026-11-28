@@ -129,6 +129,10 @@ command disables; omitted when none is missing), `presence_layers` (the layers o
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the build's own bytes.
 <!-- scry-reference:end build_check -->
 
 <!-- scry-reference:begin start -->
@@ -485,6 +489,10 @@ names: Name the numbers a reply shows: a port, interrupt, address or key gets it
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `PRESENCE` and `DOSTRACE` debugger commands, which our build adds to DOSBox-X.
 <!-- scry-reference:end start -->
 
 <!-- scry-reference:begin status -->
@@ -649,6 +657,10 @@ Reference: REFERENCE.md, What every reply carries.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the session's own process.
 <!-- scry-reference:end status -->
 
 <!-- scry-reference:begin window -->
@@ -759,6 +771,10 @@ Reference: REFERENCE.md, The session.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the window DOSBox-X opened.
 <!-- scry-reference:end window -->
 
 <!-- scry-reference:begin close -->
@@ -901,4 +917,8 @@ Reply: `closed`, `ended_by` (`quit`, `killed`, `died`, `none`), `pid` and
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it ends the process DOSBox-X runs in.
 <!-- scry-reference:end close -->

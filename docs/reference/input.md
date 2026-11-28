@@ -229,6 +229,10 @@ Reference: REFERENCE.md, Input and the screen.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end send_keys -->
 
 <!-- scry-reference:begin send_mouse -->
@@ -482,4 +486,8 @@ Reference: REFERENCE.md, Input and the screen.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` and `MEMDUMPLIN` debugger commands, which our build adds to DOSBox-X.
 <!-- scry-reference:end send_mouse -->

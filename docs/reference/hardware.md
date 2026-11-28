@@ -128,6 +128,10 @@ Reference: REFERENCE.md, The machine's hardware.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `PORTINFO` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end port -->
 
 <!-- scry-reference:begin pic -->
@@ -311,6 +315,10 @@ Reference: REFERENCE.md, The machine's hardware.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `PIC` debugger command.
 <!-- scry-reference:end pic -->
 
 <!-- scry-reference:begin a20 -->
@@ -417,4 +425,8 @@ Reference: REFERENCE.md, The machine's hardware.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `A20` debugger command.
 <!-- scry-reference:end a20 -->

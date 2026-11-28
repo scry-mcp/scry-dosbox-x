@@ -13,7 +13,7 @@ from stub_builds import BANNER, build
 
 from scry_dosbox_x import binary as binaries
 from scry_dosbox_x import launch as dlaunch
-from scry_dosbox_x import server
+from scry_dosbox_x import server, standing
 from scry_dosbox_x import session as ds
 
 
@@ -87,14 +87,15 @@ def test_build_check_omits_the_missing_field_when_the_build_has_every_command(
 
 
 def test_every_optional_command_says_what_it_disables() -> None:
-    assert set(binaries.DISABLES) == set(binaries.COMMANDS)
-    assert all(binaries.DISABLES[name] for name in binaries.COMMANDS)
+    needed = standing.needed_by()
+    assert set(needed) == set(binaries.COMMANDS)
+    assert all(needed[name] for name in binaries.COMMANDS)
 
 
 def test_the_recordings_need_runstate_since_their_retraces_run_as_run_for_does() -> None:
     """`record` and `audio_record` run their retraces through `retrace.run_for`, which refuses a
     build without `RUNSTATE`, so `build_check` names them among what that build cannot serve."""
-    assert {"record", "audio_record"} <= set(binaries.DISABLES["RUNSTATE"])
+    assert {"record", "audio_record"} <= set(standing.needed_by()["RUNSTATE"])
 
 
 def test_build_check_judges_the_build_by_its_bytes_and_never_waits_on_helpdebug(

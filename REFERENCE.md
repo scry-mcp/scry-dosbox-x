@@ -405,20 +405,22 @@ Every reading and every command goes to DOSBox-X's debugger over one connection,
 
 Some tools need a debugger command a build may lack. `build_check` and `start` list the ones a build has, in `debugger_commands`. A tool that needs a missing one is refused `no_channel`, naming it, before anything acts.
 
+<!-- scry-standing:begin -->
 | Command | What it gives | Needed by |
 |---|---|---|
-| `RUNSTATE` | Whether the program is stopped, and the frame count behind each stop's `frame` and `perform`'s `until_frame` | `run_to`, `run_for`, `trace`, `screen_wait`, `record`, `audio_record`, `step(mode="over")`, `resume` with `seconds`, input to a stopped machine, any reading after a `resume` |
+| `RUNSTATE` | Whether the program is stopped, and the frame count behind each stop's `frame` and `perform`'s `until_frame` | `run_to`, `run_for`, `trace`, `screen_wait`, `step`, `resume`, `wait`, `stop`, `record`, `audio_record`, `send_keys`, `send_mouse` |
 | `STEPIN` | One instruction run | `step` |
 | `SAVESTATE`, `LOADSTATE` | A saved state | `state_write` |
-| `PRESENCE` | The orange edge, the pointer and the recording mark | the edge, and `start`'s `overlay` |
+| `PRESENCE` | The orange edge, the pointer and the recording mark | `start` |
 | `BPIF` | A stop on a register condition | `regpoint_add` |
-| `VGAMEMDUMP` | Video memory as the card holds it | `screen_view`, `screen_signature` in a planar, unchained or linear mode |
+| `VGAMEMDUMP` | Video memory as the card holds it | `screen_view`, `screen_signature`, `series_capture`, `snapshot` |
 | `CAPTURE` | A sound or video capture between stops | `record`, `audio_record` |
-| `TAP` | Reads and writes logged without stopping | `watch_add` with `mode` `count` or `capture` |
+| `TAP` | Reads and writes logged without stopping | `watch_add` |
 | `PORTINFO` | Which accesses of a port reach a device | `port` |
-| `DOSTRACE` | Every INT 21h, into a file | `log` and `log_wait` on `dos`, `start(dos_calls=True)` |
+| `DOSTRACE` | Every INT 21h, into a file | `start`, `log`, `log_wait` |
 | `PIC`, `A20` | The interrupt controllers, the A20 line | `pic`, `a20` |
-| `MEMDUMPLIN` | Memory by linear address | reads by linear address, `send_mouse` in protected mode |
+| `MEMDUMPLIN` | Memory by linear address | `memdump`, `send_mouse` |
+<!-- scry-standing:end -->
 
 Without `RUNSTATE` a session still starts. Every reading answers at the stop `start` leaves, and input, breakpoints and `snapshot` work. `resume` with no `seconds` lets the program run, saying nothing will tell when it stops; `stop` brings it back.
 

@@ -149,6 +149,10 @@ Reference: REFERENCE.md, Media files.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end palette -->
 
 <!-- scry-reference:begin screen_view -->
@@ -345,6 +349,10 @@ Reference: REFERENCE.md, Media files.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `VGAMEMDUMP` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end screen_view -->
 
 <!-- scry-reference:begin screen_signature -->
@@ -469,4 +477,8 @@ Reference: REFERENCE.md, Media files.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `VGAMEMDUMP` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end screen_signature -->

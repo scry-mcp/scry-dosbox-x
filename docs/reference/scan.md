@@ -190,4 +190,8 @@ Reference: REFERENCE.md, Reading and writing.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `MEMFIND` debugger command.
 <!-- scry-reference:end scan -->

@@ -240,6 +240,10 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end run_to -->
 
 <!-- scry-reference:begin run_for -->
@@ -400,6 +404,10 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end run_for -->
 
 <!-- scry-reference:begin trace -->
@@ -649,6 +657,10 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the CPU log and the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end trace -->
 
 <!-- scry-reference:begin screen_wait -->
@@ -854,6 +866,10 @@ Reference: REFERENCE.md, Input and the screen.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end screen_wait -->
 
 <!-- scry-reference:begin step -->
@@ -1036,6 +1052,10 @@ stands, and no later step is sent. For longer runs `run_to`.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own the `STEPIN` debugger command and the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end step -->
 
 <!-- scry-reference:begin resume -->
@@ -1221,6 +1241,10 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end resume -->
 
 <!-- scry-reference:begin wait -->
@@ -1329,6 +1353,10 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end wait -->
 
 <!-- scry-reference:begin stop -->
@@ -1465,4 +1493,8 @@ Reference: REFERENCE.md, Running and stopping.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end stop -->

@@ -146,6 +146,10 @@ an AVI `riff_avi`, `avi_frames`, a WAV `samples`, `channels`, `sample_rate_hz`, 
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the files the session wrote.
 <!-- scry-reference:end captures -->
 
 <!-- scry-reference:begin capture_frame -->
@@ -258,6 +262,10 @@ Reply: `path`, `bytes`, `sha256`, `capture_path`, `frame`.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the capture the session wrote.
 <!-- scry-reference:end capture_frame -->
 
 <!-- scry-reference:begin series_capture -->
@@ -404,6 +412,10 @@ Reference: REFERENCE.md, Media files.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `VGAMEMDUMP` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end series_capture -->
 
 <!-- scry-reference:begin snapshot -->
@@ -511,6 +523,10 @@ Reply: `route`, `path`, `bytes`, `sha256`.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands and the `VGAMEMDUMP` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end snapshot -->
 
 <!-- scry-reference:begin record -->
@@ -731,6 +747,10 @@ Reference: REFERENCE.md, Input and the screen.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `CAPTURE` debugger command, which our build adds to DOSBox-X and the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end record -->
 
 <!-- scry-reference:begin audio_record -->
@@ -963,4 +983,8 @@ Reference: REFERENCE.md, Input and the screen.
 ```
 
 </details>
+
+### Built on
+
+It stands on the `CAPTURE` debugger command, which our build adds to DOSBox-X and the `RUNSTATE` debugger command, which our build adds to DOSBox-X.
 <!-- scry-reference:end audio_record -->

@@ -129,6 +129,10 @@ Reply: `register`, `regs`, `value`, `readback` (both `0x` at the register's widt
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end set_register -->
 
 <!-- scry-reference:begin write -->
@@ -245,6 +249,10 @@ Reply: `ref`, `seg_off`, `bytes_written`, `readback`, `verified`.
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end write -->
 
 <!-- scry-reference:begin debug -->
@@ -352,4 +360,8 @@ Refused `bad_argument`: a command that lets the guest run (`RUN`, `VRT`, `RUNWAT
 ```
 
 </details>
+
+### Built on
+
+It stands on DOSBox-X's own debugger commands.
 <!-- scry-reference:end debug -->

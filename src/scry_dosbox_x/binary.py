@@ -36,24 +36,24 @@ DEBUGGER_MARK = b"Debugger command not recognized"
 #: Commands a build may lack, found as the parser's NUL-bounded literals, not the help text's.
 COMMANDS = ("RUNSTATE", "STEPIN", "SAVESTATE", "LOADSTATE", "PRESENCE", "VGAMEMDUMP", "BPIF",
             "CAPTURE", "TAP", "PORTINFO", "DOSTRACE", "PIC", "A20", "MEMDUMPLIN")
-#: The tools a build without the command cannot serve, as REFERENCE.md's command table says.
-DISABLES = {
-    "RUNSTATE": ("run_to", "run_for", "trace", "screen_wait", "record", "audio_record",
-                 "step (mode over)", "resume (with a bound)", "input to a stopped machine",
-                 "readings after a release"),
-    "STEPIN": ("step",),
-    "SAVESTATE": ("state_write",),
-    "LOADSTATE": ("state_write",),
-    "PRESENCE": ("the presence edge and overlay",),
-    "VGAMEMDUMP": ("screen_view and screen_signature in a planar, unchained or linear mode",),
-    "BPIF": ("regpoint_add",),
-    "CAPTURE": ("record", "audio_record"),
-    "TAP": ("watch_add (mode count or capture)",),
-    "PORTINFO": ("port",),
-    "DOSTRACE": ("log and log_wait on the dos channel", "start (dos_calls)"),
-    "PIC": ("pic",),
-    "A20": ("a20",),
-    "MEMDUMPLIN": ("reads by linear address", "send_mouse steering a protected-mode pointer"),
+#: The commands this build adds to DOSBox-X's debugger.
+OURS = frozenset({"RUNSTATE", "SAVESTATE", "LOADSTATE", "PRESENCE", "VGAMEMDUMP", "BPIF",
+                  "CAPTURE", "TAP", "PORTINFO", "DOSTRACE", "MEMDUMPLIN"})
+#: What each command gives, as REFERENCE.md's table says it.
+GIVES = {
+    "RUNSTATE": "Whether the program is stopped, and the frame count behind each stop's `frame` "
+                "and `perform`'s `until_frame`",
+    "STEPIN": "One instruction run",
+    "SAVESTATE": "A saved state",
+    "PRESENCE": "The orange edge, the pointer and the recording mark",
+    "BPIF": "A stop on a register condition",
+    "VGAMEMDUMP": "Video memory as the card holds it",
+    "CAPTURE": "A sound or video capture between stops",
+    "TAP": "Reads and writes logged without stopping",
+    "PORTINFO": "Which accesses of a port reach a device",
+    "DOSTRACE": "Every INT 21h, into a file",
+    "PIC": "The interrupt controllers, the A20 line",
+    "MEMDUMPLIN": "Memory by linear address",
 }
 #: Bare names a release also carries for something else: found by a literal only the command has.
 USAGE_MARKS = {name: b"\0DEBUG: " + name.encode() + b" usage: " for name in ("CAPTURE", "TAP")}
@@ -138,5 +138,8 @@ def presence_layers(found: list[str]) -> list[ov.Layer]:
 
 def debugger_commands_missing(found: list[str]) -> list[dict[str, object]]:
     """Each of `COMMANDS` not in `found`, with the tools it takes away."""
-    return [{"command": name, "disables": list(DISABLES[name])}
+    # `standing` reads this module.
+    from scry_dosbox_x import standing
+    needed = standing.needed_by()
+    return [{"command": name, "disables": list(needed[name])}
             for name in COMMANDS if name not in found]

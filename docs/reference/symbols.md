@@ -228,6 +228,10 @@ Reference: REFERENCE.md, Names for addresses.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the symbol file the toolchain wrote.
 <!-- scry-reference:end symbols_load -->
 
 <!-- scry-reference:begin symbols_find -->
@@ -390,4 +394,8 @@ by address, the symbol's fields and `delta`. INVALID: no table.
 ```
 
 </details>
+
+### Built on
+
+It stands on nothing in the emulator: it reads the table `symbols_load` kept.
 <!-- scry-reference:end symbols_find -->
