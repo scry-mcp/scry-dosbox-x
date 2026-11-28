@@ -132,6 +132,14 @@ uv run python -m scry_core.reference scry_dosbox_x.server:REFERENCE --write \
   arguments. A demo's call serves too, and so does a step of a `perform`.
 - One tool needs what Bricks lacks: `guest_file`, which reads a file the program wrote. Its example comes from a
   run of the live test script, and `--examples` keeps the one it has.
+- `knowledge_find`'s example is the reply over the dictionaries of rows read whole, so the
+  entry shows an entry before any is sealed. The tour also calls the tool, and the first call
+  wins; write it back from the test that compares it and rebuild the pages:
+
+  ```sh
+  PYTHONPATH=tools uv run python tests/test_dosbox_x_knowledge.py
+  uv run python -m scry_core.reference scry_dosbox_x.server:REFERENCE --write
+  ```
 
 To replace one of those, add that run's `transcript.jsonl` to `--examples`. Each `--mark`
 spells one of that computer's directories the way the committed examples do:
