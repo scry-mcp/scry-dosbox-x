@@ -1028,7 +1028,8 @@ def record(frames: int, dest: str = "", seconds: Annotated[float, vocab.WAIT_BOU
 
     {RECORD_ARGS}
 
-    One frame is written per retrace, but none for the first from the stop `start` leaves.
+    One frame is written per retrace, but a run can write none for its first. The run from the
+    stop `start` leaves is one.
     {RECORD_CUT} A capture that could not be turned off is `ended: false`, no `path`, and
     records until `close`.
 
@@ -1130,7 +1131,7 @@ def breakpoint_interrupt(number: judges.NumberArg, ah: judges.NumberArg | None =
 
     Reply: `ref` (e.g. `BPINT 21 AH=4B`, what `declaration_clear` takes), `stored`,
     `already_stored`, `armed`, `state` (while the guest runs), `entry` (once armed);
-    with `detail=True` also `output`.
+    with `detail=True` also `output`, `output_chars` and `clipped`.
 
     Reference: REFERENCE.md, Breakpoints and watches.
     """
@@ -1260,7 +1261,8 @@ def comment_write(method: Annotated[str, vocab.enum(tuple(folds.COMMENT))], ref:
     `add`, `delete` and `load` need the machine stopped. Refused: an argument the method
     does not take, a misshapen `ref` or `text`, a `save` `dest` that is the declaration store's
     file, compared without regard to case on any volume (`bad_argument`), a name defined twice
-    (`ambiguous_ref`), an unknown `ref` (`unknown_ref`), an unwritable store (`host_failed`).
+    (`ambiguous_ref`), a `delete` `ref` matching no comment (`unknown_ref`), an unwritable store
+    (`host_failed`).
 
     Reference: REFERENCE.md, Breakpoints and watches.
     """
@@ -1395,9 +1397,9 @@ def screen_view(mode: Annotated[str, vocab.enum(by_pens.MODES)] = "render",
 @tool("Signature of the screen", summary=one_line.screen_signature, read_only=True,
       replay=("signature",))
 def screen_signature(crop: list[int] | None = None) -> dict[str, Any]:
-    """One hex string for what is on screen or on `crop` `[x, y, width, height]`: the `scry-sig/1`
-    signature of a series row (text cells by byte and colours, 256-colour pixels by DAC colour;
-    no cursor). Reads what `screen_view` reads.
+    """One hex string for what is on screen or on `crop` `[x, y, width, height]`: a `scry-sig/1`
+    signature in the same format as a series row's (text cells by byte and colours, 256-colour
+    pixels by DAC colour; no cursor). Reads what `screen_view` reads.
 
     Reply: `signature`, `kind`, `width`, `height`, `crop`, `vga_mode`. Refusals as
     `screen_view`, `dest` and `scale` aside.
@@ -1472,8 +1474,8 @@ def series_capture(at_frames: list[int] | None = None, first: int | None = None,
     `[x, y, w, h]`. `dest`: new directory, kept after `close`.
 
     Reply: `manifest`, `count`, `first`, `last`, `distinct`, `kept_after_close`, `capture_path`,
-    `crop`. Refused: `bad_argument` (frame, crop, `dest`), `no_channel` (no `capture_video`),
-    `unexpected_answer` (no capture), `host_failed` (no `ffmpeg`).
+    `crop`. Refused: `bad_argument` (frame, crop, `dest`), `no_channel` (no `capture_path` and
+    no `capture_video`), `unexpected_answer` (no capture), `host_failed` (no `ffmpeg`).
 
     Reference: REFERENCE.md, Media files.
     """
@@ -1503,9 +1505,9 @@ def breakpoint_at(ref: str, by: Annotated[str, vocab.enum(checks.BREAKPOINT_BY)]
     choice), `symbol` or `address`, which is how the ref is read.
 
     Refused: a name matching several symbols; an address another declaration holds, naming it; one
-    ref under the other role. On a dynamic cpu core, or `auto` (protected-mode code runs dynamic),
-    which can pass over it inside a compiled block, `note` says so. A symbol absent from this
-    build is stored `unresolved`.
+    ref under the other role (`bad_argument`). On a dynamic cpu core, or `auto` (protected-mode
+    code runs dynamic), which can pass over it inside a compiled block, `note` says so. A symbol
+    absent from this build is stored `unresolved`.
 
     Reply: `ref`, `role`, `stored`, `already_stored`, `armed`, `entry` (once armed), `state`
     (`armed`, `counted` for a control, `unresolved`, `unarmable`, `pending` while the guest runs),
@@ -1580,17 +1582,17 @@ def watch_add(ref: str, mode: Annotated[str, vocab.enum(dec.WATCH_MODES)], lengt
     reads its bytes back (`holding`, or `not_held` when something ran past it), and a stored
     freeze is not armed again at `start` or `symbols_load`, where its bytes hold other values.
 
-    Refused: one ref declared two ways; a length over the ceiling; a pointer base the table
-    lacks; a count, capture or freeze through a pointer or on a running machine (`not_stopped`);
-    a count or capture with no `TAP`, a freeze with no heavy debugger (`no_channel`); a freeze
-    on an offset already frozen (`ambiguous_ref`); a write capture with no `trigger`; `trigger`
-    or `trigger_type` on another mode.
+    Refused: one ref declared two ways (`bad_argument`); a length over the ceiling; a pointer
+    base the table lacks; a count, capture or freeze on a running machine (`not_stopped`), or
+    through a pointer; a count or capture with no `TAP`, a freeze with no heavy debugger
+    (`no_channel`); a freeze on an offset already frozen (`ambiguous_ref`); a write capture with
+    no `trigger`; `trigger` or `trigger_type` on another mode.
 
     Reply: `ref`, `by`, `mode`, `fmt`, `length`, `stored`, `already_stored`, `state` (`evaluated`,
     `unresolved`, `unarmable`, `null_pointer`, `pending`, `armed`), `armed`, `pointer` (a pointer
     `ref`), `entry` (once armed), `caveat` (protected mode); a count or capture's `tally_id`,
-    `addr`, `trigger`, `trigger_addr`, `trigger_type`; a freeze's `addr`, `entries`, `frozen_hex`;
-    its account is `declaration_list`'s.
+    `addr`, `trigger`, `trigger_addr`, `trigger_type`; a change's or a freeze's `entries`; a
+    freeze's `addr`, `frozen_hex`; its account is `declaration_list`'s.
 
     Reference: REFERENCE.md, Breakpoints and watches.
     """
@@ -1692,12 +1694,12 @@ def send_mouse(x: Annotated[int, vocab.bounds(0, inputs.MAX_COORD)] | None = Non
 def guest_file(path: str) -> dict[str, Any]:
     """What the guest left at `path`, a host file `start(guest_files=)` fingerprinted before
     the emulator booted: `absent`, `empty`, `unchanged` (the bytes and time from before the
-    run) or `written`. Reads the host's file, so it answers with the guest running or after
-    `close`.
+    run), `written`, or `unreadable` (the host cannot read what is there now). Reads the
+    host's file, so it answers with the guest running or after `close`.
 
     Reply: `path`, `state`, `bytes`, `sha256`, `before` (`exists`, `bytes`, `sha256`),
-    `same_bytes` (written again with the bytes it held). INVALID `readback_refused` on the
-    first three, which hand nothing back; a path `start` did not name is refused.
+    `same_bytes` (written again with the bytes it held). INVALID `readback_refused` on every
+    state but a written one, which hands nothing back; a path `start` did not name is refused.
 
     Reference: REFERENCE.md, Files inside DOS.
     """
@@ -1721,8 +1723,10 @@ def captures() -> dict[str, Any]:
 @tool("Extract a frame to a file", summary=one_line.capture_frame, replay="drop", names_file="dest")
 def capture_frame(frame: int, dest: str, capture_path: str = "") -> dict[str, Any]:
     """Frame `frame` of a capture written to `dest` as PNG; `capture_path` defaults to the
-    largest. Needs `ffmpeg`, `capture_video`. Refused: `%` anywhere in `dest` (no numbering
-    pattern is expanded: name the one file), an existing `dest`, a frame past the end.
+    largest. Needs `ffmpeg`, and `capture_video` only when no `capture_path` is given. Refused:
+    `%` anywhere in `dest` (no numbering pattern is expanded: name the one file), an existing
+    `dest`, no `capture_path` in a session not started with `capture_video` or whose video is not
+    written yet, a frame past the end.
 
     Reply: `path`, `bytes`, `sha256`, `capture_path`, `frame`.
     """

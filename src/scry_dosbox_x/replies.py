@@ -42,11 +42,11 @@ class BreakpointAtReply(DosboxEnvelope, total=False):
 class BreakpointInterruptReply(DosboxEnvelope, total=False):
     already_stored: Annotated[bool, OmitEmpty]
     armed: Required[bool]
-    clipped: bool
+    clipped: Annotated[bool, When("with `detail=True`")]
     entry: Annotated[str, When("once armed")]
     ref: Required[str]
     output: Annotated[str, When("with `detail=True`")]
-    output_chars: int
+    output_chars: Annotated[int, When("with `detail=True`")]
     state: Annotated[str, When("while the guest runs")]
     stored: Required[bool]
 
@@ -713,7 +713,7 @@ class WatchAddReply(DosboxEnvelope, total=False):
     by: str
     caveat: Annotated[str, When("protected mode")]
     command: str
-    entries: Annotated[list[Any], When("a freeze's")]
+    entries: Annotated[list[Any], When("a change's or a freeze's")]
     entry: Annotated[str, When("once armed")]
     fmt: str
     frozen_hex: Annotated[str, When("a freeze's")]

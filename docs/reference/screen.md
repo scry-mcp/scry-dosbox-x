@@ -458,9 +458,9 @@ A text cell is its code page 437 byte, then its foreground and background colour
 <details><summary>The contract your client receives</summary>
 
 ```text
-One hex string for what is on screen or on `crop` `[x, y, width, height]`: the `scry-sig/1`
-signature of a series row (text cells by byte and colours, 256-colour pixels by DAC colour;
-no cursor). Reads what `screen_view` reads.
+One hex string for what is on screen or on `crop` `[x, y, width, height]`: a `scry-sig/1`
+signature in the same format as a series row's (text cells by byte and colours, 256-colour
+pixels by DAC colour; no cursor). Reads what `screen_view` reads.
 
 Reply: `signature`, `kind`, `width`, `height`, `crop`, `vga_mode`. Refusals as
 `screen_view`, `dest` and `scale` aside.

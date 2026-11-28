@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 from dosbox_x_server_support import install
+from scry_core import reply_schema
 from scry_core.reply_contract import Invalid
 
 from scry_dosbox_x import guest_files as guest
@@ -69,6 +70,21 @@ def test_the_same_bytes_written_again_are_written_and_say_so(tmp_path: Path) -> 
     os.utime(out, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
     got = _judged(out)
     assert got["state"] == "written" and got["same_bytes"] is True, got
+
+
+def test_a_file_the_host_cannot_read_is_unreadable_and_says_why_in_its_message(
+        tmp_path: Path) -> None:
+    """A name the program made a directory of is `unreadable`: the refusal answers, with the
+    host's reason in `message` and no `why` field, which a refusal may not carry."""
+    out = tmp_path / "OUT.TXT"
+    out.write_bytes(b"SCRY")
+    _taken(out)
+    out.unlink()
+    out.mkdir()
+    got = _judged(out)
+    assert got["status"] == "INVALID" and got["state"] == "unreadable", got
+    assert "why" not in got and "cannot read what is there" in got["message"], got
+    reply_schema.check("guest_file", got)
 
 
 def test_a_path_start_did_not_fingerprint_is_refused(tmp_path: Path) -> None:

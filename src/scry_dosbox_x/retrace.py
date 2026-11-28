@@ -527,7 +527,8 @@ def _expired(session: ds.Session, watched: Watched, every: int, seconds: float, 
     if out:
         STATE.retrace_pending = pending
     sampled = ("" if not every else
-               f", judged every {every} retraces, so a screen shorter than that is passed over")
+               f", judged every {counted(every, 'frame')}, so a screen shorter than that is "
+               "passed over")
     # THE SAME FIELDS AS A FOUND WAIT, `already` included and false: a bound that ran out is
     # a wait nothing answered before a frame ran.
     base: dict[str, Any] = {
@@ -535,7 +536,7 @@ def _expired(session: ds.Session, watched: Watched, every: int, seconds: float, 
         "sampled_every": every, **watched.state(),
         "retrace_pending": STATE.retrace_pending,
         "waited_s": round(time.monotonic() - began, 1),
-        "note": f"{watched.said} was not found in {counted(polls, 'retrace')} within "
+        "note": f"{watched.said} was not found in {counted(polls, 'frame')} within "
                 f"{seconds:g} s{sampled}{watched.why()}"
                 + (f"; {PENDING_NOTE}" if pending else "")}
     if not (polls or out):

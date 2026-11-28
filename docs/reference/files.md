@@ -492,12 +492,12 @@ A file your computer cannot read, such as a name the program made a directory of
 ```text
 What the guest left at `path`, a host file `start(guest_files=)` fingerprinted before
 the emulator booted: `absent`, `empty`, `unchanged` (the bytes and time from before the
-run) or `written`. Reads the host's file, so it answers with the guest running or after
-`close`.
+run), `written`, or `unreadable` (the host cannot read what is there now). Reads the
+host's file, so it answers with the guest running or after `close`.
 
 Reply: `path`, `state`, `bytes`, `sha256`, `before` (`exists`, `bytes`, `sha256`),
-`same_bytes` (written again with the bytes it held). INVALID `readback_refused` on the
-first three, which hand nothing back; a path `start` did not name is refused.
+`same_bytes` (written again with the bytes it held). INVALID `readback_refused` on every
+state but a written one, which hands nothing back; a path `start` did not name is refused.
 
 Reference: REFERENCE.md, Files inside DOS.
 ```

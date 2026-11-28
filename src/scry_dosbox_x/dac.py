@@ -118,7 +118,8 @@ def palette(session: ds.Session, first: int, count: int, scale: int, dest: Path 
     return {"entries": len(entries), "first": first, "count": len(chosen),
             "colors": [color(e) for e in chosen], "rgb": chosen,
             "bits": DAC_BITS, "pel_mask": dac.get("pel_mask"),
-            # No recorder: `captures` lists the emulator's own recordings only.
+            # No recorder here: `captures` lists this swatch through the tool's `image`
+            # (`captures.WRITERS`).
             "image": picture.publish(swatch, scale, dest, scratch, "palette", clear=clear)}
 
 

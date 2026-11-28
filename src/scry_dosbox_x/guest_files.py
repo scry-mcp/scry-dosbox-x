@@ -2,7 +2,7 @@
 a result back (`PROG.EXE > OUT.TXT`). Each file `start(guest_files=)` names is fingerprinted
 before the emulator boots, so `guest_file` and `close` can tell the three failures a bare
 existence test lets through: absent, empty, and unchanged since before the run
-(`docs/reference/files.md`, The guest's files)."""
+(`docs/reference/files.md`, Files inside DOS)."""
 
 from __future__ import annotations
 
@@ -118,9 +118,12 @@ def guest_file(path: str) -> dict[str, Any]:
                             "not write it",
                "unreadable": f"the host cannot read what is there ({found.get('why')})"}[
                    found["state"]]
+        # A refusal's prose lives in `message`: `why` is a reply field the contract refuses on
+        # one, so `unreadable`'s reason goes there with the rest of the sentence.
+        refused = {k: v for k, v in found.items() if k != "why"}
         return st.reply(status="INVALID", code="readback_refused",
                         message=f"{asked}: {why}. A file a DOS program still holds open may sit "
-                                "in the emulator's buffer until it is closed", **found)
+                                "in the emulator's buffer until it is closed", **refused)
     return st.reply(**found)
 
 

@@ -1640,6 +1640,7 @@ def test_each_frame_reads_where_the_page_lies_and_the_cursor_listing_once(
     r = cast(dict[str, Any], server.screen_wait(text="NEVER ON SCREEN", seconds=0.5))
     assert r["status"] == "ok" and r["verdict"] == "TIMEOUT", r
     assert r["polls"] == 3 and "BREAK" in machine.sent and len(machine.dumps) == 4, r
+    assert "in 3 frames" in r["note"] and "3 retraces" not in r["note"], r["note"]
     assert machine.asked.count("VGA CRTC") == 1
     for each in ("VGA MODE", "VGA DRAW", "VGA GC", "CPU"):
         assert machine.asked.count(each) == len(machine.dumps), each
@@ -2363,4 +2364,5 @@ def test_a_sampled_wait_judges_every_nth_retrace_and_says_the_step(tmp_path: Pat
     r = cast(dict[str, Any], server.screen_wait(text="NEVER ON SCREEN", every=3, seconds=0.5))
     assert r["status"] == "ok" and r["verdict"] == "TIMEOUT", r
     assert r["sampled_every"] == 3 and r["polls"] == 3, r
+    assert "judged every 3 frames" in r["note"], r["note"]
     assert len(machine.dumps) == 2, "the opening judge and one after the three retraces"

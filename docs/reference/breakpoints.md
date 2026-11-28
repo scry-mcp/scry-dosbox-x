@@ -230,9 +230,9 @@ Declare a code breakpoint at a symbol or `SEG:OFF`, as a `stop` (armed if it can
 choice), `symbol` or `address`, which is how the ref is read.
 
 Refused: a name matching several symbols; an address another declaration holds, naming it; one
-ref under the other role. On a dynamic cpu core, or `auto` (protected-mode code runs dynamic),
-which can pass over it inside a compiled block, `note` says so. A symbol absent from this
-build is stored `unresolved`.
+ref under the other role (`bad_argument`). On a dynamic cpu core, or `auto` (protected-mode
+code runs dynamic), which can pass over it inside a compiled block, `note` says so. A symbol
+absent from this build is stored `unresolved`.
 
 Reply: `ref`, `role`, `stored`, `already_stored`, `armed`, `entry` (once armed), `state`
 (`armed`, `counted` for a control, `unresolved`, `unarmable`, `pending` while the guest runs),
@@ -459,7 +459,7 @@ runs.
 
 Reply: `ref` (e.g. `BPINT 21 AH=4B`, what `declaration_clear` takes), `stored`,
 `already_stored`, `armed`, `state` (while the guest runs), `entry` (once armed);
-with `detail=True` also `output`.
+with `detail=True` also `output`, `output_chars` and `clipped`.
 
 Reference: REFERENCE.md, Breakpoints and watches.
 ```
@@ -999,17 +999,17 @@ runs. A freeze likewise, on a heavy-debug build, pinning the values of that stop
 reads its bytes back (`holding`, or `not_held` when something ran past it), and a stored
 freeze is not armed again at `start` or `symbols_load`, where its bytes hold other values.
 
-Refused: one ref declared two ways; a length over the ceiling; a pointer base the table
-lacks; a count, capture or freeze through a pointer or on a running machine (`not_stopped`);
-a count or capture with no `TAP`, a freeze with no heavy debugger (`no_channel`); a freeze
-on an offset already frozen (`ambiguous_ref`); a write capture with no `trigger`; `trigger`
-or `trigger_type` on another mode.
+Refused: one ref declared two ways (`bad_argument`); a length over the ceiling; a pointer
+base the table lacks; a count, capture or freeze on a running machine (`not_stopped`), or
+through a pointer; a count or capture with no `TAP`, a freeze with no heavy debugger
+(`no_channel`); a freeze on an offset already frozen (`ambiguous_ref`); a write capture with
+no `trigger`; `trigger` or `trigger_type` on another mode.
 
 Reply: `ref`, `by`, `mode`, `fmt`, `length`, `stored`, `already_stored`, `state` (`evaluated`,
 `unresolved`, `unarmable`, `null_pointer`, `pending`, `armed`), `armed`, `pointer` (a pointer
 `ref`), `entry` (once armed), `caveat` (protected mode); a count or capture's `tally_id`,
-`addr`, `trigger`, `trigger_addr`, `trigger_type`; a freeze's `addr`, `entries`, `frozen_hex`;
-its account is `declaration_list`'s.
+`addr`, `trigger`, `trigger_addr`, `trigger_type`; a change's or a freeze's `entries`; a
+freeze's `addr`, `frozen_hex`; its account is `declaration_list`'s.
 
 Reference: REFERENCE.md, Breakpoints and watches.
 ```

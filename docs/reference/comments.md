@@ -300,7 +300,8 @@ running machine. Reply: `path`, `comments_total`, `dropped_comments`, `dropped_t
 `add`, `delete` and `load` need the machine stopped. Refused: an argument the method
 does not take, a misshapen `ref` or `text`, a `save` `dest` that is the declaration store's
 file, compared without regard to case on any volume (`bad_argument`), a name defined twice
-(`ambiguous_ref`), an unknown `ref` (`unknown_ref`), an unwritable store (`host_failed`).
+(`ambiguous_ref`), a `delete` `ref` matching no comment (`unknown_ref`), an unwritable store
+(`host_failed`).
 
 Reference: REFERENCE.md, Breakpoints and watches.
 ```

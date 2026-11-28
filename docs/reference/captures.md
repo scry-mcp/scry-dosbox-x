@@ -249,8 +249,10 @@ The frame shows what was displayed, in any video mode, because it comes out of a
 
 ```text
 Frame `frame` of a capture written to `dest` as PNG; `capture_path` defaults to the
-largest. Needs `ffmpeg`, `capture_video`. Refused: `%` anywhere in `dest` (no numbering
-pattern is expanded: name the one file), an existing `dest`, a frame past the end.
+largest. Needs `ffmpeg`, and `capture_video` only when no `capture_path` is given. Refused:
+`%` anywhere in `dest` (no numbering pattern is expanded: name the one file), an existing
+`dest`, no `capture_path` in a session not started with `capture_video` or whose video is not
+written yet, a frame past the end.
 
 Reply: `path`, `bytes`, `sha256`, `capture_path`, `frame`.
 ```
@@ -395,8 +397,8 @@ AVI frames from 0: `at_frames`, or `first`, `last`, `step`; max 1000. `crop`:
 `[x, y, w, h]`. `dest`: new directory, kept after `close`.
 
 Reply: `manifest`, `count`, `first`, `last`, `distinct`, `kept_after_close`, `capture_path`,
-`crop`. Refused: `bad_argument` (frame, crop, `dest`), `no_channel` (no `capture_video`),
-`unexpected_answer` (no capture), `host_failed` (no `ffmpeg`).
+`crop`. Refused: `bad_argument` (frame, crop, `dest`), `no_channel` (no `capture_path` and
+no `capture_video`), `unexpected_answer` (no capture), `host_failed` (no `ffmpeg`).
 
 Reference: REFERENCE.md, Media files.
 ```
@@ -714,7 +716,8 @@ STOPPED and a build whose debugger has `CAPTURE`; headless or windowed.
 
 `dest`: an absolute `.avi` path not there yet; empty lands in the session's scratch, gone at `close`, and the reply names it either way. `frames` is 2 or more. `seconds` bounds the wait for the recording. The AVI is read before its path is given.
 
-One frame is written per retrace, but none for the first from the stop `start` leaves.
+One frame is written per retrace, but a run can write none for its first. The run from the
+stop `start` leaves is one.
 A run cut at that bound is released before the reply: when the release answers, the reply says `ended: true` and names the AVI it read back, and a file that does not read as finished is INVALID. A capture that could not be turned off is `ended: false`, no `path`, and
 records until `close`.
 
