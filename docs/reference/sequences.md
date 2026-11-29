@@ -111,7 +111,7 @@ Both steps ran and none failed. `still_running` says the list ended with the gam
   "steps_completed": 2,
   "failed_at": {"available": false, "why": "no step failed"},
   "still_running": true,
-  "note": "the sequence ended with the machine running after a step that answers on a running machine, and nothing declared can stop it (no breakpoint, no interrupt breakpoint, no change watch), so no stop was waited for; declare one, or end the list  ... (301 characters)",
+  "note": "the sequence ended with the machine running after a step that answers on a running machine, and nothing declared can stop it (no breakpoint, no interrupt breakpoint, no change watch), so no stop was waited for; declare one, or end the list …",
   "held": 0
 }
 ```

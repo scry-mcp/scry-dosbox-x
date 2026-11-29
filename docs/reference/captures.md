@@ -296,7 +296,7 @@ Reply, 8 of 12 fields:
 
 ```json
 {
-  "summary": "series_capture: 14 AVI frames 95..108, 14 distinct, manifest ... (104 characters)",
+  "summary": "series_capture: 14 AVI frames 95..108, 14 distinct, manifest…",
   "count": 14,
   "first": 95,
   "last": 108,
@@ -780,7 +780,7 @@ Reply, 9 of 30 fields:
 
 ```json
 {
-  "summary": "audio_record wav 45 frames: ELAPSED, 30768 samples at 48000  ... (92 characters)",
+  "summary": "audio_record wav 45 frames: ELAPSED, 30768 samples at 48000 …",
   "verdict": "ELAPSED",
   "kind": "wav",
   "channels": 2,

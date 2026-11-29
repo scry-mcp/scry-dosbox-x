@@ -73,7 +73,7 @@ Reply, 3 of 26 fields:
 
 ```json
 {
-  "summary": "send_mouse: pointer at 300,179, program's own pointer not re ... (113 characters)",
+  "summary": "send_mouse: pointer at 300,179, program's own pointer not re…",
   "target": "blue",
   "driver_arrived": true
 }
@@ -190,7 +190,7 @@ Reply, 2 of 7 fields:
 
 ```json
 {
-  "summary": "read_memory A000:7DA0: 128 bytes at A000:00007DA0: 343434343 ... (207 characters)",
+  "summary": "read_memory A000:7DA0: 128 bytes at A000:00007DA0: 343434343…",
   "length": 128
 }
 ```

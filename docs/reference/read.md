@@ -254,10 +254,10 @@ Reply, 4 of 12 fields:
   "summary": "disassemble brick_hit: 4 lines at 08DF:000002A5, 16-bit",
   "code_bits": 16,
   "lines": [
-    "08DF:000002A5 88DF                 mov bh, bl // AL = row, B ... (94 characters)",
+    "08DF:000002A5 88DF                 mov bh, bl // AL = row, BL = column of the brick that f…",
     "08DF:000002A7 88C3                 mov bl, al",
     "08DF:000002A9 E81FFF               call 0x1cb",
-    "08DF:000002AC C684DE0500           mov byte ptr [si + 0x5de] ... (63 characters)"
+    "08DF:000002AC C684DE0500           mov byte ptr [si + 0x5de], 0"
   ],
   "flow": ["sequential", "sequential", "call", "sequential"]
 }

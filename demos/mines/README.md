@@ -155,7 +155,7 @@ Reply, 2 of 8 fields:
 
 ```json
 {
-  "summary": "read_memory mines: 81 bytes at 08DF:00001030: 00000001000000 ... (202 characters)",
+  "summary": "read_memory mines: 81 bytes at 08DF:00001030: 00000001000000…",
   "length": 81
 }
 ```

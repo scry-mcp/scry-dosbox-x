@@ -435,7 +435,7 @@ Reply, 2 of 7 fields:
 
 ```json
 {
-  "summary": "read_memory 220B:1D78: 22 bytes at 220B:00001D78: 1600840003 ... (94 characters)",
+  "summary": "read_memory 220B:1D78: 22 bytes at 220B:00001D78: 1600840003…",
   "length": 22
 }
 ```

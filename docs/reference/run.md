@@ -437,7 +437,7 @@ Reply, 4 of 13 fields:
 
 ```json
 {
-  "summary": "trace 40 normal: ELAPSED, 40 executed at 34 addresses, at 08 ... (121 characters)",
+  "summary": "trace 40 normal: ELAPSED, 40 executed at 34 addresses, at 08…",
   "verdict": "ELAPSED",
   "pc": "08DF:000001FE",
   "frame": 36
@@ -1275,7 +1275,7 @@ Reply, 2 of 4 fields:
 ```json
 {
   "status": "ok",
-  "note": "the machine is still running after 1 s; a deliberate wait th ... (100 characters)"
+  "note": "the machine is still running after 1 s; a deliberate wait th…"
 }
 ```
 

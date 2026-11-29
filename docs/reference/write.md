@@ -284,7 +284,7 @@ Reply, 4 of 5 fields:
 {
   "summary": "debug 'FPU': 460 chars",
   "command": "FPU",
-  "output": "status: B=0 C3-C0=0000 ES=0 SF=0 PE=0 UE=0 OE=0 ZE=0 DE=0 IE ... (261 characters)",
+  "output": "status: B=0 C3-C0=0000 ES=0 SF=0 PE=0 UE=0 OE=0 ZE=0 DE=0 IE…",
   "clipped": false
 }
 ```
@@ -298,7 +298,7 @@ Reply, 4 of 5 fields:
   "summary": "debug 'FPU': 460 chars",
   "status": "ok",
   "command": "FPU",
-  "output": "status: B=0 C3-C0=0000 ES=0 SF=0 PE=0 UE=0 OE=0 ZE=0 DE=0 IE=0 TOP=0\n st(0): empty use80=0 val=0 (0x0000000000000000)\n st(1): empty use80=0 val=0 (0x0000000000000000)\n st(2): empty use80=0 val=0 (0x0000000000000000)\n st(3): empty use80=0 va ... (460 characters)",
+  "output": "status: B=0 C3-C0=0000 ES=0 SF=0 PE=0 UE=0 OE=0 ZE=0 DE=0 IE=0 TOP=0\n st(0): empty use80=0 val=0 (0x0000000000000000)\n st(1): empty use80=0 val=0 (0x0000000000000000)\n st(2): empty use80=0 val=0 (0x0000000000000000)\n st(3): empty use80=0 va…",
   "clipped": false
 }
 ```
