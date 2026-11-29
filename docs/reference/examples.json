@@ -994,7 +994,7 @@
   }
  },
  "knowledge_find": {
-  "from": "docs/reference/tour/TRANSCRIPT.md: call 19",
+  "from": "tests/test_dosbox_x_knowledge.py: the dictionaries of rows read whole, sealed or not; `PYTHONPATH=tools uv run python tests/test_dosbox_x_knowledge.py` writes it",
   "call": {
    "kind": "call",
    "key": "0x21/0x4C"
