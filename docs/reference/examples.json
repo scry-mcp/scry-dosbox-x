@@ -994,7 +994,7 @@
   }
  },
  "knowledge_find": {
-  "from": "tests/test_dosbox_x_knowledge.py: the dictionaries of rows read whole, sealed or not; `PYTHONPATH=tools uv run python tests/test_dosbox_x_knowledge.py` writes it",
+  "from": "docs/reference/tour/TRANSCRIPT.md: call 19",
   "call": {
    "kind": "call",
    "key": "0x21/0x4C"
@@ -1782,6 +1782,7 @@
    "seg_off": "08DF:000005C9",
    "length": 2,
    "hex": "0000",
+   "addr": "0x000093b9",
    "names": [
     {
      "field": "given.ref",
@@ -3048,7 +3049,36 @@
      }
     ],
     "symbols_total": 4,
-    "truncated": false
+    "truncated": false,
+    "lines_total": 40,
+    "lines_truncated": true,
+    "lines": [
+     {
+      "seg_off": "08DF:000002A9",
+      "text": "call 000001CB ($-e1)"
+     },
+     {
+      "seg_off": "08DF:000001CB",
+      "text": "mov  al,bl"
+     },
+     {
+      "seg_off": "08DF:000001CD",
+      "text": "mov  ah,0A"
+     },
+     {
+      "seg_off": "08DF:000001CF",
+      "text": "mul  ah"
+     },
+     {
+      "seg_off": "08DF:000001D1",
+      "text": "add  al,bh"
+     },
+     {
+      "seg_off": "08DF:000001D3",
+      "text": "mov  si,ax"
+     },
+     "... 18 more"
+    ]
    }
   }
  },

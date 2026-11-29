@@ -139,7 +139,7 @@ Call:
 read_memory(ref="score", length=2)
 ```
 
-Reply, 4 of 7 fields:
+Reply, 4 of 8 fields:
 
 ```json
 {
@@ -162,6 +162,7 @@ Reply, 4 of 7 fields:
   "seg_off": "08DF:000005C9",
   "length": 2,
   "hex": "0000",
+  "addr": "0x000093b9",
   "names": [
     {"field": "given.ref", "number": "0x000093b9", "kind": "symbol", "name": "score"}
   ]

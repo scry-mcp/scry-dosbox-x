@@ -541,7 +541,18 @@ All 40 instructions ran, which is what `ELAPSED` says, at 34 distinct addresses.
       }
     ],
     "symbols_total": 4,
-    "truncated": false
+    "truncated": false,
+    "lines_total": 40,
+    "lines_truncated": true,
+    "lines": [
+      {"seg_off": "08DF:000002A9", "text": "call 000001CB ($-e1)"},
+      {"seg_off": "08DF:000001CB", "text": "mov  al,bl"},
+      {"seg_off": "08DF:000001CD", "text": "mov  ah,0A"},
+      {"seg_off": "08DF:000001CF", "text": "mul  ah"},
+      {"seg_off": "08DF:000001D1", "text": "add  al,bh"},
+      {"seg_off": "08DF:000001D3", "text": "mov  si,ax"},
+      "... 18 more"
+    ]
   }
 }
 ```

@@ -306,7 +306,7 @@ Call:
 read_memory(ref="lives", length=1)
 ```
 
-Reply, 2 of 8 fields:
+Reply, 2 of 9 fields:
 
 ```json
 {

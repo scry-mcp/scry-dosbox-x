@@ -515,6 +515,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "seg_off": "08DF:000005D5",
   "length": 8,
   "hex": "bc005200feff0200",
+  "addr": "0x000093c5",
   "names": [
     {"field": "given.ref", "number": "0x000093c5", "kind": "symbol", "name": "ball_x"}
   ],
@@ -584,6 +585,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005C9",
   "length": 2,
   "hex": "1400",
+  "addr": "0x000093b9",
   "names": [
     {"field": "given.ref", "number": "0x000093b9", "kind": "symbol", "name": "score"}
   ],
@@ -1373,6 +1375,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005CB",
   "length": 1,
   "hex": "02",
+  "addr": "0x000093bb",
   "names": [
     {"field": "given.ref", "number": "0x000093bb", "kind": "symbol", "name": "lives"}
   ],
@@ -1811,6 +1814,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005CB",
   "length": 1,
   "hex": "03",
+  "addr": "0x000093bb",
   "names": [
     {"field": "given.ref", "number": "0x000093bb", "kind": "symbol", "name": "lives"}
   ],
@@ -2165,6 +2169,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005D3",
   "length": 2,
   "hex": "dc00",
+  "addr": "0x000093c3",
   "names": [
     {"field": "given.ref", "number": "0x000093c3", "kind": "symbol", "name": "paddle_x"}
   ],

@@ -628,6 +628,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005C9",
   "length": 2,
   "hex": "0000",
+  "addr": "0x000093b9",
   "names": [
     {"field": "given.ref", "number": "0x000093b9", "kind": "symbol", "name": "score"}
   ],
@@ -1687,7 +1688,35 @@ Also attached: image/png.
       }
     ],
     "symbols_total": 4,
-    "truncated": false
+    "truncated": false,
+    "lines_total": 40,
+    "lines_truncated": true,
+    "lines": [
+      {"seg_off": "08DF:000002A9", "text": "call 000001CB ($-e1)"},
+      {"seg_off": "08DF:000001CB", "text": "mov  al,bl"},
+      {"seg_off": "08DF:000001CD", "text": "mov  ah,0A"},
+      {"seg_off": "08DF:000001CF", "text": "mul  ah"},
+      {"seg_off": "08DF:000001D1", "text": "add  al,bh"},
+      {"seg_off": "08DF:000001D3", "text": "mov  si,ax"},
+      {"seg_off": "08DF:000001D5", "text": "ret"},
+      {"seg_off": "08DF:000002AC", "text": "mov  byte [si+05DE],00"},
+      {"seg_off": "08DF:000002B1", "text": "dec  byte [bricks_left]"},
+      {"seg_off": "08DF:000002B5", "text": "push bx"},
+      {"seg_off": "08DF:000002B6", "text": "xor  al,al"},
+      {"seg_off": "08DF:000002B8", "text": "call 000001D6 ($-e5)"},
+      {"seg_off": "08DF:000001D6", "text": "push ax"},
+      {"seg_off": "08DF:000001D7", "text": "mov  al,bl"},
+      {"seg_off": "08DF:000001D9", "text": "mov  ah,0A"},
+      {"seg_off": "08DF:000001DB", "text": "mul  ah"},
+      {"seg_off": "08DF:000001DD", "text": "add  ax,0018"},
+      {"seg_off": "08DF:000001E0", "text": "mov  dx,0140"},
+      {"seg_off": "08DF:000001E3", "text": "mul  dx"},
+      {"seg_off": "08DF:000001E5", "text": "mov  di,ax"},
+      {"seg_off": "08DF:000001E7", "text": "mov  al,bh"},
+      {"seg_off": "08DF:000001E9", "text": "xor  ah,ah"},
+      {"seg_off": "08DF:000001EB", "text": "mov  cl,05"},
+      {"seg_off": "08DF:000001ED", "text": "shl  ax,cl"}
+    ]
   },
   "session": {"alive": true, "running": false, "altered": true}
 }
@@ -3312,6 +3341,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005CB",
   "length": 1,
   "hex": "03",
+  "addr": "0x000093bb",
   "names": [
     {"field": "given.ref", "number": "0x000093bb", "kind": "symbol", "name": "lives"}
   ],
@@ -3370,6 +3400,7 @@ Also attached: image/png.
   "seg_off": "08DF:000005C9",
   "length": 2,
   "hex": "4600",
+  "addr": "0x000093b9",
   "stopped_on_its_own": {
     "stop_seq": 29,
     "pc": "08DF:000002A5",

@@ -201,7 +201,7 @@ Call:
 read_memory(ref="lives", length=1)
 ```
 
-Reply, 2 of 8 fields:
+Reply, 2 of 9 fields:
 
 ```json
 {
@@ -222,6 +222,7 @@ A freeze is the debugger putting a byte back after every instruction. The game t
   "seg_off": "08DF:000005CB",
   "length": 1,
   "hex": "03",
+  "addr": "0x000093bb",
   "names": [
     {"field": "given.ref", "number": "0x000093bb", "kind": "symbol", "name": "lives"}
   ],
