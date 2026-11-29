@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.127.1: the base answers on the thread a tool runs on, so the first call that
+  reads it answers over the transport instead of failing, and the `instructions` say a note names
+  what it touches.
 - Pins scry-core 0.127.0 and the published knowledge base (`scry-kb-data` 1.0.0): a memory
   operand at the stop is named by its linear address, `read_memory` names the address it read,
   and `trace` lists the first lines it ran with their notes.
