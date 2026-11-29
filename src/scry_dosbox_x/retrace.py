@@ -113,14 +113,23 @@ def run_for(session: ds.Session, frames: int, milliseconds: int, seconds: float,
                          bound=seconds)
         # The clock comes with the stop's `RUNSTATE`; only a frame something declared can cut
         # is surveyed, to tell its stop from a retrace.
-        if cuttable and (timed or polls < frames):
+        crossed = (frame_at_release is not None and session.frames is not None
+                   and session.frames > frame_at_release)
+        unmoved = (frame_at_release is not None and session.frames is not None and not crossed)
+        if cuttable and (timed or polls < frames or unmoved):
             try:
-                where, registers, held = session.stop_survey()
+                cut = _cut(session, session.stop_survey())
             except ds.Invalid:
-                continue                      # a reading the stop could not give
-            if _cut(session, (where, registers, held)) is not None:
+                cut = None                    # a reading the stop could not give
+            if cut is not None:
                 verdict = contract.OTHER_STOP
                 break
+        # A stop that crossed no frame is not the retrace `VRT` was asked for: the program's
+        # own `int 3` under `break_on_int3`, or a raw `BP`, stopped the machine first, and the
+        # stop reply names whichever did.
+        if unmoved:
+            verdict = contract.OTHER_STOP
+            break
         now = session.clock_ms
         if not timed or now is None or last is None or before is None:
             continue
@@ -141,10 +150,11 @@ def run_for(session: ds.Session, frames: int, milliseconds: int, seconds: float,
     own = ran_to = ""
     if verdict == contract.ELAPSED:
         ran_to = f"the retrace {who} ran to" if crossed else ""
-    elif alone:
+    elif verdict == contract.TIMEOUT and alone:
         own = f"{who}'s {seconds:g} s bound ran out where the machine stood"
     try:
-        reply = running.stop_reply(session, own=own, ran_to=ran_to, **fields)
+        reply = running.stop_reply(session, own=own, ran_to=ran_to, release_stop=True,
+                                   **fields)
         stopped_at: dict[str, str] | None = dict(STATE.last_stop["where"])
     except ds.Invalid as exc:
         reply = st.reply(**running.unavailable_enrichment(exc), **fields)

@@ -319,7 +319,7 @@ Reply, 5 of 18 fields:
 
 ### What comes back
 
-- `verdict`: How the run ended: `ELAPSED`, the frames or time asked for ran out, as asked; `TIMEOUT`, the wait gave up; `OTHER_STOP`, a breakpoint or a watch stopped it first.
+- `verdict`: How the run ended: `ELAPSED`, the frames asked for ran out; `TIMEOUT`, the wait gave up; `OTHER_STOP`, a breakpoint, a watch or the guest's `int 3` stopped it.
 - `frame_after`: The frame counter after the run; `frame_before` is the one before. Unavailable, with why, when `RUNSTATE` prints no frame count.
 - `emulated_after_s`: The emulated clock after the run, in seconds; `emulated_before_s` is the one before.
 - `cycles`: The cpu cycles the run took. A count only on a session started on the `normal` cpu core; otherwise unavailable, with why.
@@ -370,7 +370,7 @@ An `ELAPSED` run of N frames, with nothing else able to stop the machine, moves 
 
 <details><summary>More on why</summary>
 
-- The stop of a change watch or an interrupt breakpoint cannot be told from a retrace, so it counts as a frame. `note` says when one is set.
+- A change watch or an interrupt breakpoint stops short of the frame: the run is `OTHER_STOP` and names it. Without a frame count it counts as a frame.
 - A `TIMEOUT` whose `VRT` is still running is interrupted where it stands, with its retrace left pending.
 - `note` states what the reply cannot prove: a breakpoint or a watch that is set, a clock that could not be read.
 - A run does not mark the session `altered`.

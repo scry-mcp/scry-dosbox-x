@@ -284,6 +284,23 @@ def test_a_stop_that_crossed_no_frame_is_not_named_the_retrace(tmp_path: Path) -
     assert got["frame"] == 100 and "ran to" not in got["cause"], got["cause"]
 
 
+def test_a_run_stopped_by_the_program_own_int3_names_it_other_stop(tmp_path: Path) -> None:
+    """`break on int3` stops a `VRT` at the guest's own `int 3` before any frame, and the
+    debugger lists that as a `BPINT 03` row: the run says so instead of counting the stop as
+    the retrace it asked for."""
+    machine = Machine(regs=dict(REAL_STOP), releases=[Stop(ms=FRAME_MS, frames=0)])
+    machine.frames = 100
+    machine.memory[0x0814 * 16 + 0x106] = 0xCC
+    live(machine, tmp_path)
+    machine.breakpoints.append("BPINT 03")
+    got = cast(dict[str, Any], server.run_for(frames=1))
+    assert got["status"] == "ok", got
+    assert got["verdict"] == "OTHER_STOP" and got["polls"] == 1, got
+    assert (got["frame_before"], got["frame_after"]) == (100, 100), got
+    assert "BPINT 03" in got["cause"] and "`int 03`" in got["cause"], got["cause"]
+    assert "cannot be told" not in got["cause"], got["cause"]
+
+
 def test_a_stop_recorded_without_its_reply_carries_no_earlier_stop_s_frame(
         tmp_path: Path) -> None:
     _counting(3, 100, tmp_path)

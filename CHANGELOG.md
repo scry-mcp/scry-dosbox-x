@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- `run_for` ends as `OTHER_STOP` when a stop short of the frame ends its `VRT`, the guest's own
+  `int 3` under `break_on_int3` among them, and names the trap or the row that stopped it
+  instead of counting the stop as a retrace.
 - Pins scry-core 0.125.0: every reference entry, and its page on the site, ends with one
   generated line saying what the tool uses from DOSBox-X and whether our build adds it, so a
   reader learns how each answer is reached. REFERENCE.md's table of the debugger commands a

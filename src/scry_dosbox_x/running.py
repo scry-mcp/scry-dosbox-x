@@ -85,20 +85,22 @@ def stop_reply(session: ds.Session, *, retrace_may_stop: bool = False,
                made_by: dict[str, str] | None = None,
                asked_by: Literal["stop", "cancel"] | None = None,
                own: str = "", ran_to: str = "",
+               release_stop: bool = False,
                placed: dict[str, Any] | None | _Due = DUE,
                **base: Any) -> dict[str, Any]:
     """What a stop always returns on top of `base`: position, `cause`, watches, registers, E9.
     `made_by` attributes a stop the calling tool made itself; `asked_by` names the cause when
     no declaration is at the address; `own` is the cause of a stop nothing declared could make,
     left unattributed; `ran_to` is the same for a stop the call ran the machine to, which a
-    row no address names, listed at this stop, takes from it. `placed` is a placement the
-    caller already made at this stop (it is said once)."""
+    row no address names, listed at this stop, takes from it; `release_stop` says the caller
+    released the machine itself, so a held interrupt row or the guest's own `int 3` may be what
+    stopped it. `placed` is a placement the caller already made at this stop (it is said once)."""
     # The table `start` holds is placed before the queue drains, so the re-arm sees it.
     if isinstance(placed, _Due):
         placed = start_symbols.place_if_due(session)
     try:
         return _surveyed_stop(session, placed, retrace_may_stop, made_by, asked_by,
-                              (own, ran_to), base)
+                              (own, ran_to), release_stop, base)
     except ds.Invalid as e:
         # The placement is consumed as it is said: a survey cut after it must still carry it.
         if placed is not None:
@@ -126,7 +128,8 @@ def unavailable_enrichment(exc: ds.Invalid) -> dict[str, Any]:
 
 def _surveyed_stop(session: ds.Session, placed: dict[str, Any] | None, retrace_may_stop: bool,
                    made_by: dict[str, str] | None, asked_by: Literal["stop", "cancel"] | None,
-                   owned: tuple[str, str], base: dict[str, Any]) -> dict[str, Any]:
+                   owned: tuple[str, str], release_stop: bool,
+                   base: dict[str, Any]) -> dict[str, Any]:
     said: dict[str, Any] = {"symbols_placed": placed} if placed is not None else {}
     # One survey serves where, registers and the watches' list.
     arming.apply_pending(session)
@@ -157,9 +160,13 @@ def _surveyed_stop(session: ds.Session, placed: dict[str, Any] | None, retrace_m
     STATE.pending["drained_seq"] = STATE.last_stop["seq"]
     picture = STATE.last_stop["picture"] = code.stop_instruction(session, where, registers,
                                                                  comments.notes)
-    if retrace_may_stop and made_by is None:
-        attribution = STATE.last_stop["attribution"] = st.boot_sector_stop(st.interrupt_stop(
-            attribution, picture["instruction"], registers, held))
+    # A release can stop on an interrupt row it did not declare: `break on int3` is such a row,
+    # listed by the debugger when the conf sets it.
+    if release_stop or (retrace_may_stop and made_by is None):
+        attribution = st.interrupt_stop(attribution, picture["instruction"], registers, held)
+        if retrace_may_stop and made_by is None:
+            attribution = st.boot_sector_stop(attribution)
+        STATE.last_stop["attribution"] = attribution
     e9 = e9_block(session)
     frame = STATE.last_stop["frame"] = rs.frame_at_stop(session)
     # THE POSITION IS HONEST AND NOT THE ONE ASKED FOR: a break into the BIOS says so and says
