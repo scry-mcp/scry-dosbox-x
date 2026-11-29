@@ -1,6 +1,7 @@
 ---
 paths:
   - "demos/**"
+  - "docs/reference/tour/tour.py"
 ---
 
 # The demos are deterministic

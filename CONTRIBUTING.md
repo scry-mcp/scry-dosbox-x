@@ -35,7 +35,9 @@ All five pass before a change is committed. What each one proves:
   computer until it is guarded by `sys.platform`.
 - `pytest` runs the unit tests and checks the coverage floor in `pyproject.toml`. None of them
   starts an emulator; the checks of `tools/bench.py` itself are among them.
-- The last line runs the commit hook's own cases.
+- The last line runs scry-core's commit hook over a copy of the tree: the control must pass and a
+  planted clone must block, and it checks that the hook's four checks ran. It needs `jscpd` on
+  the `PATH`.
 
 The tests run with a home and a temporary folder of their own, and fail a run that leaves a
 file in that home (scry-core's `private_run`). Every file the server writes follows scry-core's
@@ -47,9 +49,11 @@ On Windows the fourth command is `uv run pytest -q --no-cov`. The coverage floor
 macOS only, because Windows skips the cases that need what it lacks (a FIFO, a mode bit, a
 symlink).
 
-`.github/workflows/ci.yml` runs the same checks on GitHub's Linux runners when started by hand,
-with `--no-cov` and with `jscpd` installed for the hook. Without `nasm` the cases that build
-the DOS test programs skip, and without `ffmpeg` the media ones; the workflow installs both.
+`.github/workflows/ci.yml` runs the same five checks on GitHub's Linux runners on every push to
+`main` and by hand, never on a pull request. The suite runs with `--no-cov`, and the workflow adds
+`nasm`, `ffmpeg` and `jscpd` and, after the checks, `uv run python -m scry_core.hook`, so it
+proves the commit hook itself too. Without `nasm` the cases that build the DOS test programs
+skip, and without `ffmpeg` the media ones, so it installs both.
 
 The committed DOS test programs are built by the nasm major that
 `tests/test_dosbox_x_guest.py` names. Their byte-identity cases skip under the older one Ubuntu
@@ -347,8 +351,9 @@ are measured from the computer's own screen.
   `scry_core.window_capture.window_of(pid)`. The title bar adds its own height.
 - Timing: `ffmpeg -f avfoundation -capture_cursor 0 -pixel_format uyvy422 -framerate 60` on the
   screen, with `-c:v libx264 -crf 0`, cropped to the window's `kCGWindowBounds`.
-- The arrow's fill is found by colour (R>200, 100<G<175, B<90) with the border masked, and a
-  click's effect by a region the arrow never crosses.
+- The arrow's fill is found by colour, the `rgb` of `scry_core.presence.Look` matched with a
+  tolerance, with the border masked; a click's effect is found by a region the arrow never
+  crosses.
 - A look sent through `debug` is overwritten by the server's next delivery. A variant runs the
   server with `presence.LOOK` replaced before import.
 

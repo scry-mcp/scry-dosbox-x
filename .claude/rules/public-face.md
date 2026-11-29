@@ -4,6 +4,7 @@ paths:
   - "REFERENCE.md"
   - "CHANGELOG.md"
   - "CONTRIBUTING.md"
+  - ".scry/README.md"
   - "docs/**"
   - "demos/*/README.md"
   - "demos/*/TRANSCRIPT.md"
@@ -206,8 +207,8 @@ A demo is shown moving, never as a still alone.
   between the two steps is cut. `frames` of it are shown from its frame `skip`. Less is more: a
   demo with one strong moment shows one.
 - **Nothing is staged.** The frames are the run's; a moment is cut, never slowed, held or
-  composed, and nothing is drawn over it: what the call did is the transcript, the chat and the
-  page's words.
+  composed, and the clip is held to `.claude/rules/demos.md`'s rule that it is the run's own
+  frames: what the call did is the transcript, the chat and the page's words.
 - **Frames**: the machine's own (a capture the emulator doubled is halved back), at most 30 a
   second. Rows and columns at the clip's edges that are one colour, the same in every frame,
   are cut (`scry_core.motion.kept`), and `screen.png` is cut by the same box at its own scale

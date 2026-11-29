@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.126.0: a value an example cuts is its head and an ellipsis, with no count
+  beside it, so the reference's examples and every page built from them show the text in the room
+  the count took.
 - `run_for` ends as `OTHER_STOP` when a stop short of the frame ends its `VRT`, the guest's own
   `int 3` under `break_on_int3` among them, and names the trap or the row that stopped it
   instead of counting the stop as a retrace.
