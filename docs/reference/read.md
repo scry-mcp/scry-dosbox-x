@@ -179,9 +179,11 @@ Reply, 4 of 7 fields:
 
 - `hex`: The bytes, two hex characters each, lowest address first.
 - `seg_off`: The address `ref` resolved to, as segment and offset.
+- `addr`: The linear address of the first byte, unavailable with its reason when the segment's base cannot be read.
 
-<details><summary>All 4 reply fields</summary>
+<details><summary>All 5 reply fields</summary>
 
+- `addr` (string or object)
 - `hex` (string)
 - `length` (integer)
 - `ref` (string)
@@ -213,8 +215,9 @@ The bytes come from the debugger's `MEMDUMPBIN` of exactly that range, and a dum
 `length` bytes (1..128) at `ref`, a symbol or `SEG:OFF` (a bare number is read as a
 symbol).
 
-Reply: `hex`, `length`, `seg_off`, `ref`; above 128 bytes use `memdump`. Needs the
-machine stopped. An absent or ambiguous symbol is refused.
+Reply: `hex`, `length`, `seg_off`, `addr` (the linear address, unavailable with its reason
+when the segment's base cannot be read), `ref`; above 128 bytes use `memdump`. Needs
+the machine stopped. An absent or ambiguous symbol is refused.
 ```
 
 </details>
@@ -372,9 +375,11 @@ last is completed unless the segment ends first. A line a comment is placed on e
 ` // <text>`.
 
 Reply: `ref`, `seg_off`, `length`, `code_bits`, `code_bits_from`, `lines`, `flow` (per line:
-`call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, and with symbols loaded
-`resolved` (direct call/branch targets and memory operands: `line`, `operand`, `seg_off`,
-`addr`, `symbol`, `delta`).
+`call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, `line_notes` where the
+base names an operand (each `line`, its `note`, and `live` where the stop's registers named
+it, a memory operand's linear address among them), and with symbols loaded `resolved`
+(direct call/branch targets and memory operands: `line`, `operand`, `seg_off`, `addr`,
+`symbol`, `delta`).
 
 Refused: `length` out of range or past the end of a 16-bit segment; `memdump`'s refusals
 apply.

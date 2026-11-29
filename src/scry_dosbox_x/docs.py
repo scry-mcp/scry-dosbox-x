@@ -89,7 +89,8 @@ DOC_VALUES = {**picture.DOC_VALUES, **series.DOC_VALUES, **screen_map.DOC_VALUES
               "SCREEN_TEXT_MAX": str(checks.SCREEN_TEXT_MAX),
               **stop_wait.DOC_VALUES,
               "PALETTES": ", ".join(f"`{p}`" for p in checks.PALETTES),
-              "SYMBOLS_SHOWN": str(trace.SYMBOLS_SHOWN), **core_promote.DOC_VALUES}
+              "SYMBOLS_SHOWN": str(trace.SYMBOLS_SHOWN),
+              "SAMPLE_LINES": str(trace.SAMPLE_LINES), **core_promote.DOC_VALUES}
 
 
 def filled(name: str, doc: str) -> str:

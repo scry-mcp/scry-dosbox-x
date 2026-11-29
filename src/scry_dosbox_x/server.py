@@ -87,6 +87,7 @@ from scry_core import naming as scry_naming  # noqa: E402
 from scry_core import overlay as scry_overlay  # noqa: E402
 from scry_core import presence as scry_presence  # noqa: E402
 from scry_core import promote as core_promote  # noqa: E402
+from scry_core import reply_contract as contract  # noqa: E402
 from scry_core import (
     scan_vocabulary as words,
 )
@@ -495,13 +496,22 @@ def read_memory(ref: str,
     """`length` bytes (1..{READ_MAX}) at `ref`, a symbol or `SEG:OFF` (a bare number is read as a
     symbol).
 
-    Reply: `hex`, `length`, `seg_off`, `ref`; above {READ_MAX} bytes use `memdump`. Needs the
-    machine stopped. An absent or ambiguous symbol is refused.
+    Reply: `hex`, `length`, `seg_off`, `addr` (the linear address, unavailable with its reason
+    when the segment's base cannot be read), `ref`; above {READ_MAX} bytes use `memdump`. Needs
+    the machine stopped. An absent or ambiguous symbol is refused.
     """
     session = live()                 # `length` is judged by the registry, before the call
-    seg, off = placement.read_target(ref, "DS", session)
-    data = session.read_bytes(seg, off, length)
-    return st.reply(ref=ref, seg_off=st.seg_off(seg, off), length=length, hex=data.hex())
+    session.require_stopped("a memory read")
+    segs = code.segments_at_stop(session)
+    seg, off = placement.read_target(ref, "DS", session,
+                                     machine=(segs.mode, segs.registers))
+    data = session.read_bytes(seg, off, length, mode=segs.mode)
+    try:
+        addr: Any = st.flat(code.linear(segs.base(seg), off))
+    except ds.Invalid as e:
+        addr = contract.unavailable(f"the segment's base could not be read: {e}")
+    return st.reply(ref=ref, seg_off=st.seg_off(seg, off), length=length, hex=data.hex(),
+                    addr=addr)
 
 
 @tool("Disassemble code", summary=one_line.disassemble, read_only=True)
@@ -512,9 +522,11 @@ def disassemble(ref: str, length: Annotated[int, vocab.bounds(1, code.LENGTH_MAX
     ` // <text>`.
 
     Reply: `ref`, `seg_off`, `length`, `code_bits`, `code_bits_from`, `lines`, `flow` (per line:
-    `call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, and with symbols loaded
-    `resolved` (direct call/branch targets and memory operands: `line`, `operand`, `seg_off`,
-    `addr`, `symbol`, `delta`).
+    `call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, `line_notes` where the
+    base names an operand (each `line`, its `note`, and `live` where the stop's registers named
+    it, a memory operand's linear address among them), and with symbols loaded `resolved`
+    (direct call/branch targets and memory operands: `line`, `operand`, `seg_off`, `addr`,
+    `symbol`, `delta`).
 
     Refused: `length` out of range or past the end of a 16-bit segment; `memdump`'s refusals
     apply.
@@ -933,7 +945,9 @@ def trace(instructions: Annotated[int, vocab.bounds(1, tracing.INSTRUCTIONS_MAX)
     `heavy_debug`; a dynamic core needs `start(flags=["-set", "cpu core=normal"])`.
 
     Reply: `verdict`, the stop reply of `run_to`, `trace` (`path`, `instructions`, `addresses`,
-    `unplaced`, `set_path`, `symbols` (first {SYMBOLS_SHOWN})). Refused: `no_channel`,
+    `unplaced`, `set_path`, `symbols` (first {SYMBOLS_SHOWN}), `lines` (first {SAMPLE_LINES}
+    executed, each with the instruction's `text` where the shape writes one), `line_notes`,
+    `lines_total`, `lines_truncated`). Refused: `no_channel`,
     `readback_refused`, `host_failed`.
 
     Reference: REFERENCE.md, Running and stopping.

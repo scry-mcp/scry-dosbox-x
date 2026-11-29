@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import pytest
 from dosbox_x_server_support import _names, clean_session, install  # noqa: F401
+from scry_core import notes
 from scry_core.knowledge.base import Base
 from test_dosbox_x_code import COM_START, LOAD, StoppedCode, picture
 
@@ -108,6 +109,39 @@ def test_a_live_note_reaches_the_stop_model_through_the_reply_guard(tmp_path: Pa
     assert got["instruction"]["note"] == ("DOS function calls (0x21); terminate with code "
                                           "(0x4C)"), got["instruction"]
     assert got["instruction"]["note_live"] is True, got["instruction"]
+
+
+def test_a_memory_operand_is_named_by_its_linear_address_only_at_the_stop() -> None:
+    """`mov al, [0x46C]` with DS 0 reads the timer tick; a line that is not the stop names no
+    address, because only the stop's registers say which segment it goes through."""
+    insns = _insns(bytes.fromhex("A06C04"))
+    here = {**REGS, "EIP": "00000100"}
+    assert line_notes.of_listing(insns, LOAD, here, lambda register, offset: offset) == [
+        {"line": 0, "note": "timer ticks (0040:006C)", "live": True}]
+    assert line_notes.of_listing(insns, LOAD, {**REGS, "EIP": "00000101"},
+                                 lambda register, offset: offset) == []
+    assert line_notes.of_listing(insns, LOAD, here) == [], "no segment base, no address"
+
+
+def test_a_segment_the_debugger_cannot_describe_costs_the_note_never_the_listing() -> None:
+    class NoSelector:
+        def selector(self, register: str) -> dict[str, int]:
+            raise ds.Invalid("unexpected_answer", "no SELINFO came back")
+
+    segs = code.Segments(cast(ds.Session, NoSelector()), {"mode": "Pr32"}, {"ES": "0008"})
+    assert code.segment_base(segs)("ES", 0x10) is None
+    insns = _insns(bytes.fromhex("A06C04"))
+    assert line_notes.of_listing(insns, LOAD, {**REGS, "ES": "0008", "EIP": "00000100"},
+                                 code.segment_base(segs)) == []
+
+
+def test_a_line_of_the_cpu_log_names_what_it_states_in_the_debuggers_own_hex() -> None:
+    """The debugger's log prints its numbers as bare hex, and no line is a stop: the note says
+    the vector and never `live`."""
+    assert line_notes.of_text("int 21") == notes.Note("DOS function calls (0x21)", False)
+    assert (line_notes.of_text("int 03")) is not None
+    assert line_notes.of_text("loop 00000106 ($-2)") is None
+    assert line_notes.of_text("in   al,dx") is None, "a port in dx needs the stop's register"
 
 
 def test_disassemble_lists_its_notes_apart_from_its_lines() -> None:

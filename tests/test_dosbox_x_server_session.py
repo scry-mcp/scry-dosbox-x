@@ -50,7 +50,7 @@ from scry_core.host_program import absolute as _abs
 from scry_core.host_program import temporary as _tmp
 from test_dosbox_x_find import reply
 
-from scry_dosbox_x import arming, checks, folds, placement, run_state, server
+from scry_dosbox_x import arming, checks, code, folds, placement, run_state, server
 from scry_dosbox_x import binary as binaries
 from scry_dosbox_x import dos_calls as dos_calls_trace
 from scry_dosbox_x import launch as dlaunch
@@ -1014,6 +1014,48 @@ def test_a_read_memory_reply_is_exactly_the_bytes_asked_for() -> None:
     assert fake.memdump_calls == [(seg, off, 128)]
 
 
+def test_a_read_memory_reply_names_the_linear_address_it_read() -> None:
+    """0x0040:006C is the timer tick, and the reply says so in `addr` and in its `names`."""
+    seg, off = 0x0040, 0x006C
+    fake = install()
+    fake.memory.update({(seg << 4) + off + i: i for i in range(4)})
+    got = cast(dict[str, Any], server.read_memory(ref=f"{seg:04X}:{off:08X}", length=4))
+    assert got["status"] == "ok" and got["addr"] == "0x0000046c", got
+    assert got["names"] == [{"field": "addr", "number": "0x0000046c", "kind": "memory",
+                             "name": "timer ticks", "id": "ibm-pc:memory:0040:006C"}], got
+
+
+def test_a_segment_the_debugger_cannot_describe_costs_the_address_not_the_read(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """In protected mode the linear address needs the selector's descriptor. Without it `addr`
+    is unavailable with its reason, and the bytes still come back."""
+    class NoSelector:
+        def selector(self, register: str) -> dict[str, int]:
+            raise ds.Invalid("unexpected_answer", "no SELINFO came back")
+
+    fake = install()
+    segs = code.Segments(cast(ds.Session, NoSelector()), {"mode": "Pr32"}, {"DS": "0008"})
+    monkeypatch.setattr(code, "segments_at_stop", lambda session: segs)
+    monkeypatch.setattr(placement, "read_target", lambda *a, **k: (8, 0x10))
+    monkeypatch.setattr(fake, "read_bytes", lambda *a, **k: b"\x00\x01")
+    got = cast(dict[str, Any], server.read_memory(ref="score"))
+    assert got["status"] == "ok" and got["hex"] == "0001", got
+    assert got["addr"]["available"] is False, got
+    assert "segment's base could not be read" in got["addr"]["why"], got
+
+
+def test_a_memory_read_on_a_running_guest_names_the_read_it_could_not_take(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = install()
+
+    def refuse(what: str) -> None:
+        raise ds.Invalid("not_stopped", f"the debugger cannot take {what}")
+
+    monkeypatch.setattr(fake, "require_stopped", refuse)
+    got = cast(dict[str, Any], server.read_memory(ref="0040:0100"))
+    assert got["code"] == "not_stopped" and "a memory read" in str(got["message"]), got
+
+
 def test_read_memory_refuses_a_segment_that_will_not_fit_the_command() -> None:
     fake = install()
     got = cast(dict[str, Any], server.read_memory(ref="10000:00000000"))
@@ -1445,6 +1487,18 @@ def test_every_tool_has_a_pre_gate_check_or_is_named_as_judged_by_the_machine() 
     registered = {t.name for t in server.mcp._tool_manager.list_tools()}
     assert registered == set(checks.BY_OP) | checks.MACHINE_JUDGES, (
         sorted(registered ^ (set(checks.BY_OP) | checks.MACHINE_JUDGES)))
+
+
+def test_the_instructions_carry_what_the_base_serves_and_what_a_note_is() -> None:
+    """The coverage line and the note clause, both inside the prefix a client receives: the
+    clause says a note is `live` only when the stop's registers named it."""
+    from scry_core import client_cap, knowledge_tool
+
+    from scry_dosbox_x import knowledge as dknowledge
+    text = server.mcp.instructions or ""
+    line = knowledge_tool.coverage_line(dknowledge.base())
+    assert line in text and knowledge_tool.NOTE_CLAUSE in line
+    assert line in client_cap.delivered(text), "the client's cut loses the base's line"
 
 
 def test_the_instructions_say_a_wrong_type_is_the_schemas_refusal() -> None:

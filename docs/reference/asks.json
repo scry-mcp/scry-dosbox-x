@@ -546,7 +546,8 @@
    },
    "returns": {
     "hex": "The bytes, two hex characters each, lowest address first.",
-    "seg_off": "The address `ref` resolved to, as segment and offset."
+    "seg_off": "The address `ref` resolved to, as segment and offset.",
+    "addr": "The linear address of the first byte, unavailable with its reason when the segment's base cannot be read."
    },
    "refuses": [
     "A symbol the loaded table lacks (`unknown_ref`), or one it holds twice (`ambiguous_ref`).",
@@ -1654,7 +1655,7 @@
    },
    "returns": {
     "verdict": "`ELAPSED`, every instruction ran; `OTHER_STOP`, a breakpoint or a pending retrace stopped it first; `TIMEOUT`, the wait gave up and the run was interrupted where it stood.",
-    "trace": "The result: `path` to the log, `set_path` to the list of addresses, `instructions` executed, distinct `addresses`, `unplaced` (addresses no symbol covers) and `symbols`."
+    "trace": "The result: `path`, `set_path`, `instructions`, `addresses`, `unplaced`, `symbols`, and the first `lines` with their `line_notes` (where the base names one), `lines_total` and `lines_truncated`."
    },
    "refuses": [
     "A DOSBox-X built without heavy debugging, which `build_check` reports as `heavy_debug` (`no_channel`).",
@@ -1671,7 +1672,7 @@
     "The debugger writes its log only in the emulator's working directory, so the file passes through there on its way to `dest`."
    ],
    "why_more": [
-    "| in `trace` | what it holds |\n|---|---|\n| `path`, `bytes`, `shape` | the log, its size and its format |\n| `set_path` | a file with one JSON line per executed address: `seg_off`, `addr` and `symbol` with `delta` where they can be worked out, `count`. Unavailable when it could not be written, which `note` says |\n| `instructions`, `addresses`, `unplaced` | instructions executed, distinct addresses, addresses no symbol covers |\n| `symbols` | the first rows, by address: `symbol`, `addr`, `addresses`, `instructions`, `first`, `last` |\n| `symbols_total`, `truncated` | how many symbols ran, and whether `symbols` leaves some out |\n| `closed` | on a refusal: whether the log was closed |",
+    "| in `trace` | what it holds |\n|---|---|\n| `path`, `bytes`, `shape` | the log, its size and its format |\n| `set_path` | a file with one JSON line per executed address: `seg_off`, `addr` and `symbol` with `delta` where they can be worked out, `count`. Unavailable when it could not be written, which `note` says |\n| `instructions`, `addresses`, `unplaced` | instructions executed, distinct addresses, addresses no symbol covers |\n| `symbols` | the first rows, by address: `symbol`, `addr`, `addresses`, `instructions`, `first`, `last` |\n| `symbols_total`, `truncated` | how many symbols ran, and whether `symbols` leaves some out |\n| `lines` | the first executed lines: each `seg_off` and, where the shape writes one, the instruction's `text` |\n| `line_notes` | for a line the base names, its `line` in `lines` and the `note` |\n| `lines_total`, `lines_truncated` | how many lines ran, and whether `lines` leaves some out; `truncated` stays the symbols' |\n| `closed` | on a refusal: whether the log was closed |",
     "An interrupt breakpoint stops inside its `INT`, after the counter took it and before it ran, so a run it stops may count one more than it executed. The log writes each line before breakpoints are checked, so a trace started on a breakpoint's address stops there again with nothing executed.",
     "The machine can close the log itself: the BIOS's power-on self test does, so a trace started right after a reset meets it. How each address gets its symbol is in [REFERENCE.md](../../REFERENCE.md#a-trace-says-which-routines-ran).",
     "How a logged address becomes a linear one, and so gets its symbol:",

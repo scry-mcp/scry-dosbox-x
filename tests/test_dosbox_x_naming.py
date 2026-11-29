@@ -67,6 +67,13 @@ def test_a_reply_names_the_port_and_the_vector_it_shows(sample: naming.DosboxNam
     assert [(p, n.name) for p, n in vectors] == [("vectors[].number", "mouse driver")]
 
 
+def test_a_memory_read_names_the_area_the_address_sits_in() -> None:
+    got = naming.NAMER.reply("read_memory", {"addr": "0x00046c"})
+    assert [(path, n.kind, n.name, n.number, n.id) for path, n in got] == [
+        ("addr", "memory", "timer ticks", "0x0000046c", "ibm-pc:memory:0040:006C")]
+    assert naming.NAMER.reply("read_memory", {"addr": "0x12345"}) == []
+
+
 def test_a_number_the_base_does_not_hold_is_not_named(sample: naming.DosboxNamer) -> None:
     assert sample.reply("port", {"port": "0x0061"}) == []
     assert sample.reply("registers", {"port": "0x03C8"}) == []

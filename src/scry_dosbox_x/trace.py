@@ -26,9 +26,9 @@ from scry_core import reply_contract as contract
 from scry_core import vocabulary as vocab
 
 from scry_dosbox_x import binary as binaries
+from scry_dosbox_x import code, grammar, line_notes, machine, paths, placement, running
 from scry_dosbox_x import collect as dcollect
 from scry_dosbox_x import debugger as dbg
-from scry_dosbox_x import grammar, machine, paths, placement, running
 from scry_dosbox_x import run_state as rs
 from scry_dosbox_x import session as ds
 from scry_dosbox_x import state as st
@@ -48,9 +48,10 @@ TAIL_BYTES = 64
 #: `RUNSTATE` prints the core's `cycle_count`, a `Bitu`: 64 bits on a 64-bit build.
 CYCLES_WRAP = 1 << 64
 SYMBOLS_SHOWN = 64
+#: The executed lines a trace keeps with their instruction text: a bounded sample of what ran.
+SAMPLE_LINES = 24
 #: Descriptor types with the S and executable bits set.
 CODE_TYPES = range(0x18, 0x20)
-LINEAR_MASK = 0xFFFFFFFF
 NO_LINEAR = "no linear address"
 #: What the debugger prints, refusing the `LOG`, when it cannot create its log.
 NOT_CREATED_LINE = "DEBUG: Logfile couldn't be created."
@@ -59,6 +60,7 @@ DYNAMIC_CORE = (f"a dynamic core writes one entry per translated block, and "
                 f"{dbg.NORMAL_CORE_CYCLES}; trace on the normal core, "
                 f"`start(flags=[\"-set\", \"cpu core=normal\"])`")
 MACHINE_CLOSES = "a BIOS power-on self test closes the log"
+CS_IP_LINES = "the `cs_ip` shape logs `cs:ip` alone, so the lines carry no instruction text"
 AT_ITS_START = ("the machine stopped where the trace began without executing anything: the log "
                 "writes its line before the breakpoints are checked, so a code breakpoint at "
                 "that address stops it there again, and so does an interrupt breakpoint, which "
@@ -127,11 +129,13 @@ Address = tuple[str, str, bool | None]
 class Parsed:
     """Line count and the count per executed address (every line but the last). An address is
     `(cs, eip, flat)`; `flat` is True in real or virtual-8086 mode, None where the shape does
-    not say."""
+    not say. `lines` is the first `SAMPLE_LINES` executed lines with the instruction text their
+    shape wrote, None for the shape that writes the address alone."""
 
     line_count: int = 0
     executed: Counter[Address] = field(default_factory=Counter)
     last: Address | None = None
+    lines: list[tuple[Address, str | None]] = field(default_factory=list)
 
 
 # Read by head and tail, never by column: the disassembly between them is free-width text.
@@ -146,12 +150,40 @@ _TAIL = {
     "normal": re.compile(rb" IF:[01]\Z"),
     "long": re.compile(rb" VM:([01]) .*CR0:([0-9A-F]{8})\Z"),
 }
+#: The register dump every shape ends its line with.
+_REGISTERS = re.compile(rb" EAX:[0-9A-F]{8} EBX:")
+#: The long shape's bytes column, its run of hex-pair tokens right before the registers.
+_BYTES = re.compile(rb"(?<=\s{2})(?:[0-9A-F?]{2} )+ *$")
+#: The note the normal and long shapes print after the instruction: the value a memory operand
+#: reads, and whether a branch was taken.
+_ANNOTATION = re.compile(
+    rb"(?<=\s{2})(?:\[illegal\]|[a-z]{2}:\[[0-9A-F]{1,8}\]=[0-9A-F]{1,8}"
+    rb"|\(no jmp\)|\(up\)|\(down\)) *$")
+
+
+def instruction_text(shape: str, line: bytes) -> str | None:
+    """The instruction text one line of the `shape` log printed, or None for `cs_ip`, which
+    writes the address alone. Each field is found by its own grammar, never by a column: the
+    debugger pads every field to a minimum width, so the text runs to a different place on every
+    line whose instruction is long enough to push the next field along."""
+    if shape == "cs_ip":
+        return None
+    head, registers = _HEAD[shape].match(line), _REGISTERS.search(line)
+    if head is None or registers is None:
+        return None
+    text = line[head.end():registers.start()]
+    if shape == "long":
+        text = _BYTES.sub(b"", text)
+    if shape in ("normal", "long"):
+        text = _ANNOTATION.sub(b"", text)
+    return text.strip().decode("latin-1") or None
 
 
 def parse(path: Path, shape: str) -> Parsed:
     """Read `path` in `shape`; a line no pattern reads is refused naming its number."""
     head, tail = _HEAD[shape], _TAIL.get(shape)
     out = Parsed()
+    previous: bytes | None = None
     with path.open("rb") as f:
         for raw in f:
             line = raw.rstrip(b"\r\n")
@@ -169,7 +201,10 @@ def parse(path: Path, shape: str) -> Parsed:
             address = (m.group(1).decode(), m.group(2).decode(), flat)
             if out.last is not None:
                 out.executed[out.last] += 1
+                if previous is not None and len(out.lines) < SAMPLE_LINES:
+                    out.lines.append((out.last, instruction_text(shape, previous)))
             out.last = address
+            previous = line
     return out
 
 
@@ -313,6 +348,8 @@ def _collected(session: ds.Session, shape: str, asked: int, path: Path, places: 
             f"{collected}", trace=kept, **stop)
     parsed = _host(lambda: parse(collected, shape), collected)
     notes = [AT_ITS_START] if executed == 0 else []
+    if shape == "cs_ip" and executed:
+        notes.append(CS_IP_LINES)
     coverage = join(session, parsed, armed_real, notes)
     rows = sorted(coverage.rows, key=_set_order)
     written = _write_set(set_path(collected), rows, notes)
@@ -323,12 +360,32 @@ def _collected(session: ds.Session, shape: str, asked: int, path: Path, places: 
                                                      "`note` says why"),
         "symbols": coverage.symbols[:SYMBOLS_SHOWN],
         "symbols_total": len(coverage.symbols),
-        "truncated": len(coverage.symbols) > SYMBOLS_SHOWN}
+        "truncated": len(coverage.symbols) > SYMBOLS_SHOWN,
+        "lines_total": executed, "lines_truncated": executed > len(parsed.lines)}
+    found["lines"], held = _sampled(parsed)
+    if held:
+        found["line_notes"] = held
     if notes:
         found["note"] = "; ".join(notes)
     verdict = (contract.ELAPSED if ran_out else
                contract.TIMEOUT if interrupted else contract.OTHER_STOP)
     return st.extend(reply, verdict=verdict, trace=found)
+
+
+def _sampled(parsed: Parsed) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The reply's `lines` and their `line_notes`, from one walk of the sample: each line's row
+    and, where the base names its instruction, a note whose `line` is that row's own index. A
+    trace line is no stop, so no note here is `live`."""
+    rows: list[dict[str, Any]] = []
+    notes: list[dict[str, Any]] = []
+    for i, ((cs, eip, _), text) in enumerate(parsed.lines):
+        row: dict[str, Any] = {"seg_off": st.seg_off(int(cs, 16), int(eip, 16))}
+        if text is not None:
+            row["text"] = text
+            if (found := line_notes.of_text(text)) is not None:
+                notes.append({"line": i, "note": found.text})
+        rows.append(row)
+    return rows, notes
 
 
 # --------------------------------------------------------------------------------- the join
@@ -362,7 +419,7 @@ def join(session: ds.Session, parsed: Parsed, armed_real: bool, notes: list[str]
             else bases.get(cs)
         row: dict[str, Any] = {"seg_off": st.seg_off(int(cs, 16), offset)}
         if base is not None:
-            linear = (base + offset) & LINEAR_MASK
+            linear = code.linear(base, offset)
             row["addr"] = st.flat(linear)
             symbol = (placement.nearest_symbol(linear)
                       if span is not None and span[0] <= linear <= span[1] else None)

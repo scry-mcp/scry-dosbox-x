@@ -567,7 +567,7 @@ All 40 instructions ran, which is what `ELAPSED` says, at 34 distinct addresses.
 ### What comes back
 
 - `verdict`: `ELAPSED`, every instruction ran; `OTHER_STOP`, a breakpoint or a pending retrace stopped it first; `TIMEOUT`, the wait gave up and the run was interrupted where it stood.
-- `trace`: The result: `path` to the log, `set_path` to the list of addresses, `instructions` executed, distinct `addresses`, `unplaced` (addresses no symbol covers) and `symbols`.
+- `trace`: The result: `path`, `set_path`, `instructions`, `addresses`, `unplaced`, `symbols`, and the first `lines` with their `line_notes` (where the base names one), `lines_total` and `lines_truncated`.
 
 <details><summary>All 12 reply fields</summary>
 
@@ -613,6 +613,9 @@ The debugger writes its log only in the emulator's working directory, so the fil
 | `instructions`, `addresses`, `unplaced` | instructions executed, distinct addresses, addresses no symbol covers |
 | `symbols` | the first rows, by address: `symbol`, `addr`, `addresses`, `instructions`, `first`, `last` |
 | `symbols_total`, `truncated` | how many symbols ran, and whether `symbols` leaves some out |
+| `lines` | the first executed lines: each `seg_off` and, where the shape writes one, the instruction's `text` |
+| `line_notes` | for a line the base names, its `line` in `lines` and the `note` |
+| `lines_total`, `lines_truncated` | how many lines ran, and whether `lines` leaves some out; `truncated` stays the symbols' |
 | `closed` | on a refusal: whether the log was closed |
 
 An interrupt breakpoint stops inside its `INT`, after the counter took it and before it ran, so a run it stops may count one more than it executed. The log writes each line before breakpoints are checked, so a trace started on a breakpoint's address stops there again with nothing executed.
@@ -650,7 +653,9 @@ directory and `build_check`'s
 `heavy_debug`; a dynamic core needs `start(flags=["-set", "cpu core=normal"])`.
 
 Reply: `verdict`, the stop reply of `run_to`, `trace` (`path`, `instructions`, `addresses`,
-`unplaced`, `set_path`, `symbols` (first 64)). Refused: `no_channel`,
+`unplaced`, `set_path`, `symbols` (first 64), `lines` (first 24
+executed, each with the instruction's `text` where the shape writes one), `line_notes`,
+`lines_total`, `lines_truncated`). Refused: `no_channel`,
 `readback_refused`, `host_failed`.
 
 Reference: REFERENCE.md, Running and stopping.

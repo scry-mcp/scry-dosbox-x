@@ -278,6 +278,81 @@ def test_every_captured_shape_parses_whole_with_the_stop_as_its_last_line(
     assert tracing.count_lines(TRACE / f"{bench}-{shape.replace('_', '-')}-64.trace") == 65
 
 
+#: One captured line of each shape and the instruction it printed. The long shape's second case
+#: carries the annotation and the bytes column the debugger prints after the text.
+SHAPE_TEXT = [
+    ("dos-djgpp32-normal-64.trace", "normal", 2, "mov  eax,[ebp+0008]"),
+    ("dos-real16-normal-64.trace", "normal", 17, "jne  0000004B ($+14)"),
+    ("dos-real16-normal-64.trace", "normal", 21, "jmp  short 00000058 ($+d)"),
+    ("probe-settle-short-64.trace", "short", 0, "loop 00000106 ($-2)"),
+    ("probe-start-long-200.trace", "long", 5, "out  E9,al"),
+    ("dos-djgpp32-long-64.trace", "long", 2, "mov  eax,[ebp+0008]"),
+    ("dos-djgpp32-long-64.trace", "long", 20, "jle  0003D954 ($+7b)"),
+    ("dos-real16-cs-ip-64.trace", "cs_ip", 0, None),
+]
+
+
+@pytest.mark.parametrize(("name", "shape", "index", "instruction"), SHAPE_TEXT)
+def test_each_captured_shape_yields_the_instruction_it_printed(
+        name: str, shape: str, index: int, instruction: str | None) -> None:
+    """The head, the bytes column, the annotation and the register dump are each found by its
+    own grammar: the text is not cut at a column, and the field the debugger padded never
+    reaches it."""
+    parsed = tracing.parse(TRACE / name, shape)
+    assert parsed.lines[index][1] == instruction, parsed.lines[index]
+
+
+def test_the_trace_block_carries_its_first_lines_and_its_own_cut(tmp_path: Path) -> None:
+    """A 65-line log: 24 lines kept with their instruction, 64 executed, and the lines' cut is a
+    boolean of its own, apart from `truncated`, which stays the symbol list's."""
+    tracer(tmp_path, [("dos-real16-normal-64", "ran")])
+    got = cast(dict[str, Any], server.trace(instructions=64, shape="normal",
+                                            dest=str(tmp_path / "s.trace")))
+    found = got["trace"]
+    assert (found["lines_total"] == 64
+            and len(found["lines"]) == tracing.SAMPLE_LINES), found
+    assert found["lines_truncated"] is True and found["truncated"] is False, found
+    assert found["lines"][0] == {"seg_off": "15A3:00000000", "text": "push ds"}, found["lines"][0]
+
+
+def _with_int_line(tmp_path: Path) -> str:
+    """One captured `normal` line, its instruction field rewritten as the debugger prints an
+    `int 21`: the width of the padded field is kept, so only the text changes."""
+    line = (TRACE / "probe-settle-normal-16.trace").read_text(encoding="latin-1").splitlines()[0]
+    head = tracing._HEAD["normal"].match(line.encode())
+    assert head is not None
+    at, width = head.end(), 30
+    rewritten = line[:at] + "int 21".ljust(width) + line[at + width:]
+    (tmp_path / "int-line.trace").write_text((rewritten + "\n") * 17, encoding="latin-1")
+    return str(tmp_path / "int-line")
+
+
+def test_a_traced_line_carries_its_note_and_never_the_stops_registers(tmp_path: Path) -> None:
+    tracer(tmp_path, [(_with_int_line(tmp_path), "ran")])
+    got = cast(dict[str, Any], server.trace(instructions=16, shape="normal",
+                                            dest=str(tmp_path / "n.trace")))
+    notes_held = got["trace"]["line_notes"]
+    assert [n["note"] for n in notes_held] == ["DOS function calls (0x21)"] * 16, notes_held
+    assert all("live" not in n for n in notes_held), notes_held
+
+
+def test_with_the_names_off_a_traced_line_carries_no_note(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dstate.STATE, "names", False)
+    tracer(tmp_path, [(_with_int_line(tmp_path), "ran")])
+    got = cast(dict[str, Any], server.trace(instructions=16, shape="normal",
+                                            dest=str(tmp_path / "o.trace")))
+    assert "line_notes" not in got["trace"] and got["trace"]["lines"], got["trace"]
+
+
+def test_a_cs_ip_line_names_no_instruction_and_the_reply_says_so(tmp_path: Path) -> None:
+    settle(tmp_path)
+    got = cast(dict[str, Any], server.trace(instructions=16, shape="cs_ip",
+                                            dest=str(tmp_path / "c.trace")))
+    assert got["trace"]["lines"] == [{"seg_off": "0814:00000106"}] * 16, got["trace"]["lines"]
+    assert tracing.CS_IP_LINES in got["trace"]["note"], got["trace"]["note"]
+
+
 def test_a_long_line_says_its_own_mode_and_the_others_do_not() -> None:
     real = tracing.parse(TRACE / "probe-settle-long-64.trace", "long")
     paged = tracing.parse(TRACE / "dos-djgpp32-long-64.trace", "long")

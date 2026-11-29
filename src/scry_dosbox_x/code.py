@@ -129,6 +129,29 @@ def segments_at_stop(session: ds.Session) -> Segments:
     return Segments(session, where, registers)
 
 
+#: A linear address is 32 bits, so a segment's base plus an offset wraps there.
+LINEAR_MASK = 0xFFFFFFFF
+
+
+def linear(base: int, off: int) -> int:
+    """The linear address of `off` in a segment based at `base`."""
+    return (base + off) & LINEAR_MASK
+
+
+def segment_base(segs: Segments) -> line_notes.SegmentBase:
+    """Each segment register and an offset as a linear address at this stop, or None when the
+    debugger cannot read the segment: that costs the note, never the listing."""
+    def at(register: str, offset: int) -> int | None:
+        held = segs.registers.get(register)
+        if held is None:
+            return None
+        try:
+            return linear(segs.base(int(held, 16)), offset)
+        except ds.Invalid:
+            return None
+    return at
+
+
 def read_code(segs: Segments, seg: int, off: int, length: int, bits: int) -> bytes:
     """`length` bytes from `seg:off` plus up to `disasm.INSN_MAX` more, cut at the segment's end;
     a `length` past the end of a 16-bit segment is refused. In protected mode a range past FFFF
@@ -258,7 +281,7 @@ def disassemble(session: ds.Session, ref: str, length: int,
         "flow": [i.flow for i in insns], "flow_source": disasm.SOURCE}
     if STATE.table:
         reply["resolved"] = resolve(segs, seg, insns)
-    if named := line_notes.of_listing(insns, seg, segs.registers):
+    if named := line_notes.of_listing(insns, seg, segs.registers, segment_base(segs)):
         reply["line_notes"] = named
     return reply
 
@@ -286,7 +309,7 @@ def stop_instruction(session: ds.Session, where: dict[str, str],
                                "bytes_from": "memory"}
     if text := _note_at(*_comments_at(segs, cs, notes), eip):
         picture["comment"] = text
-    line_notes.on_instruction(picture, insn, registers)
+    line_notes.on_instruction(picture, insn, registers, segment_base(segs))
     return {"instruction": {**picture, **_stop_symbol(segs, cs, eip)}}
 
 

@@ -26,6 +26,7 @@ ADDRESS_TOOLS = frozenset({"read_memory", "memdump", "write", "disassemble", "fi
 NUMBER_FIELDS: dict[str, tuple[Field, ...]] = {
     "port": (Field("port", "port"),),
     "interrupt_vectors": (Field("vectors[].number", "vector"),),
+    "read_memory": (Field("addr", "memory"),),
 }
 _WIDTH = {"port": 4, "vector": 2}
 
@@ -82,6 +83,15 @@ class DosboxNamer:
             return None
         return Named(kind, found.name, f"0x{value:0{_WIDTH.get(kind, 2)}X}", id=found.id)
 
+    def _address(self, value: int) -> Named | None:
+        """The memory area `value` sits in, in the spelling the reply prints it, and how many
+        bytes into it."""
+        found = self._base.at(value, knowledge.SCOPE)
+        if found is None:
+            return None
+        entry, delta = found
+        return Named("memory", entry.name, st.flat(value), delta=delta, id=entry.id)
+
     def arguments(self, tool: str, given: Mapping[str, Any]) -> Mapping[str, Named]:
         out: dict[str, Named] = {}
         if tool == "breakpoint_interrupt":
@@ -104,8 +114,11 @@ class DosboxNamer:
         access = ("write" if "readback" in reply else "read") if tool == "port" else ""
         for seen in naming.walk(reply, NUMBER_FIELDS.get(tool, ())):
             value = number_of(seen.value)
-            if value is not None and (
-                    named := self._entry(seen.field.kind, value, access)) is not None:
+            if value is None:
+                continue
+            named = (self._address(value) if seen.field.kind == "memory"
+                     else self._entry(seen.field.kind, value, access))
+            if named is not None:
                 out.append((seen.path, named))
         return out
 

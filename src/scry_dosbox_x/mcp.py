@@ -9,10 +9,10 @@ from collections.abc import Callable
 from typing import Any
 
 from pydantic import ValidationError
-from scry_core import boundary, cancel, envelope, presence, recording, roster
+from scry_core import boundary, cancel, envelope, knowledge_tool, presence, recording, roster
 from scry_core import strict_arguments as strict
 
-from scry_dosbox_x import arming, checks, docs, folds, running, sequence, trace
+from scry_dosbox_x import arming, checks, docs, folds, knowledge, running, sequence, trace
 from scry_dosbox_x import captures as caps
 from scry_dosbox_x import naming as dnaming
 from scry_dosbox_x import presence as dpresence
@@ -85,7 +85,8 @@ mcp = envelope.Envelope(
         "read at (its `cites`), and the emulator's verdict beside a row it does not follow.\n"
         'Call it before asserting what a number is or what the hardware does. A reply carries\n'
         'its sources, and no text of the base is cut; a list too long is cut and says how many\n'
-        'it holds (`entries_total`, `rows_total`).\n\n'
+        'it holds (`entries_total`, `rows_total`).\n'
+        + knowledge_tool.coverage_line(knowledge.base()) + '\n\n'
         'EVERY REPLY carries `summary`, `status` (`ok`, or `INVALID` with `code` and `message`)\n'
         "and `session` (`altered` after a write); a diagnostic left out is empty, and\n"
         "`omitted` names what was not sent.\n"

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from scry_core import conformance, knowledge_tool, reference
@@ -51,6 +52,54 @@ class TestPcKnowledge(conformance.KnowledgeContract):
     @pytest.fixture
     def subject(self) -> PcKnowledge:
         return PcKnowledge()
+
+
+#: The fields a build keeps of a dictionary's header: the rest belongs to the JSON a rebuild
+#: reads, never to what the file serves.
+HEADER_FIELDS = ("dictionary", "title", "kind", "scope", "covers", "source")
+#: Questions answered by rows of different kinds, so the file's full-text index is compared
+#: against the JSON build's on more than one shape of entry.
+SEARCHES = ("timer", "dac", "int 21", "keyboard", "sound blaster")
+ADDRESSES = (0x0, 0x46C, 0x449, 0x9FC00, 0xB8000)
+
+
+def _header(found: Any) -> tuple[str, ...]:
+    return tuple(str(getattr(found, field)) for field in HEADER_FIELDS)
+
+
+def _found(found: rows.Found[rows.Served]) -> tuple[list[str], int, int, list[str]]:
+    return ([e.id for e in found.entries], found.total, found.examined,
+            [e.id for e in found.nearest])
+
+
+def test_the_published_file_serves_exactly_what_the_dictionaries_served() -> None:
+    """The file and the JSON build answer the same, compared by id: every entry whole (its rows,
+    its cites and each verdict), what each holds back, the documents, the dictionaries, a lookup
+    by address and the searches. The file keeps the order it was built in, so no id list is
+    compared by position."""
+    served, built = pc.base(), pc.rows_base()
+    assert sorted(served.ids()) == sorted(built.ids()), "the file serves another set of entries"
+    assert sorted(served.unfiltered().ids()) == sorted(built.unfiltered().ids())
+    assert served.held_back == built.held_back
+    by_id = sorted(built.ids())
+    assert by_id, "INVALID: the dictionaries hold no entry to compare"
+    differ = []
+    for id_ in by_id:
+        mine, theirs = served.by_id(id_), built.by_id(id_)
+        assert mine is not None and theirs is not None, id_
+        if served.whole(mine) != built.whole(theirs):
+            differ.append(id_)
+    assert differ == [], f"the file answers these entries another way: {differ[:3]}"
+    assert served.documents == built.documents
+    assert (sorted(_header(d) for d in served.dictionaries)
+            == sorted(_header(d) for d in built.dictionaries))
+    for address in ADDRESSES:
+        found, other = served.at(address, pc.SCOPE), built.at(address, pc.SCOPE)
+        assert (None if found is None else (found[0].id, found[1])) == (
+            None if other is None else (other[0].id, other[1])), f"{address:#x}"
+    for words in SEARCHES:
+        assert (_found(served.search(words=words, limit=50))
+                == _found(built.search(words=words, limit=50))), words
 
 
 def test_the_fixture_serves_exactly_what_it_seals(fixture_base: rows.Base) -> None:

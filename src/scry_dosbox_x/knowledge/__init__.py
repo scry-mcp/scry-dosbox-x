@@ -1,5 +1,4 @@
-"""The IBM PC's dictionaries and the shared chips as rows, loaded once, serving only what is
-sealed."""
+"""The IBM PC's dictionaries and shared chips, served from the published base."""
 
 from __future__ import annotations
 
@@ -44,9 +43,15 @@ def rows_index() -> quote.Quotes:
 
 
 def rows_base(fts5: bool | None = None) -> rows.Base:
+    """The dictionaries from the JSON they ship as: what the checks read, never what this server
+    serves."""
     return rows.Base.load(*ROWS_SOURCES, lock=rows_lock(), fts5=fts5, pins=PINS)
 
 
 @cache
 def base() -> rows.Base:
-    return rows_base()
+    """The published base, this server's packages only."""
+    # Never at module level: the site imports this module with `-S`.
+    import scry_kb_data  # type: ignore[import-untyped]
+
+    return rows.Base.open(scry_kb_data.DB, ROWS_SOURCES)

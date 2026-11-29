@@ -198,6 +198,7 @@ A reply calls a number by its name where the server knows one, so you do not loo
 - **`names=false` on `start`** leaves replies bare and a disassembled line with no note. It is a start profile key like any other.
 - **`knowledge_find`** asks the base directly: by `id`, by `kind` and `key`, or by words. It needs no session and answers while the program runs. `status` counts the entries it serves, in `knowledge`.
 - **A disassembled line's note.** `disassemble` gains `line_notes` for each line whose instruction states what the base names, and a stop's instruction gains `note`, with `int 21h` named from the registers. Your own comments stay apart.
+- **A memory operand at the stop.** It is named by its linear address (`timer ticks (0040:006C)`), read through the segment register the instruction uses, and that note is `live`. A trace line names only what it states, so no trace note is `live`.
 - **The log of DOS calls.** The `dos` channel of `log` and `log_wait` names each call and each error the same way.
 
 The DOS and BIOS entries are checked against [Ralf Brown's Interrupt List](https://www.cs.cmu.edu/~ralf/files.html), with thanks. The list's page holds it and its licence.
@@ -265,6 +266,10 @@ Every reply that ends at a stop carries the same readings:
 `trace` gives each executed address a linear address, where the CPU mode allows one, and the nearest symbol at or below it. The symbol table has no sizes. So code above the last symbol gets no name, unless the table also lists the data after the code, as `nm` does.
 
 A log line that says its own CPU mode is read in that mode. The others are read in the mode the stop shows at both ends of the trace. A line whose code segment cannot be read gets no linear address, and `note` says so.
+
+The reply also shows a bounded sample of the first executed lines in `lines`, each with its `seg_off` and, where the shape writes one, the instruction's `text`. `line_notes` carries the base's note for those lines, by index, and `trace`'s own entry says how many lines the sample holds.
+
+`lines_total` is how many lines ran, and `lines_truncated` says whether `lines` shows all of them: `truncated` keeps its meaning, the symbol list's cut. The `cs_ip` shape logs the address alone, so its lines carry no text and `note` says so.
 
 A trace whose stop never comes is interrupted where it stood, and what its log holds up to there is returned. A log the machine closed first is refused, since its lines are not what ran.
 

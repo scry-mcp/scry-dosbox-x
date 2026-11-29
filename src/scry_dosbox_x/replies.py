@@ -255,6 +255,7 @@ class PerformExportReply(DosboxEnvelope, media_replies.PerformExportFields, tota
 
 
 class ReadMemoryReply(DosboxEnvelope, total=False):
+    addr: Required[str | dict[str, Any]]
     hex: Required[str]
     length: int
     ref: Required[str]
