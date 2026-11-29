@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.127.0 and the published knowledge base (`scry-kb-data` 1.0.0): a memory
+  operand at the stop is named by its linear address, `read_memory` names the address it read,
+  and `trace` lists the first lines it ran with their notes.
 - Pins scry-core 0.126.0: a value an example cuts is its head and an ellipsis, with no count
   beside it, so the reference's examples and every page built from them show the text in the room
   the count took.

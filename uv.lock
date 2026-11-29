@@ -1444,8 +1444,8 @@ wheels = [
 
 [[package]]
 name = "scry-core"
-version = "0.126.0"
-source = { git = "https://github.com/scry-mcp/scry-core?rev=v0.126.0#ff0b68a07860912cf8f4e3f14a4aa6226ea13f51" }
+version = "0.127.0"
+source = { git = "https://github.com/scry-mcp/scry-core?rev=v0.127.0#772822714b98c1e30f7f56356062b7a55155ffa0" }
 dependencies = [
     { name = "mcp" },
     { name = "pydantic" },
@@ -1468,6 +1468,7 @@ dependencies = [
     { name = "capstone" },
     { name = "mcp" },
     { name = "scry-core" },
+    { name = "scry-kb-data" },
 ]
 
 [package.optional-dependencies]
@@ -1488,8 +1489,9 @@ dev = [
 requires-dist = [
     { name = "capstone", specifier = ">=5.0.9,<6" },
     { name = "mcp", specifier = ">=2.1.0,<3" },
-    { name = "scry-core", git = "https://github.com/scry-mcp/scry-core?rev=v0.126.0" },
-    { name = "scry-core", extras = ["decorate"], marker = "extra == 'decorate'", git = "https://github.com/scry-mcp/scry-core?rev=v0.126.0" },
+    { name = "scry-core", git = "https://github.com/scry-mcp/scry-core?rev=v0.127.0" },
+    { name = "scry-core", extras = ["decorate"], marker = "extra == 'decorate'", git = "https://github.com/scry-mcp/scry-core?rev=v0.127.0" },
+    { name = "scry-kb-data", git = "https://github.com/scry-mcp/scry-kb?rev=v1.0.0" },
 ]
 provides-extras = ["decorate"]
 
@@ -1501,6 +1503,11 @@ dev = [
     { name = "ruff", specifier = ">=0.6" },
     { name = "scry-dosbox-x", extras = ["decorate"] },
 ]
+
+[[package]]
+name = "scry-kb-data"
+version = "1.0.0"
+source = { git = "https://github.com/scry-mcp/scry-kb?rev=v1.0.0#3f7cd0668b540a64fc79193b8fb0adaf5bcb620a" }
 
 [[package]]
 name = "setproctitle"
