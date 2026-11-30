@@ -4,6 +4,8 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.127.2: a start profile's null or empty value is no longer one
+  it supplies, so the reply's `supplied` and `defaults` cannot both name an argument.
 - `start` runs DOSBox-X's own configuration when no `conf` is given, so a bare DOS prompt can be
   watched with nothing to set up: `cwd` is then the server's own directory and `session_seconds`
   3600, and the reply's `defaults` names which of the three neither the call nor a profile gave.
