@@ -117,9 +117,25 @@ def test_a_key_no_start_takes_is_refused_by_name(tmp_path: Path,
         lifecycle.with_profile("guest", keys=KEYS, arguments=call(), given=())
 
 
-def test_start_with_no_conf_and_no_profile_is_refused_naming_the_argument() -> None:
-    with pytest.raises(ds.Invalid, match="conf"):
-        lifecycle.required(conf="", cwd="/guest", session_seconds=30)
+def test_start_with_no_conf_no_cwd_and_no_bound_runs_on_the_defaults(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The three a profile may fill fall back to DOSBox-X's own configuration, the server's
+    directory and an hour, and the reply names which ones did."""
+    import os
+
+    from dosbox_x_server_support import _start_on_a_booted_fake
+
+    from scry_dosbox_x import state as dstate
+
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+    seen: list[Any] = []
+    out = _start_on_a_booted_fake(tmp_path, monkeypatch, seen=seen,
+                                  start_kwargs={"conf": "", "cwd": "", "session_seconds": None})
+    assert out["status"] == "ok", out
+    assert out["defaults"] == ["conf", "cwd", "session_seconds"], out
+    assert seen[0].conf is None and seen[0].seconds == lifecycle.DEFAULT_SESSION_SECONDS
+    assert seen[0].cwd == Path(os.getcwd()).resolve()
+    dstate.STATE.session = None
 
 
 def test_a_profile_sets_the_overlay_as_the_object_it_is_and_the_start_judges_it_as_the_model(

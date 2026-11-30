@@ -1,5 +1,6 @@
-"""What a launch reads out of the conf file it is given: the drives its `[autoexec]` mounts, the
-cpu core, the `sdl output`, a stated `windowresolution` and `dpi aware`, as boot will see them."""
+"""What a launch reads out of the conf file it is given, or the defaults when it is given none:
+the drives its `[autoexec]` mounts, the cpu core, the `sdl output`, a stated `windowresolution`
+and `dpi aware`, as boot will see them."""
 
 from __future__ import annotations
 
@@ -10,14 +11,21 @@ from pathlib import Path
 MOUNTING = frozenset({"mount", "imgmount", "subst"})
 
 
-def conf_mounts(conf: Path) -> list[str]:
+def _text(conf: Path | None) -> str:
+    """The conf as text; empty when there is none, or it is gone since `start`."""
+    if conf is None:
+        return ""
+    try:
+        return conf.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return ""
+
+
+def conf_mounts(conf: Path | None) -> list[str]:
     """The drive letters the conf's `[autoexec]` mounts, in order."""
     found: list[str] = []
     section = ""
-    try:
-        text = conf.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
-        return found                    # gone since `start`: `conf_changed_on_disk` says so
+    text = _text(conf)
     for line in text.splitlines():
         words = line.split()
         if line.strip().startswith("["):
@@ -34,13 +42,10 @@ _STUB_RUN = re.compile(r"^@?([A-Za-z]):[\\/](?:.*[\\/])?scry(?:\.com)?$", re.IGN
 _STUB_SIGNATURE = re.compile(rb"SCRY-INJECT-(\d+)")
 
 
-def stub_protocols(conf: Path, cwd: Path) -> list[tuple[str, str]]:
+def stub_protocols(conf: Path | None, cwd: Path) -> list[tuple[str, str]]:
     """Each stub the conf's `[autoexec]` runs off a drive it mounted, with the protocol that file
     carries: a conf can mount a copy older than the server."""
-    try:
-        text = conf.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
-        return []
+    text = _text(conf)
     mounts: dict[str, Path] = {}
     found: list[tuple[str, str]] = []
     section = ""
@@ -68,12 +73,12 @@ def stub_protocols(conf: Path, cwd: Path) -> list[tuple[str, str]]:
     return found
 
 
-def cpu_core(conf: Path, flags: list[str]) -> str:
+def cpu_core(conf: Path | None, flags: list[str]) -> str:
     """The core a session boots with: the conf's `[cpu] core=`, then the last `-set` of `flags`."""
     return setting(conf, flags, "cpu", "core", "auto")
 
 
-def sdl_output(conf: Path, flags: list[str]) -> str:
+def sdl_output(conf: Path | None, flags: list[str]) -> str:
     """The `[sdl] output` a session boots with, `default` when nothing says."""
     return setting(conf, flags, "sdl", "output", "default")
 
@@ -86,7 +91,7 @@ def honours_window_size(output: str, platform: str) -> bool:
     return output in SIZED_OUTPUTS or (output == "default" and platform in ("darwin", "win32"))
 
 
-def dpi_awareness(conf: Path, flags: list[str]) -> bool | None:
+def dpi_awareness(conf: Path | None, flags: list[str]) -> bool | None:
     """The `[dosbox] dpi aware` a run boots with: True, False, or None for auto; `-nodpiaware`
     wins over the setting."""
     if "-nodpiaware" in flags:
@@ -95,7 +100,7 @@ def dpi_awareness(conf: Path, flags: list[str]) -> bool | None:
         setting(conf, flags, "dosbox", "dpi aware", "auto"))
 
 
-def states_window_size(conf: Path, flags: list[str]) -> bool:
+def states_window_size(conf: Path | None, flags: list[str]) -> bool:
     """Whether the conf or a `-set` gives `windowresolution` a size."""
     return bool(setting(conf, flags, "sdl", "windowresolution", ""))
 
@@ -106,13 +111,11 @@ def split_set(token: str) -> tuple[list[str], str]:
     return key.lower().split(), value.strip().lower()
 
 
-def setting(conf: Path, flags: list[str], section_name: str, key_name: str, default: str) -> str:
+def setting(conf: Path | None, flags: list[str], section_name: str, key_name: str,
+            default: str) -> str:
     """`[section] key` as the conf sets it, then the last `-set` of `flags`, lowercased."""
     found = default
-    try:
-        text = conf.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
-        text = ""                       # gone since `start`: `conf_changed_on_disk` says so
+    text = _text(conf)
     section = ""
     for line in text.splitlines():
         line = line.strip()

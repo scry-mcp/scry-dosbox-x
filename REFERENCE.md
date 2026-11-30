@@ -39,7 +39,8 @@ A session is one DOSBox-X that `start` launches, stopped at its debugger, and th
 
 - **One call at a time.** Calls take turns: a second one waits for the first.
 - **Which DOSBox-X runs.** `start` and `build_check` use `binary`, else the `DOSBOX_X_BINARY` variable, else the `dosbox-x` on your `PATH`: the first of these that is set. A value that names no executable is refused, never skipped: you would be measuring another emulator.
-- **Paths.** A path argument is absolute or starts with `~`; a relative one is refused, because the server and the emulator run in different folders. An optional path left empty counts as not given.
+- **A start with no `conf`.** DOSBox-X runs its built-in default configuration (its own config file is not read) and parks at the debugger: `resume` boots its own DOS, so a bare DOS prompt can be watched. `cwd` is then this server's directory and `session_seconds` 3600, and the reply's `defaults` names which of the three neither the call nor a start profile gave.
+- **Paths.** A path argument is absolute or starts with `~`; a relative one is refused, because the server and the emulator run in different folders. An optional path left empty counts as not given; a relative one is refused because the emulator runs in `cwd`, which need not be where the call was made.
 - **When a path is checked.** Its form is checked before anything else happens. The file itself is checked at the call: a file a tool writes needs its folder to exist and nothing at its name, a dangling link included.
 - **The server's end.** However the server stops, its emulator stops too: on Windows the system ends it, elsewhere a watchdog process listed as `scry-dosbox-x-guardian`. The emulator also ends when `start`'s `session_seconds` run out.
 - **A dead emulator.** The session is kept until `close`. Every call that needs the machine answers `session_broken`, and `altered` is not lost.

@@ -531,7 +531,8 @@ def test_the_real_state_is_the_one_asserted(tmp_path: Path) -> None:
         launch=dlaunch.Launch(conf=conf, cwd=tmp_path, seconds=60,
                               window=core_window.WindowRequest(1, False, (1920, 0))))
     got = ds.Session.state(fake)  # type: ignore[arg-type]
-    assert set(got) == {"pid", "alive", "running", "altered", "range_widened", "program", "conf",
+    assert set(got) == {"pid", "alive", "running", "altered", "range_widened", "program", "cwd",
+                       "conf",
                         "conf_digest",
                         "conf_changed_on_disk", "image_changed_on_disk", "watched", "bound_s",
                         "elapsed_s", "output_bytes_dropped", "captures", "state_dir"}

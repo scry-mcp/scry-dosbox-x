@@ -40,9 +40,11 @@ from scry_dosbox_x.state import STATE
 #: How a refusal names the default state directory.
 DEFAULT_STATE_DIR = ("the default state directory (the session's scratch, gone at `close`; "
                      "`state_dir` names another)")
+#: The bound a session gets when neither the call nor a profile names one.
+DEFAULT_SESSION_SECONDS = 3600
 
 
-def _judge_window(wanted: core_window.WindowRequest | None, conf: Path,
+def _judge_window(wanted: core_window.WindowRequest | None, conf: Path | None,
                   flags: list[str]) -> core_window.WindowRequest | None:
     """What the conf's `sdl output` decides about the request: `surface` fills the display by
     switching its video mode, leaving the window off screen, and ignores a size. A watched window
@@ -83,12 +85,6 @@ START_PATHS = ("conf", "cwd", "captures_dir", "logfile", "state_dir", "binary", 
                "guest_files")
 
 
-def required(conf: str, cwd: str, session_seconds: int | None) -> None:
-    """`start`'s arguments a profile may fill, refused by name when neither side gave one."""
-    project_store.demanded({"conf": conf, "cwd": cwd, "session_seconds": session_seconds},
-                           ("conf", "cwd", "session_seconds"), tool="start")
-
-
 def with_profile(profile: str, *, keys: Collection[str], arguments: dict[str, Any],
                  given: Collection[str]) -> tuple[dict[str, Any], dict[str, Any]]:
     """`arguments`, every one `start` takes, with the profile `profile` filling only the names
@@ -123,12 +119,24 @@ def start(conf: str, cwd: str, session_seconds: int | None, shared: bool,
           base_from: str = start_symbols.PROGRAM, display: int | None = None,
           fullscreen: bool | None = None, size: str | None = None) -> dict[str, Any]:
     """The body of the `start` tool; `ops` is the server's step vocabulary, for a `plan`."""
-    required(conf, cwd, session_seconds)
-    assert session_seconds is not None
+    # What neither the call nor a profile gave runs on a default, named back: DOSBox-X's own
+    # configuration, this server's directory, and an hour.
+    defaults = [name for name, fell_back in (("conf", not conf), ("cwd", not cwd),
+                                             ("session_seconds", session_seconds is None))
+                if fell_back]
+    if not cwd:
+        try:
+            cwd = os.getcwd()
+        except OSError as e:
+            raise ds.Invalid("bad_argument",
+                             f"cwd: this server's own directory cannot be read ({e}), so a start "
+                             "with no `cwd` has none: pass `cwd`") from None
+    if session_seconds is None:
+        session_seconds = DEFAULT_SESSION_SECONDS
     layers = dpresence.overlay_of(overlay)
     # Paths first: refused before anything acts (an expired session closed, symbols forgotten).
     cwd_given = paths.absolute("cwd", cwd)
-    conf_path = paths.absolute("conf", conf)
+    conf_path = paths.absolute("conf", conf) if conf else None
     captures_path = paths.absolute("captures_dir", captures_dir) if captures_dir else None
     logfile_path = paths.dest_file("logfile", logfile) if logfile else None
     state_path = paths.absolute("state_dir", state_dir) if state_dir else None
@@ -218,7 +226,8 @@ def start(conf: str, cwd: str, session_seconds: int | None, shared: bool,
         STATE.maps.started()
         STATE.store = store
         STATE.session_origin = STATE.origin()
-        STATE.conf_fingerprint = dlaunch.fingerprint(launch.conf)
+        STATE.conf_fingerprint = (dlaunch.fingerprint(launch.conf)
+                                  if launch.conf is not None else None)
         # Cleared first, or the clearing takes the first stop record with it.
         STATE.clear_running_state()
         if dos_calls:
@@ -273,7 +282,7 @@ def start(conf: str, cwd: str, session_seconds: int | None, shared: bool,
                                             "checked": held.checked}}
                                if held is not None else {})
     started = st.reply(**st.process_facts(), shared=shared,
-                       ready_after_s=ready,
+                       ready_after_s=ready, defaults=defaults,
                        argv=session.argv, **binary_facts,
                        **commands,
                        stub=str(dlaunch.GUEST_DIR / dlaunch.STUB_FILE),

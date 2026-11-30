@@ -1090,7 +1090,9 @@ def test_symbols_load_leaves_another_builds_raw_address_stale_and_names_what_it_
     # changes, and the map loaded below fingerprints a different build.
     fake.rows.clear()
     dstate.STATE.session_origin = "s2"
-    dstate.STATE.conf_fingerprint = dlaunch.fingerprint(fake.launch.conf)
+    conf = fake.launch.conf
+    assert conf is not None
+    dstate.STATE.conf_fingerprint = dlaunch.fingerprint(conf)
     got = server.symbols_load(path=str(nm), base="0x400000")
     assert [r["ref"] for r in got["declarations"]["rearmed"]] == ["_main"], got["declarations"]
     assert [r["ref"] for r in got["declarations"]["stale"]] == ["00A7:5C6F0"], \
@@ -1761,6 +1763,7 @@ def test_a_failed_re_arm_after_a_load_queues_only_what_the_re_arm_would_arm(
     def stale() -> None:
         store, session = dstate.STATE.store, dstate.STATE.session
         assert store is not None and session is not None
+        assert session.launch.conf is not None
         dstate.STATE.conf_fingerprint = dlaunch.fingerprint(session.launch.conf)
         store.add(dec.Declaration("breakpoint", "address", "00A7:5C6F0", origin="s0",
                                   fingerprint="another-build", cpu_mode="protected"))

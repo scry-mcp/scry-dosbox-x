@@ -277,7 +277,8 @@ class Session(dprocess.Process):
     def __init__(self, launch: dlaunch.Launch) -> None:
         dlaunch.validate(launch)
         self.launch = launch
-        self.conf_digest = dlaunch.digest(launch.conf)
+        self.conf_digest = (dlaunch.digest(launch.conf)
+                            if launch.conf is not None else None)
         self.altered = False
         # THE STUB'S PROTOCOL once the guest announced it (`inputs.require_stub`).
         self.stub_protocol = ""
@@ -974,7 +975,7 @@ class Session(dprocess.Process):
         """Everything the server says about the session."""
         changed: bool | dict[str, Any]
         try:
-            changed = (self.launch.conf.is_file()
+            changed = (self.launch.conf is not None and self.launch.conf.is_file()
                        and dlaunch.current_digest(self.launch.conf) != self.conf_digest)
         except OSError as e:
             changed = contract.unavailable(f"the conf could not be read: {e}")
@@ -1012,9 +1013,13 @@ class Session(dprocess.Process):
             "range_widened": self.driver_range,
             # WHAT THE STOPS FOUND OF THE PROGRAM: a block once it is gone, else None.
             "program": dprogram.gone(self),
-            "conf": str(self.launch.conf),
+            "cwd": str(self.launch.cwd),
+            "conf": (str(self.launch.conf) if self.launch.conf is not None
+                     else contract.unavailable("no conf: the session runs DOSBox-X's own "
+                                               "configuration")),
             **({"bundle": self.launch.bundle} if self.launch.bundle else {}),
-            "conf_digest": self.conf_digest,
+            "conf_digest": (self.conf_digest if self.conf_digest is not None
+                            else contract.unavailable("there is no conf to digest")),
             "conf_changed_on_disk": changed,
             "image_changed_on_disk": image,
             "watched": self.launch.watched,

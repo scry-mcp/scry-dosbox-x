@@ -38,8 +38,8 @@ one instruction at a time (`step`), or arm a watch and leave it stopped (`watch`
 HONESTY, wired into the contract rather than into a prompt:
 
 - `start` refuses a session it cannot reproduce -- an unreadable config or working
-  directory, `flags` DOSBox-X would hang on, a session with no bound or
-  with one so large it bounds nothing -- and refuses it BEFORE the process exists.
+  directory, `flags` DOSBox-X would hang on, a bound so large it bounds nothing --
+  and refuses it BEFORE the process exists.
   When a session comes up but never reaches its debugger, it is CLOSED before the
   refusal is returned: a guarantee that leaves alive what it just declared invalid is
   not a guarantee.
@@ -55,8 +55,9 @@ HONESTY, wired into the contract rather than into a prompt:
   names the argument.
 
 The server knows no project: the conf, the working directory, the program and the
-flags all come from the caller (the window, from `display`, `fullscreen` and `size`), so the same
-server serves every DOS project.
+flags come from the caller or from `start`'s own defaults -- DOSBox-X's built-in
+configuration, this server's directory, an hour -- (the window, from `display`, `fullscreen`
+and `size`), so the same server serves every DOS project.
 """
 
 from __future__ import annotations
@@ -230,7 +231,7 @@ def start(conf: str = "", cwd: str = "",
           base_from: Annotated[str, vocab.folded(start_symbols.BASE_FROM)] = start_symbols.PROGRAM,
           profile: str = "",
           ctx: Context[Any, Any] | None = None) -> dict[str, Any]:
-    """Open one live DOSBox-X session from your conf, parked at the debugger.
+    """Open one live DOSBox-X session, parked at the debugger.
 
     Paths are absolute or `~`-led. `cwd`: where the conf's relative paths resolve. `binary`:
     an executable or a `.app` carrying one, which `open` launches (macOS alone): that route
@@ -278,8 +279,9 @@ def start(conf: str = "", cwd: str = "",
     `shared`; {WINDOW_FRONT}), `input_port`, `declarations` (`rearm`), `logfile`, `dos_calls`,
     `log_categories`, `guest_files` (each when asked for: the log's path as written, the trace's
     path, the categories set, each file as it was before the boot), `symbols` (`held`, `base_from`,
-    `checked`), and with a profile `profile` (`name`, `file`, `supplied`); with `plan`, these
-    facts sit under `start` beside the plan's account. `note` when the conf or `flags` select a
+    `checked`), `defaults` (a fallback), and with a profile `profile` (`name`, `file`,
+    `supplied`); with `plan`, these facts sit under `start` beside the plan's account. `note`
+    when the conf or `flags` select a
     dynamic cpu core, which can pass over code breakpoints: start on
     `flags=["-set", "cpu core=normal"]`.
 
@@ -336,9 +338,9 @@ def status() -> dict[str, Any]:
     Reply: `last_stop` (`stop_seq`, `pc`, `cause`, `since_s`, `wall_at`) and `pending` (`arm`
     refs, a `disarm` count, `symbols_load`, `base_remeasure`), both unavailable or empty once a
     session has ended; with a session also `presence`, `pid`,
-    `conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`, `watched`, `bound_s`,
-    `elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`, `declarations`, `pc` and
-    `cpu_mode`;
+    `cwd`, `conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`,
+    `watched`, `bound_s`, `elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`,
+    `declarations`, `pc` and `cpu_mode`;
     `symbols_held` (`path`, `base_from`, `waiting_for`) while a `start` table waits for its
     program, which costs a memory-chain read at every stop. `session` carries `alive`,
     `running`, `altered` and each alarm while it holds.

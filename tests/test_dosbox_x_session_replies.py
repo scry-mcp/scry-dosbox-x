@@ -85,6 +85,16 @@ def test_running_is_alive_and_not_at_the_debugger(
     assert ds.Session.state(fake)["running"] is running
 
 
+def test_a_session_with_no_conf_states_what_it_has_not_as_unavailable(tmp_path: Path) -> None:
+    """The conf and its digest are what a session cannot answer when it runs DOSBox-X's own."""
+    bare = dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60)
+    got = ds.Session.state(_stating(tmp_path, launch=bare, conf_digest=None))
+    assert got["conf"] == {"available": False,
+                           "why": "no conf: the session runs DOSBox-X's own configuration"}, got
+    assert got["conf_digest"] == {"available": False, "why": "there is no conf to digest"}, got
+    assert got["conf_changed_on_disk"] is False and got["cwd"] == str(tmp_path), got
+
+
 def test_the_session_facts_round_the_elapsed_time_and_name_the_drain_and_state_dir(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(time, "monotonic", lambda: 103.46)
@@ -235,6 +245,7 @@ def test_a_new_session_starts_unaltered_unread_and_at_no_stop(
     ses = ds.Session(launch)
     # A pid no process holds, so nothing reached through it can signal a real one.
     ses.proc = SimpleNamespace(pid=999999, poll=lambda: None)
+    assert launch.conf is not None
     assert ses.launch is launch and ses.conf_digest == dlaunch.digest(launch.conf)
     assert ses.altered is False and ses.stop_count == 0 and ses.commands == frozenset()
     assert (ses.paging, ses.clock_ms, ses.cycles) == (None, None, None)

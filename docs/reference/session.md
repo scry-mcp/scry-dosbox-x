@@ -1,6 +1,6 @@
 # The Session tools
 
-A session is one DOSBox-X running under its debugger. `start` opens it from your conf and leaves the machine stopped at the debugger; `close` ends it. One session is open at a time.
+A session is one DOSBox-X running under its debugger. `start` opens it from your conf, or from DOSBox-X's built-in configuration, and leaves the machine stopped at the debugger; `close` ends it. One session is open at a time.
 
 `build_check` answers only while no session is open. `status`, `window` and `close` answer at any time, while the program runs too.
 
@@ -138,7 +138,7 @@ It stands on nothing in the emulator: it reads the build's own bytes.
 <!-- scry-reference:begin start -->
 ## `start`
 
-Start DOSBox-X from your conf file and leave the machine stopped at the debugger, at its first instruction.
+Start DOSBox-X from your conf file, or from its own configuration, and leave the machine stopped at the debugger, at its first instruction.
 
 ```text
 start(conf="", cwd="", session_seconds=null, shared=false, display=null, fullscreen=null, size=null,
@@ -218,9 +218,9 @@ The session may live 900 seconds (`bound_s`), and `watched` says it has a window
 
 ### Arguments
 
-- `conf` (string, default `""`): The DOSBox-X conf file to run, as it is. Required unless a start profile gives it.
-- `cwd` (string, default `""`): The folder the conf's relative paths resolve in. Required unless a start profile gives it.
-- `session_seconds` (integer (>= 1, <= 14400), optional): The session's lifetime in seconds, after which the emulator is ended. Required unless a start profile gives it.
+- `conf` (string, default `""`): The DOSBox-X conf file to run, as it is. Left empty, DOSBox-X runs its own configuration, and a bare DOS prompt can be watched.
+- `cwd` (string, default `""`): The folder the conf's relative paths resolve in. Left empty, this server's own directory.
+- `session_seconds` (integer (>= 1, <= 14400), optional): The session's lifetime in seconds, after which the emulator is ended. Left empty, 3600.
 - `shared` (boolean, default `false`): `true` when a person watches: the session opens a window. Left out, it has none.
 - `display` (integer, optional): Which display the window opens on, by the operating system's index. Needs `shared=true`; left out, 0, the main display.
 - `fullscreen` (boolean, optional): `true` makes the window fill the display; DOSBox-X then captures the mouse, so its pointer no longer follows yours. Needs `shared=true`.
@@ -256,7 +256,7 @@ The session may live 900 seconds (`bound_s`), and `watched` says it has a window
 - `kept`: Says that this start's arguments were saved as a start profile for `promote`, the tool that writes one into your repository's `.scry/` folder.
 - `start`: With `plan`: the start's own fields sit here, beside the plan's account of its steps.
 
-<details><summary>All 57 reply fields</summary>
+<details><summary>All 59 reply fields</summary>
 
 - `activation` (string)
 - `asked_display` (integer)
@@ -287,10 +287,12 @@ The session may live 900 seconds (`bound_s`), and `watched` says it has a window
 - `bound_s` (number)
 - `bundle` (string)
 - `captures` (string)
-- `conf` (string)
+- `conf` (string or object)
 - `conf_changed_on_disk` (boolean or object)
 - `image_changed_on_disk` (boolean or object)
-- `conf_digest` (string)
+- `conf_digest` (string or object)
+- `cwd` (string)
+- `defaults` (array of string)
 - `debugger_commands` (array)
 - `declarations` (object)
 - `dos_calls` (string)
@@ -321,7 +323,7 @@ The session may live 900 seconds (`bound_s`), and `watched` says it has a window
 ### What it refuses
 
 - A session is already open (`session_live`).
-- `conf`, `cwd` or `session_seconds` given neither by the call nor by a start profile, or a path that is not absolute (`bad_argument`).
+- A path that is not absolute (`bad_argument`).
 - A conf, a `cwd` or a `logfile` folder that does not exist, or a `symbols` table the executable beside it contradicts (`bad_argument`).
 - `display`, `fullscreen` or `size` without `shared=true`, or a `display` the host does not have (`bad_argument`).
 - A `size` that does not fit the display, comes with `fullscreen`, or is ignored by the conf's `sdl output` (`bad_argument`).
@@ -406,6 +408,8 @@ On Windows a start in front brings its window forward once it is up, and `window
 - The border never changes another reply: a failure to draw it shows only in `presence`, in `start` and `status`; `overlay` says which of its layers are drawn.
 - While the debugger does not answer, the border is not redrawn. It catches up once a call is answered.
 
+**A start with no conf.** DOSBox-X runs its built-in default configuration, its own config file unread, and parks at the debugger. `resume` then boots its own DOS, a bare machine to watch. `cwd` defaults to this server's directory and `session_seconds` to 3600, and the reply's `defaults` names which of the three neither the call nor a start profile gave.
+
 </details>
 
 ### Related tools
@@ -420,7 +424,7 @@ On Windows a start in front brings its window forward once it is up, and `window
 <details><summary>The contract your client receives</summary>
 
 ```text
-Open one live DOSBox-X session from your conf, parked at the debugger.
+Open one live DOSBox-X session, parked at the debugger.
 
 Paths are absolute or `~`-led. `cwd`: where the conf's relative paths resolve. `binary`:
 an executable or a `.app` carrying one, which `open` launches (macOS alone): that route
@@ -468,8 +472,9 @@ Reply: `pid`, `stub`, `window` (`display`, `bounds`, `onscreen`, `front`, `fulls
 `shared`; `front` says no other application's window covers its centre, not that it has the keyboard focus), `input_port`, `declarations` (`rearm`), `logfile`, `dos_calls`,
 `log_categories`, `guest_files` (each when asked for: the log's path as written, the trace's
 path, the categories set, each file as it was before the boot), `symbols` (`held`, `base_from`,
-`checked`), and with a profile `profile` (`name`, `file`, `supplied`); with `plan`, these
-facts sit under `start` beside the plan's account. `note` when the conf or `flags` select a
+`checked`), `defaults` (a fallback), and with a profile `profile` (`name`, `file`,
+`supplied`); with `plan`, these facts sit under `start` beside the plan's account. `note`
+when the conf or `flags` select a
 dynamic cpu core, which can pass over code breakpoints: start on
 `flags=["-set", "cpu core=normal"]`.
 
@@ -578,15 +583,16 @@ Takes no argument.
 - `symbols_held`: Present while a `start` symbol table waits for its program: its `path`, its `base_from` and `waiting_for`, the program's file name.
 - `knowledge`: How many entries the base serves (`served`) and how many it holds without serving (`held_back`).
 
-<details><summary>All 21 reply fields</summary>
+<details><summary>All 22 reply fields</summary>
 
 - `bound_s` (number)
 - `bundle` (string)
 - `captures` (string)
-- `conf` (string)
+- `conf` (string or object)
+- `cwd` (string)
 - `conf_changed_on_disk` (boolean or object)
 - `image_changed_on_disk` (boolean or object)
-- `conf_digest` (string)
+- `conf_digest` (string or object)
 - `cpu_mode` (string or object)
 - `declarations` (object)
 - `elapsed_s` (number)
@@ -646,9 +652,9 @@ What the session is right now. It records a stop no tool has reported
 Reply: `last_stop` (`stop_seq`, `pc`, `cause`, `since_s`, `wall_at`) and `pending` (`arm`
 refs, a `disarm` count, `symbols_load`, `base_remeasure`), both unavailable or empty once a
 session has ended; with a session also `presence`, `pid`,
-`conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`, `watched`, `bound_s`,
-`elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`, `declarations`, `pc` and
-`cpu_mode`;
+`cwd`, `conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`,
+`watched`, `bound_s`, `elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`,
+`declarations`, `pc` and `cpu_mode`;
 `symbols_held` (`path`, `base_from`, `waiting_for`) while a `start` table waits for its
 program, which costs a memory-chain read at every stop. `session` carries `alive`,
 `running`, `altered` and each alarm while it holds.
@@ -853,17 +859,18 @@ DOSBox-X quit when asked, with exit code 0. `omitted` names the last lines it pr
 - `guest_files`: Each file `start` named in `guest_files`, with the `state` that `guest_file` reports for it.
 - `draft`: The names of what the session saved and `promote` has not yet written into your repository's `.scry/` folder.
 
-<details><summary>All 18 reply fields</summary>
+<details><summary>All 19 reply fields</summary>
 
 - `draft` (array of string)
 - `bound_s` (number)
 - `bundle` (string)
 - `captures` (string)
 - `closed` (boolean)
-- `conf` (string)
+- `conf` (string or object)
+- `cwd` (string)
 - `conf_changed_on_disk` (boolean or object)
 - `image_changed_on_disk` (boolean or object)
-- `conf_digest` (string)
+- `conf_digest` (string or object)
 - `elapsed_s` (number)
 - `ended_by` (string)
 - `errorlog_tail` (string or object)

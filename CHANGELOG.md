@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- `start` runs DOSBox-X's own configuration when no `conf` is given, so a bare DOS prompt can be
+  watched with nothing to set up: `cwd` is then the server's own directory and `session_seconds`
+  3600, and the reply's `defaults` names which of the three neither the call nor a profile gave.
 - Pins scry-core 0.127.1: the base answers on the thread a tool runs on, so the first call that
   reads it answers over the transport instead of failing, and the `instructions` say a note names
   what it touches.

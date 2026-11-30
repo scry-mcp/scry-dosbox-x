@@ -101,11 +101,12 @@ class CloseReply(DosboxEnvelope, total=False):
     bundle: str
     captures: str
     closed: Required[bool]
-    conf: str
+    conf: str | dict[str, Any]
+    cwd: str
     conf_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
     #: The executable a loaded table was checked against, written since.
     image_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
-    conf_digest: str
+    conf_digest: str | dict[str, Any]
     elapsed_s: float
     ended_by: Required[str]
     errorlog_tail: Annotated[str | dict[str, Any], When("not a clean")]
@@ -543,11 +544,14 @@ class StartReply(WindowRefused, account.SequenceFields, tool_replies.ProfileRefu
     bound_s: float
     bundle: str
     captures: str
-    conf: str
+    conf: str | dict[str, Any]
     conf_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
     #: The executable a loaded table was checked against, written since.
     image_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
-    conf_digest: str
+    conf_digest: str | dict[str, Any]
+    cwd: str
+    #: The arguments that ran on a default because neither the call nor a profile gave one.
+    defaults: Annotated[list[str], OmitEmpty]
     debugger_commands: Annotated[list[Any], OmitEmpty]
     declarations: Annotated[dict[str, Any], When("under `start`")]
     dos_calls: str
@@ -588,10 +592,11 @@ class StatusReply(DosboxEnvelope, total=False):
     bound_s: Annotated[float, When("with a session")]
     bundle: str
     captures: Annotated[str, When("with a session")]
-    conf: Annotated[str, When("with a session")]
+    conf: Annotated[str | dict[str, Any], When("with a session")]
+    cwd: Annotated[str, When("with a session")]
     conf_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
     image_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
-    conf_digest: Annotated[str, When("with a session")]
+    conf_digest: Annotated[str | dict[str, Any], When("with a session")]
     cpu_mode: Annotated[str | dict[str, Any], When("with a session")]
     declarations: Annotated[dict[str, Any], When("with a session")]
     elapsed_s: Annotated[float, When("with a session")]

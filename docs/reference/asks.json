@@ -62,7 +62,7 @@
    ]
   },
   "start": {
-   "what": "Start DOSBox-X from your conf file and leave the machine stopped at the debugger, at its first instruction.",
+   "what": "Start DOSBox-X from your conf file, or from its own configuration, and leave the machine stopped at the debugger, at its first instruction.",
    "ask": "Start Bricks in a window I can watch without losing my keyboard, for at most fifteen minutes, and keep its log.",
    "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds. The example session starts it for a person to watch, with a log file for what the game writes.",
    "call": {
@@ -86,9 +86,9 @@
    ],
    "reads": "The session may live 900 seconds (`bound_s`), and `watched` says it has a window. `kept` says the arguments were saved as a start profile, for `promote` to write into a repository.",
    "arguments": {
-    "conf": "The DOSBox-X conf file to run, as it is. Required unless a start profile gives it.",
-    "cwd": "The folder the conf's relative paths resolve in. Required unless a start profile gives it.",
-    "session_seconds": "The session's lifetime in seconds, after which the emulator is ended. Required unless a start profile gives it.",
+    "conf": "The DOSBox-X conf file to run, as it is. Left empty, DOSBox-X runs its own configuration, and a bare DOS prompt can be watched.",
+    "cwd": "The folder the conf's relative paths resolve in. Left empty, this server's own directory.",
+    "session_seconds": "The session's lifetime in seconds, after which the emulator is ended. Left empty, 3600.",
     "shared": "`true` when a person watches: the session opens a window. Left out, it has none.",
     "display": "Which display the window opens on, by the operating system's index. Needs `shared=true`; left out, 0, the main display.",
     "fullscreen": "`true` makes the window fill the display; DOSBox-X then captures the mouse, so its pointer no longer follows yours. Needs `shared=true`.",
@@ -125,7 +125,7 @@
    },
    "refuses": [
     "A session is already open (`session_live`).",
-    "`conf`, `cwd` or `session_seconds` given neither by the call nor by a start profile, or a path that is not absolute (`bad_argument`).",
+    "A path that is not absolute (`bad_argument`).",
     "A conf, a `cwd` or a `logfile` folder that does not exist, or a `symbols` table the executable beside it contradicts (`bad_argument`).",
     "`display`, `fullscreen` or `size` without `shared=true`, or a `display` the host does not have (`bad_argument`).",
     "A `size` that does not fit the display, comes with `fullscreen`, or is ignored by the conf's `sdl output` (`bad_argument`).",
@@ -162,7 +162,8 @@
     "**What else the reply says.**",
     "- `captures_dir` and `state_dir` are created with their parents. `state_dir` in the reply is the folder in use.\n- `shared`, `ready_after_s`, `argv`, `binary`, `binary_origin`, `version`, `background` and `presence` say what the launch used.\n- A `version` the build would not give is `available: false` with a `why`, and never fails the start.\n- `rearm_refused` says why saved raw breakpoints could not be set again.\n- No free drive letter for the input helper is refused before anything starts.",
     "**Files, the emulator's log and the border.**",
-    "- A file a tool reads must be a regular file, never a folder. A tool never writes over a file unless its entry says it replaces one, as `logfile` does.\n- `logfile` is written under a name of lowercase words joined by hyphens, as every file the server writes, so a capital or a `%` in it is replaced.\n- At `debug` a `log_categories` category can write a line per event: `files` writes one per read once the `[log]` setting `fileio` is on. Turn on only what the question needs.\n- The border never changes another reply: a failure to draw it shows only in `presence`, in `start` and `status`; `overlay` says which of its layers are drawn.\n- While the debugger does not answer, the border is not redrawn. It catches up once a call is answered."
+    "- A file a tool reads must be a regular file, never a folder. A tool never writes over a file unless its entry says it replaces one, as `logfile` does.\n- `logfile` is written under a name of lowercase words joined by hyphens, as every file the server writes, so a capital or a `%` in it is replaced.\n- At `debug` a `log_categories` category can write a line per event: `files` writes one per read once the `[log]` setting `fileio` is on. Turn on only what the question needs.\n- The border never changes another reply: a failure to draw it shows only in `presence`, in `start` and `status`; `overlay` says which of its layers are drawn.\n- While the debugger does not answer, the border is not redrawn. It catches up once a call is answered.",
+    "**A start with no conf.** DOSBox-X runs its built-in default configuration, its own config file unread, and parks at the debugger. `resume` then boots its own DOS, a bare machine to watch. `cwd` defaults to this server's directory and `session_seconds` to 3600, and the reply's `defaults` names which of the three neither the call nor a start profile gave."
    ],
    "related": [
     "build_check",

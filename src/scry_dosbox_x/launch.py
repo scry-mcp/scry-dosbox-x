@@ -7,9 +7,10 @@ Headless is `-set "sdl videodriver=dummy"`: unlike `-silent` it keeps real audio
 Every launch is bounded: DOSBox-X does not refuse an option it does not know (`-loadstate 1`
 never returns), so a bad flag hangs, and the bound is all that ends it.
 
-Caller strings land in argv. `validate` checks the conf, cwd, logfile directory, flags and
-bound; `start` has made the two directories absolute and created them; `program` is a DOS
-command line and is not inspected. No shell is involved, so a caller string is one argument.
+Caller strings land in argv. `validate` checks the conf when one is given, the cwd, the
+logfile directory, the flags and the bound; `start` has made the two directories absolute
+and created them; `program` is a DOS command line and is not inspected. No shell is
+involved, so a caller string is one argument.
 """
 
 from __future__ import annotations
@@ -52,9 +53,10 @@ LOG_LEVELS = ("debug", "normal", "warn", "error", "fatal", "never")
 
 @dataclass
 class Launch:
-    """Everything a session needs to be reproducible, resolved by the caller."""
+    """Everything a session needs to be reproducible, resolved before it is launched."""
 
-    conf: Path
+    # None runs DOSBox-X's own default configuration, its config file unread.
+    conf: Path | None
     cwd: Path
     seconds: int
     # The window a watched start asked for; None is a headless run.
@@ -123,11 +125,16 @@ def fingerprint(conf: Path) -> str:
 
 def build_argv(launch: Launch) -> list[str]:
     """The command line: our options with the caller's values, then the caller's `flags`."""
-    argv = [launch.binary, "-conf", str(launch.conf),
-            "-time-limit", str(launch.seconds),
-            "-break-start", "-fastlaunch", binaries.NO_FOLDER_PROMPT,
-            # With a program loaded a TERM raises a quit dialog nobody answers.
-            "-set", "dosbox quit warning=false"]
+    argv = [launch.binary]
+    if launch.conf is None:
+        # The built-in defaults, not the host's own file, which nobody could read.
+        argv += ["-defaultconf"]
+    else:
+        argv += ["-conf", str(launch.conf)]
+    argv += ["-time-limit", str(launch.seconds),
+             "-break-start", "-fastlaunch", binaries.NO_FOLDER_PROMPT,
+             # With a program loaded a TERM raises a quit dialog nobody answers.
+             "-set", "dosbox quit warning=false"]
     # A debugger with no screen needs no terminal or console to stop at `-break-start`; a build
     # without the option is given one (`process`).
     if launch.debugger_headless:
@@ -185,10 +192,13 @@ DYNAMIC_CORE_BREAKPOINTS = (
 
 
 def store_identity(launch: Launch) -> str:
-    """What keys a guest's declarations: its conf, and the program run under it (its name, not
-    its arguments), since one conf can run an application one day and a utility the next."""
+    """What keys a guest's declarations: its conf (or, with none, the working directory its own
+    configuration is read from), and the program run under it (its name, not its arguments),
+    since one conf can run an application one day and a utility the next."""
     program = (launch.program or "").split(maxsplit=1)
-    return str(launch.conf.resolve()) + (f"|{program[0].casefold()}" if program else "")
+    at = (str(launch.conf.resolve()) if launch.conf is not None
+          else f"({launch.cwd.resolve()})")
+    return at + (f"|{program[0].casefold()}" if program else "")
 
 
 def is_dynamic(core: str) -> bool:
@@ -223,7 +233,7 @@ def with_dynamic_core_note(reply: dict[str, Any], launch: Launch) -> dict[str, A
     return {**reply, "note": "; ".join(n for n in (reply.get("note"), limit) if n)}
 
 
-def stub_drive(conf: Path) -> str:
+def stub_drive(conf: Path | None) -> str:
     """The first of `STUB_DRIVES` the conf leaves free, else a refusal."""
     mounted = dconf.conf_mounts(conf)
     free = [d for d in STUB_DRIVES if d not in mounted]
@@ -403,8 +413,9 @@ def check_flags(flags: list[str]) -> None:
 
 
 def _judge_files(launch: Launch) -> None:
-    """The conf, cwd and logfile directory exist; the logfile collides with none of them."""
-    if not launch.conf.is_file():
+    """The conf (when one is given), cwd and logfile directory exist; the logfile collides with
+    none of them."""
+    if launch.conf is not None and not launch.conf.is_file():
         raise Invalid("bad_argument", f"conf: no conf at {launch.conf}: a session that cannot be "
                       f"reproduced is refused before it exists")
     if not launch.cwd.is_dir():
@@ -424,7 +435,7 @@ def _judge_files(launch: Launch) -> None:
                 f"logfile: {logfile}{named} " + ("is a directory" if log.is_dir() else
                                                  f"has no directory {log.parent}")
                 + ": the emulator would write its log nowhere and say nothing")
-        if log.exists() and log.samefile(launch.conf):
+        if launch.conf is not None and log.exists() and log.samefile(launch.conf):
             raise Invalid("bad_argument",
                 f"logfile: {logfile} is the conf {launch.conf}: the emulator opens its log "
                 f"afresh, so it would write the log over the conf this session boots from")

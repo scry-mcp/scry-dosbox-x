@@ -245,8 +245,8 @@ class FakeSession(SessionGates):
         return {"pid": 4242, "alive": self._alive,
                 "running": self._alive and bool(getattr(self, "running", False)),
                 "altered": self.altered, "range_widened": None, "program": None,
-                "conf": "/x/g.conf", "conf_digest": "abc123", "conf_changed_on_disk": False,
-                "image_changed_on_disk": False,
+                "cwd": "/x", "conf": "/x/g.conf", "conf_digest": "abc123",
+                "conf_changed_on_disk": False, "image_changed_on_disk": False,
                 "watched": False, "bound_s": 60, "elapsed_s": 1.0,
                 "output_bytes_dropped": 0, "captures": "off",
                 "state_dir": "the emulator's own save/ under its working directory"}
@@ -740,7 +740,7 @@ class NamesFake(SessionGates):
 
     def state(self, *, unless_silent: bool = False) -> dict[str, object]:
         return {"pid": 4242, "alive": self.alive_flag, "running": self._running, "altered": False,
-                "range_widened": None, "program": None, "conf": "/x/g.conf",
+                "range_widened": None, "program": None, "cwd": "/x", "conf": "/x/g.conf",
                 "conf_digest": "abc123", "conf_changed_on_disk": False, "watched": False,
                 "bound_s": 60, "elapsed_s": 1.0,
                 "output_bytes_dropped": 0, "captures": "off",
@@ -1074,6 +1074,8 @@ E9_KEY_ACT = "Bochs port E9h: [+  66.628] ACT   . key_cue_a=0 b=-1 on=0"
 
 def _start_on_a_booted_fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
                             which: bool = True, conf_text: str = "[sdl]\n",
+                            start_kwargs: dict[str, Any] | None = None,
+                            seen: list[dlaunch.Launch] | None = None,
                             **kw: Any) -> dict[str, Any]:
     conf = tmp_path / "g.conf"
     conf.write_text(conf_text, encoding="utf-8")
@@ -1091,16 +1093,18 @@ def _start_on_a_booted_fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
         stub_build(monkeypatch)
 
     def booted(launch: dlaunch.Launch) -> Booted:
+        if seen is not None:
+            seen.append(launch)
         fake = Booted(conf=conf)
         fake.launch.input_port = launch.input_port
         fake.launch.window = launch.window
         fake.launch.background = launch.background
         return fake
 
+    asked: dict[str, Any] = {"conf": str(conf), "cwd": str(tmp_path), "session_seconds": 60}
+    asked.update(start_kwargs or {})
     with mock.patch("scry_dosbox_x.server.ds.Session", booted):
-        return cast(dict[str, Any], server.start(
-            conf=str(conf), cwd=str(tmp_path), session_seconds=60,
-                                                 **kw))
+        return cast(dict[str, Any], server.start(**asked, **kw))
 
 
 class _Booted(NamesFake):

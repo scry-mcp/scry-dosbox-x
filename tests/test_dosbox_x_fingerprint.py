@@ -37,6 +37,7 @@ def test_symbols_load_re_arms_a_raw_address_over_the_same_map_and_leaves_it_over
     nm.write_text("00001000 T _start\n0016dd80 T _main\n", encoding="utf-8")
     fake = _names(tmp_path)
     conf = fake.launch.conf
+    assert conf is not None
     dstate.STATE.conf_fingerprint = dlaunch.fingerprint(conf)
 
     def a_session(origin: str) -> dict[str, Any]:

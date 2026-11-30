@@ -73,6 +73,15 @@ def test_the_launch_is_the_binary_the_conf_and_a_stop_at_the_debugger(conf: Path
     assert "-nopromptfolder" in argv, "a build prompting for its folder never stops at the debugger"
 
 
+def test_a_launch_with_no_conf_passes_no_conf_and_still_stops_at_the_debugger(
+        tmp_path: Path) -> None:
+    """DOSBox-X's own configuration is the absence of `-conf`, never an empty path to one."""
+    argv = dlaunch.build_argv(dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60))
+    assert argv[0] == "dosbox-x" and "-conf" not in argv
+    assert "-defaultconf" in argv, "the host's own config file must not decide the machine"
+    assert "-break-start" in argv and "-nopromptfolder" in argv
+
+
 def test_headless_uses_the_emulators_own_video_property(conf: Path) -> None:
     """Not SDL_VIDEODRIVER, and not -silent."""
     argv = dlaunch.build_argv(launch(conf))
