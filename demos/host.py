@@ -6,18 +6,16 @@ from __future__ import annotations
 import atexit
 import os
 import shutil
-import subprocess
 import tempfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
 from scry_core import live_host
-from scry_core.demo import Reply, Run, StepFailed
+from scry_core.demo import Reply, Run
 from scry_core.demo import expect as expect
 
-from scry_dosbox_x import binary as dosbox_binary
-from scry_dosbox_x import launch
+import scry_dosbox_x.binary as dosbox_binary
 
 
 def precheck(run: Run) -> str:
@@ -116,31 +114,10 @@ def missing_under(run: Run, parts: Iterable[Path], what: str) -> str:
     return f"no {' or '.join(missing)} under --cwd {cwd}" if missing else ""
 
 
-def conf_derived(run: Run, script: Path) -> None:
-    """Run the game's own deriver of a live-session conf, with the server's guest directory; a
-    deriver that refuses ends the step with its own words."""
-    game_dir = checkout(run)
-    derived = subprocess.run(["sh", str(game_dir / script)], cwd=game_dir,
-                             capture_output=True, text=True,
-                             env={**os.environ, "DOSBOX_GUEST": launch.GUEST_DIR.as_posix()})
-    if derived.returncode != 0:
-        raise StepFailed(f"{script} exited {derived.returncode}: "
-                         f"{(derived.stderr or derived.stdout).strip()}")
-
-
 def quit_cleanly(reply: Reply, run: Run) -> str:
-    """The session closed over a guest that had already left, never one ended by the close."""
+    """The guest had left before the close: the close did not end it."""
     expect(reply["ended_by"] == "quit", f"ended by {reply['ended_by']}: the guest had not left")
     return "closed: DOSBox-X quit on its own"
-
-
-def map_placed(reply: Reply, run: Run) -> str:
-    """The boot's stop placed the map `start` held, at the segment DOS loaded the game at."""
-    placed = reply.get("symbols_placed") or {}
-    if placed.get("placed") is not True:
-        raise StepFailed(f"the boot's stop placed no map: {placed or 'no symbols_placed'}")
-    return (f"stopped inside the game: its map placed at segment "
-            f"{placed['load_segment']}, {placed['loaded']} symbols")
 
 
 def symbols_at(table: Path) -> Any:
@@ -166,8 +143,7 @@ def run_lengths(pixels: bytes) -> list[tuple[int, int]]:
 def crossing(colours: dict[str, int], pixels: Callable[[Reply], bytes],
              *spans: tuple[str, int]) -> Any:
     """A row, read by `pixels` off the reply, that crosses `colours` in this order, each run
-    exactly as long as the geometry draws it: a shape a pixel short or shifted changes a
-    length."""
+    exactly as long as drawn: a shape a pixel short or shifted changes a length."""
     def check(reply: Reply, run: Run) -> str:
         want = [(colours[n], k) for n, k in spans]
         got = run_lengths(pixels(reply))

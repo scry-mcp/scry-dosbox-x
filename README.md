@@ -215,8 +215,6 @@ picture is the screen that run ended on, linked to its guide, where it moves.
   <a href="demos/dpaint_maps/"><img src="demos/dpaint_maps/screen.png" alt="A sunset and two boats in Deluxe Paint" width="200" height="150"></a>
 </p>
 <p align="center">
-  <a href="demos/lineup/"><img src="demos/lineup/screen.png" alt="LineUp in play" width="240" height="150"></a>
-  <a href="demos/speedf/"><img src="demos/speedf/screen.png" alt="Speed Fight playing a match" width="240" height="150"></a>
   <a href="demos/rechip/"><img src="demos/rechip/screen.png" alt="ReChip! playing a song" width="202" height="150"></a>
   <a href="demos/xcom/"><img src="demos/xcom/screen.png" alt="X-COM Apocalypse's city in a new campaign" width="200" height="150"></a>
 </p>
@@ -231,10 +229,6 @@ picture is the screen that run ended on, linked to its guide, where it moves.
   dialog, each picked by name; it needs the program.
 - [`demos/monkey/`](demos/monkey/): The Secret of Monkey Island, with the lookout's lines
   written into the game's memory while it is stopped; it needs the disc.
-- [`demos/lineup/`](demos/lineup/): *LineUp*, replayed from the list of steps in its `.scry/`
-  folder; it needs a copy of the game.
-- [`demos/speedf/`](demos/speedf/): *Speed Fight*, started from a file in its `.scry/` folder;
-  it needs a copy of the game.
 - [`demos/rechip/`](demos/rechip/): *ReChip!*, a tracker driven by its keys and read by its own
   log; it needs a copy of the program.
 - [`demos/xcom/`](demos/xcom/): *X-COM Apocalypse*, led through its menus by its own DOS calls

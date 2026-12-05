@@ -1,5 +1,5 @@
 """What the game demos share through `demos.host`, without an emulator: the reader's copy, the
-conf its own script derives, and the map the boot's stop places."""
+close, and the symbols' base."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from scry_core import demo as demo_core
 from scry_core.demo import Reply, Run, StepFailed
 
 from demos import host
-from scry_dosbox_x import checks, launch
+from scry_dosbox_x import checks
 
 SCRIPT = Path("SCRIPTS/derive.sh")
 
@@ -47,27 +47,6 @@ def test_a_tilde_led_copy_is_expanded(tmp_path: Path, monkeypatch: pytest.Monkey
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     assert host.checkout(Run(dir=tmp_path, options={"cwd": "~/g"})) == tmp_path / "g"
-
-
-def test_the_game_s_script_derives_with_the_server_s_guest_directory(tmp_path: Path) -> None:
-    copy = _copy(tmp_path / "copy", "#!/bin/sh\nprintf '%s\\n' \"$DOSBOX_GUEST\" > derived\n")
-    host.conf_derived(Run(dir=tmp_path, options={"cwd": str(copy)}), SCRIPT)
-    assert (copy / "derived").read_text().strip() == launch.GUEST_DIR.as_posix()
-
-
-def test_a_script_that_refuses_ends_the_step_with_its_own_words(tmp_path: Path) -> None:
-    copy = _copy(tmp_path / "copy", "#!/bin/sh\necho 'no stub' >&2\nexit 3\n")
-    with pytest.raises(StepFailed, match="exited 3: no stub"):
-        host.conf_derived(Run(dir=tmp_path, options={"cwd": str(copy)}), SCRIPT)
-
-
-def test_the_boot_stop_must_have_placed_the_map(tmp_path: Path) -> None:
-    placed = {"placed": True, "load_segment": "08ED", "loaded": 385}
-    assert "its map placed at segment 08ED, 385 symbols" in host.map_placed(
-        Reply({"verdict": "ELAPSED", "symbols_placed": placed}), Run(dir=tmp_path))
-    for said in ({}, {"symbols_placed": {"placed": False, "why": "real mode"}}):
-        with pytest.raises(StepFailed, match="placed no map"):
-            host.map_placed(Reply({"verdict": "ELAPSED", **said}), Run(dir=tmp_path))
 
 
 def test_a_symbols_load_is_reported_at_the_base_the_reply_writes() -> None:

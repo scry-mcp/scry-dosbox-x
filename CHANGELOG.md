@@ -4,6 +4,7 @@ What a client of the server notices.
 
 ## Unreleased
 
+- The LineUp and Speed Fight demos are gone; both games keep their demo in scry-mame.
 - Pins scry-core 0.128.0: a demo's clip can carry the run's own sound and name its rate and
   canvas.
 - `debug` names the capture file the debugger's own line started or stopped, in `captures`, so a

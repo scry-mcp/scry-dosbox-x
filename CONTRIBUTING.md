@@ -228,9 +228,7 @@ Each demo has a case that runs it, and skips without the program it needs:
 | Demo | Variable | What it names |
 |---|---|---|
 | Deluxe Paint (both) | `DELUXE_PAINT_DIR` | the directory holding version 1.0's `DP.EXE` |
-| LineUp | `LINEUP_MSDOS_DIR` | a copy of the game's DOS version with its symbol map |
 | Monkey Island | `MONKEY_ISLAND_CD` | the directory holding `monkey.cue` and its BINs |
-| Speed Fight | `SPEEDF_MSDOS_DIR` | a copy of the game with `EXES/SPEEDF.EXE` and `EXES/SPEEDF.MAP` |
 | ReChip! | `RECHIP_DIR` | a built copy of it, with its `build/mcp.conf` |
 
 Two habits keep a demo or a case the same on every computer:
