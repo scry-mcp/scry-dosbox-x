@@ -1271,7 +1271,8 @@
    },
    "returns": {
     "output": "What the debugger printed. Past 4000 characters it is cut: `clipped` is `true` and `output_path` names a file with all `output_chars` of it.",
-    "note": "Set when the debugger did not take the command: it does not know it, or refused it for the reason `output` shows."
+    "note": "Set when the debugger did not take the command: it does not know it, or refused it for the reason `output` shows.",
+    "captures": "A capture the command started or stopped, its `kind` and absolute `path`, when the debugger's own line named it: at the stop for audio and video."
    },
    "refuses": [
     "A machine that is running (`not_stopped`).",

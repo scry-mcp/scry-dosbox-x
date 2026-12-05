@@ -1469,6 +1469,39 @@ def test_debug_writes_an_output_past_the_ceiling_to_a_file_and_previews_it(
     assert short["summary"] == "debug 'BPLIST': 5 chars", short["summary"]
 
 
+def test_debug_names_the_file_when_the_start_line_carries_one() -> None:
+    """The start form is read too, for a line that already has a writer with a name."""
+    fake = install()
+    fake.answer = "DEBUG: CAPTURE VIDEO on path=/tmp/bricks_0001.avi"
+    got = cast(dict[str, Any], server.debug(command="CAPTURE VIDEO ON"))
+    assert got["status"] == "ok", got
+    assert got["captures"] == [{"kind": "avi", "path": "/tmp/bricks_0001.avi"}], got
+
+
+def test_debug_omits_the_file_when_the_started_capture_names_none_yet() -> None:
+    """DOSBox-X opens the writer at the first data: the line says `-` until then."""
+    fake = install()
+    fake.answer = "DEBUG: CAPTURE WAV on path=-"
+    got = cast(dict[str, Any], server.debug(command="CAPTURE WAV ON"))
+    assert got["status"] == "ok" and "captures" not in got, got
+
+
+def test_debug_names_the_file_the_stop_line_gives_an_audio_capture() -> None:
+    """The writer chooses the name as it closes, so only the OFF line names the file."""
+    fake = install()
+    fake.answer = "DEBUG: CAPTURE WAV off path=/tmp/bricks_0001.wav"
+    stopped = cast(dict[str, Any], server.debug(command="CAPTURE WAV OFF"))
+    assert stopped["status"] == "ok", stopped
+    assert stopped["captures"] == [{"kind": "wav", "path": "/tmp/bricks_0001.wav"}], stopped
+
+
+def test_debug_omits_the_file_for_an_ordinary_command() -> None:
+    fake = install()
+    fake.answer = "some output"
+    got = cast(dict[str, Any], server.debug(command="BPLIST"))
+    assert got["status"] == "ok" and "captures" not in got, got
+
+
 def test_debug_refuses_a_command_that_is_not_text() -> None:
     install()
     got = cast(dict[str, Any], server.debug(command=cast(Any, 5)))

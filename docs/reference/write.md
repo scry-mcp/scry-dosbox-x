@@ -313,9 +313,11 @@ Reply, 4 of 5 fields:
 
 - `output`: What the debugger printed. Past 4000 characters it is cut: `clipped` is `true` and `output_path` names a file with all `output_chars` of it.
 - `note`: Set when the debugger did not take the command: it does not know it, or refused it for the reason `output` shows.
+- `captures`: A capture the command started or stopped, its `kind` and absolute `path`, when the debugger's own line named it: at the stop for audio and video.
 
-<details><summary>All 5 reply fields</summary>
+<details><summary>All 6 reply fields</summary>
 
+- `captures` (array)
 - `clipped` (boolean)
 - `command` (string)
 - `output` (string)
@@ -353,7 +355,9 @@ One raw `command` to the debugger; the last resort. For a value use `registers`,
 `read_memory` or `memdump`; for the log `log`.
 
 Reply: `command`, `output`, `clipped`, `note` (when the debugger did not take the command);
-past 4000 characters the text goes to a file (`output_chars`, `output_path`).
+past 4000 characters the text goes to a file (`output_chars`, `output_path`);
+`captures` (a capture the command started or stopped, its `kind` and `path`) when the
+debugger's own line names the file: at the stop for audio and video.
 
 Refused `bad_argument`: a command that lets the guest run (`RUN`, `VRT`, `RUNWATCH`, `INT`,
 `STEPIN`, the `LOG` family) and a control character.

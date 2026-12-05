@@ -69,6 +69,7 @@ from typing import Annotated, Any, cast
 from mcp.server.mcpserver import Context
 from pydantic import Field
 from scry_core import (  # noqa: E402
+    capture_commands,
     given,
     judges,
     knowledge_tool,
@@ -107,6 +108,7 @@ from scry_dosbox_x import (
     code,  # noqa: E402
     comments,  # noqa: E402
     folds,  # noqa: E402
+    frames,  # noqa: E402
     grammar,  # noqa: E402
     hardware,  # noqa: E402
     inputs,  # noqa: E402
@@ -643,7 +645,9 @@ def debug(command: str) -> dict[str, Any]:
     `read_memory` or `memdump`; for the log `log`.
 
     Reply: `command`, `output`, `clipped`, `note` (when the debugger did not take the command);
-    past {OUTPUT_MAX} characters the text goes to a file (`output_chars`, `output_path`).
+    past {OUTPUT_MAX} characters the text goes to a file (`output_chars`, `output_path`);
+    `captures` (a capture the command started or stopped, its `kind` and `path`) when the
+    debugger's own line names the file: at the stop for audio and video.
 
     Refused `bad_argument`: a command that lets the guest run (`RUN`, `VRT`, `RUNWATCH`, `INT`,
     `STEPIN`, the `LOG` family) and a control character.
@@ -662,8 +666,17 @@ def debug(command: str) -> dict[str, Any]:
     out = "\n".join(lines)
     note = "" if ok else ("the debugger did not take it: an unknown command, or one it refused "
                           "with the reason it printed")
+    # The debugger names a capture's file in its own line: for audio and video alike the
+    # writer opens with no name and chooses one as it closes. A command it refused started
+    # nothing.
+    capture = capture_commands.parse(command, write_dir=frames.folder(session), lines=lines)
+    named: dict[str, Any] = (
+        {"captures": [{"kind": capture.kind, "path": str(capture.path)}]}
+        if ok and capture is not None and capture.path is not None
+        else {})
     return st.reply(command=command,
                     **narrowing.clip_text(out, STATE.session_scratch(), "debug"),
+                    **named,
                     **({"note": note} if note else {}))
 
 

@@ -127,7 +127,7 @@ class CommentListReply(DosboxEnvelope, total=False):
     truncated: Required[bool]
 
 
-class DebugReply(DosboxEnvelope, total=False):
+class DebugReply(DosboxEnvelope, tool_replies.CaptureStartedFields, total=False):
     clipped: Required[bool]
     command: str
     output: Required[str]

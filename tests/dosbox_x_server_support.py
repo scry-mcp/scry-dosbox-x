@@ -170,7 +170,8 @@ class FakeSession(SessionGates):
         self.memory: dict[int, int] = {}
         self.closed = 0
         self.proc = SimpleNamespace(poll=lambda: None if self._alive else -15, pid=4242)
-        self.launch = SimpleNamespace(cwd=Path("/"), logfile=None, watched=False, core="auto")
+        self.launch = SimpleNamespace(cwd=Path("/"), logfile=None, watched=False, core="auto",
+                                      captures_dir=None)
         self._avi_facts: dict[tuple[str, int, int], dict[str, object]] = {}
         self.e9_calls: list[tuple[str, int]] = []
         self.log_calls: list[tuple[str, int, str]] = []

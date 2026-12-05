@@ -4,6 +4,10 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.128.0: a demo's clip can carry the run's own sound and name its rate and
+  canvas.
+- `debug` names the capture file the debugger's own line started or stopped, in `captures`, so a
+  client learns which WAV, MIDI, OPL or video file the command began or ended.
 - Pins scry-core 0.127.2: a start profile's null or empty value is no longer one
   it supplies, so the reply's `supplied` and `defaults` cannot both name an argument.
 - `start` runs DOSBox-X's own configuration when no `conf` is given, so a bare DOS prompt can be
