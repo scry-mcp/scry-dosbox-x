@@ -1,4 +1,4 @@
-Every call of the run with its reply, in order: 59 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
+Every call of the run with its reply, in order: 86 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
 
 **1. `start`**: OK start: shared DOSBox-X, parked at the debugger before DOS boots
 
@@ -14,7 +14,9 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "session_seconds": 1800,
   "program": "D:\\MONKEY.COM",
   "logfile": "./tmp/demos/monkey/monkey-e9.log",
-  "state_dir": "./tmp/demos/monkey/monkey-states"
+  "state_dir": "./tmp/demos/monkey/monkey-states",
+  "capture_video": true,
+  "captures_dir": "./tmp/demos/monkey/video"
 }
 ```
 
@@ -23,12 +25,13 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "pid": "<volatile>",
+  "cwd": "./tmp/demos/monkey",
   "conf": "./tmp/demos/monkey/monkey.conf",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 1800,
   "elapsed_s": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/monkey/video",
   "state_dir": "./tmp/demos/monkey/monkey-states",
   "shared": true,
   "ready_after_s": "<volatile>",
@@ -94,7 +97,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "screen_wait screen 'language': found after 637 frames",
+  "summary": "screen_wait screen 'language': found after 630 frames",
   "status": "ok",
   "verdict": "TARGET",
   "predicate": "screen",
@@ -103,6 +106,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "polls": "<volatile>",
   "sampled_every": 7,
   "screen": {"name": "language", "layer": "file"},
+  "note": "the stop landed in C405:0000001D (linear 0xC406D), inside a ROM handler the program called into rather than in the program: `run_for` or `resume` leaves it, and a DPMI guest reaches a protected-mode stop with `stop(until=\"protected\")`",
   "pc": "<volatile>",
   "cpu_mode": "real",
   "frame": "<volatile>",
@@ -158,7 +162,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "machine_map (real): 12 mcbs, 3 devs, 22 kern, 1 ems, 4 ems_pages, left out: bios_mem, callbacks, vga (see `omitted`)",
+  "summary": "machine_map (real): 12 mcbs, 3 devs, 23 kern, 1 ems, 4 ems_pages, left out: bios_mem, callbacks, vga (see `omitted`)",
   "status": "ok",
   "cpu_mode": "real",
   "mcbs": [
@@ -252,15 +256,15 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     }
   ],
   "devs": [
-    {"header": "0075:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
-    {"header": "0071:0000", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"},
-    {"header": "C404:0000", "attr": "C800", "strat": "0016", "intr": "001B", "name": "MSCD001"}
+    {"header": "0071:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
+    {"header": "0070:0890", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"},
+    {"header": "C407:0000", "attr": "C800", "strat": "0016", "intr": "001B", "name": "MSCD001"}
   ],
   "kern": [
     {"seg": "0070", "size_bytes": 16, "what": "DOS_IHSEG"},
-    {"seg": "0071", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
-    {"seg": "0075", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
-    {"seg": "00a7", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "0071", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
+    {"seg": "00a3", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "00f9", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
     {"seg": "00fd", "size_bytes": 256, "what": "DOS_CDA_SEG"},
     {"seg": "010d", "size_bytes": 64, "what": "dos.tables.tempdta"},
     {"seg": "0111", "size_bytes": 64, "what": "dos.tables.fcbdelete"},
@@ -274,11 +278,12 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     {"seg": "0449", "size_bytes": 96, "what": "Fake disk buffer head"},
     {"seg": "044f", "size_bytes": 16, "what": "driver.sys.data.list"},
     {"seg": "0450", "size_bytes": 0, "what": "DOS_MEM_START"},
-    {"seg": "c400", "size_bytes": 16, "what": "xms_callback"},
-    {"seg": "c401", "size_bytes": 32, "what": "ems_baseseg"},
-    {"seg": "c403", "size_bytes": 16, "what": "i33loc"},
-    {"seg": "c404", "size_bytes": 32, "what": "MSCDEX device header"},
-    {"seg": "c406", "size_bytes": 4704, "what": "MSCDEX temp buffer"}
+    {"seg": "c400", "size_bytes": 48, "what": "MS-DOS 7 shell parameters"},
+    {"seg": "c403", "size_bytes": 16, "what": "xms_callback"},
+    {"seg": "c404", "size_bytes": 32, "what": "ems_baseseg"},
+    {"seg": "c406", "size_bytes": 16, "what": "i33loc"},
+    {"seg": "c407", "size_bytes": 32, "what": "MSCDEX device header"},
+    {"seg": "c409", "size_bytes": 4704, "what": "MSCDEX temp buffer"}
   ],
   "xms": [],
   "ems": [
@@ -312,7 +317,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
     "tr": {"selector": "0000", "base": "000E0985", "limit": "00000139*1"},
     "ldtr": {"selector": "0000", "base": "000E0985", "limit": "00000139*1"}
   },
-  "counts": {"mcbs": 12, "devs": 3, "kern": 22, "xms": 0, "ems": 1, "ems_pages": 4},
+  "counts": {"mcbs": 12, "devs": 3, "kern": 23, "xms": 0, "ems": 1, "ems_pages": 4},
   "sources": {
     "mcbs": ["DOS MCBS"],
     "devs": ["DOS DEVS"],
@@ -2447,52 +2452,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**28. `record`**: OK own line: recorded 150 frames in ./tmp/demos/monkey/own-line.avi
-
-<details><summary>call and reply</summary>
-
-```json
-{
-  "frames": 150,
-  "dest": "./tmp/demos/monkey/own-line.avi",
-  "seconds": 300
-}
-```
-
-```json
-{
-  "summary": "<volatile>",
-  "status": "ok",
-  "verdict": "ELAPSED",
-  "polls": "<volatile>",
-  "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
-  "frame": "<volatile>",
-  "regs": "<volatile>",
-  "watches": "<volatile>",
-  "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
-  "instruction": "<volatile>",
-  "emulated_before_s": "<volatile>",
-  "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
-  "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 150,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/monkey/own-line.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
-  "session": "<volatile>"
-}
-```
-
-</details>
-
-**29. `perform`**: OK said: the map says: name choices left
+**28. `perform`**: OK said: the map says: name choices left
 
 <details><summary>call and reply</summary>
 
@@ -2574,7 +2534,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**30. `state_write`**: OK restore: the machine back to before the click
+**29. `state_write`**: OK restore: the machine back to before the click
 
 <details><summary>call and reply</summary>
 
@@ -2604,7 +2564,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**31. `screen_map_find`**: OK heck again?: the map says: name: whats wrong with my name
+**30. `screen_map_find`**: OK heck again?: the map says: name: whats wrong with my name
 
 <details><summary>call and reply</summary>
 
@@ -2631,7 +2591,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**32. `find`**: OK needle: the lookout's line, once, at 82DD:0000000F
+**31. `find`**: OK needle: the lookout's line, once, at 82DD:0000000F
 
 <details><summary>call and reply</summary>
 
@@ -2660,7 +2620,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**33. `perform`**: OK script: 1371 bytes around the line are the disc's own script, hole by hole
+**32. `perform`**: OK script: 1371 bytes around the line are the disc's own script, hole by hole
 
 <details><summary>call and reply</summary>
 
@@ -2703,7 +2663,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**34. `write`**: OK line written: the lookout's new line written over his script, read back
+**33. `write`**: OK line written: the lookout's new line written over his script, read back
 
 <details><summary>call and reply</summary>
 
@@ -2729,7 +2689,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**35. `perform`**: OK rewrite: with the new line, 22 speeches, 1259 bytes of bytecode over 3 holes, each read back
+**34. `perform`**: OK rewrite: with the new line, 22 speeches, 1259 bytes of bytecode over 3 holes, each read back
 
 <details><summary>call and reply</summary>
 
@@ -2884,6 +2844,36 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "steps_completed": 10,
   "failed_at": {"available": false, "why": "no step failed"},
   "held": 0,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**35. `state_write`**: OK choices: the response menu saved, the new script in memory
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "method": "save",
+  "name": "menu"
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "name": "menu",
+  "path": "./tmp/demos/monkey/monkey-states/menu.sav",
+  "bytes": "<volatile>",
+  "version": "<volatile>",
+  "program": "MONKEY",
+  "machine": "MCH_VGA",
+  "memory_mb": 4096,
+  "saved_at": "<volatile>",
+  "paused": false,
   "session": "<volatile>"
 }
 ```
@@ -3071,6 +3061,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "seg_off": "220B:00001D8E",
   "length": 22,
   "hex": "0d008500010000000000000000001a00030001000000",
+  "addr": "0x00023e3e",
   "session": "<volatile>"
 }
 ```
@@ -3216,6 +3207,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "seg_off": "220B:00001D8E",
   "length": 22,
   "hex": "0d008500010000000000000000001a00030001000000",
+  "addr": "0x00023e3e",
   "session": "<volatile>"
 }
 ```
@@ -3361,6 +3353,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
   "seg_off": "220B:00001D78",
   "length": 22,
   "hex": "1600840003000000000000000001002d2400a82f0000",
+  "addr": "0x00023e28",
   "session": "<volatile>"
 }
 ```
@@ -3416,7 +3409,37 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**48. `audio_record`**: OK theme: 8.0 s of the mixer at 44100 Hz
+**48. `state_write`**: OK playing: the machine saved where the CD's request waits, SCRY's sector written in
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "method": "save",
+  "name": "playing"
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "name": "playing",
+  "path": "./tmp/demos/monkey/monkey-states/playing.sav",
+  "bytes": "<volatile>",
+  "version": "<volatile>",
+  "program": "MONKEY",
+  "machine": "MCH_VGA",
+  "memory_mb": 4096,
+  "saved_at": "<volatile>",
+  "paused": false,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**49. `audio_record`**: OK theme: 8.0 s of the mixer at 44100 Hz
 
 <details><summary>call and reply</summary>
 
@@ -3465,7 +3488,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**49. `audio_compare`**: OK the disc: the reader's own track 18 from the logo's bar, compared sample against sample with no realigning, SNR 48.62 dB
+**50. `audio_compare`**: OK the disc: the reader's own track 18 from the logo's bar, compared sample against sample with no realigning, SNR 48.62 dB
 
 <details><summary>call and reply</summary>
 
@@ -3497,7 +3520,1282 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**50. `screen_map_find`**: OK music?: the map says: guybrush: a debugger that plays music
+**51. `state_write`**: OK film menu: the machine back at the response menu, the new script in memory
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "method": "load",
+  "name": "menu"
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "name": "menu",
+  "path": "./tmp/demos/monkey/monkey-states/menu.sav",
+  "version": "<volatile>",
+  "program": "MONKEY",
+  "machine": "MCH_VGA",
+  "memory_mb": 4096,
+  "saved_at": "<volatile>",
+  "paused": false,
+  "mark": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**52. `breakpoint_interrupt`**: OK film arm: a stop on every request to the CD driver, once more
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "number": "0x2F",
+  "ah": "0x15"
+}
+```
+
+```json
+{
+  "summary": "breakpoint_interrupt BPINT 2F AH=15: stored",
+  "status": "ok",
+  "ref": "BPINT 2F AH=15",
+  "stored": true,
+  "armed": true,
+  "entry": "BPINT 2F AH=15",
+  "omitted": ["output", "output_chars", "clipped"],
+  "how": "detail=True adds what the debugger printed for this command",
+  "stopped_on_its_own": {
+    "stop_seq": "<volatile>",
+    "pc": "0985:00000113",
+    "cause": "no declared code breakpoint at 0985:00000113, and the debugger does not say which row stopped the machine, so what made this stop cannot be told"
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**53. `send_mouse`**: OK film park: the pointer above the lookout's choices
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "x": 160,
+  "y": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "x": 160,
+  "y": 60,
+  "units": "screen",
+  "route": "guest",
+  "pointer": "<volatile>",
+  "arrived": true,
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "stop_seq": "<volatile>",
+  "frame": "<volatile>",
+  "instruction": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "motion": true,
+  "verify": {
+    "checked": false,
+    "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**54. `debug`**: OK sound on: the mixer writes the film's sound from here
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "command": "CAPTURE WAV ON"
+}
+```
+
+```json
+{
+  "summary": "debug 'CAPTURE WAV ON': 28 chars",
+  "status": "ok",
+  "command": "CAPTURE WAV ON",
+  "output": "<volatile>",
+  "clipped": false,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**55. `run_for`**: OK film mark: the film's first frame
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 1,
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "note": "a change-watch or an interrupt breakpoint is declared, and its stop cannot be told from a retrace, so it is taken for one",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**56. `perform`**: OK film travel: the pointer travelled to the comeback in 6 moves
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "steps": [
+    {"op": "send_mouse", "x": 153, "y": 66},
+    {"op": "send_mouse", "x": 134, "y": 82},
+    {"op": "send_mouse", "x": 110, "y": 102},
+    {"op": "send_mouse", "x": 86, "y": 122},
+    {"op": "send_mouse", "x": 67, "y": 138},
+    {"op": "send_mouse", "x": 60, "y": 144}
+  ],
+  "settle_seconds": 30
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "ran": [
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 153,
+        "y": 66,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 134,
+        "y": 82,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 110,
+        "y": 102,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 86,
+        "y": 122,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 67,
+        "y": 138,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "x": 60,
+        "y": 144,
+        "units": "screen",
+        "route": "guest",
+        "pointer": "<volatile>",
+        "arrived": true,
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": "<volatile>",
+        "frame": "<volatile>",
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    }
+  ],
+  "steps_completed": 6,
+  "failed_at": {"available": false, "why": "no step failed"},
+  "held": 0,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**57. `send_mouse`**: OK film click: the comeback
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "x": 60,
+  "y": 148,
+  "button": "left"
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "x": 60,
+  "y": 148,
+  "units": "screen",
+  "button": "left",
+  "action": "click",
+  "route": "guest",
+  "pointer": "<volatile>",
+  "arrived": true,
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "stop_seq": "<volatile>",
+  "frame": "<volatile>",
+  "instruction": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "motion": true,
+  "verify": {
+    "checked": false,
+    "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**58. `run_for`**: OK film into: the click turning into the scene
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 130,
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "note": "a change-watch or an interrupt breakpoint is declared, and its stop cannot be told from a retrace, so it is taken for one",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**59. `resume`**: OK film first: stopped on INT 2Fh AX=1510h, a request to the CD driver
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "resume: OTHER_STOP, stopped at 193E:00006BCB",
+  "status": "ok",
+  "verdict": "OTHER_STOP",
+  "omitted": ["output", "output_chars", "clipped"],
+  "how": "detail=True adds what the debugger printed for this command",
+  "waited_s": "<volatile>",
+  "pc": "193E:00006BCB",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": {
+    "EAX": "0x00001510",
+    "EBX": "0x00001d8e",
+    "ECX": "0x005b0003",
+    "EDX": "0x000048fc",
+    "ESI": "0x0000006e",
+    "EDI": "0x0000006e",
+    "EBP": "0x00008296",
+    "ESP": "0x00008296",
+    "EIP": "0x00006bcb",
+    "CS": "0x193e",
+    "DS": "0x220b",
+    "ES": "0x220b",
+    "FS": "0x0000",
+    "GS": "0x0000",
+    "SS": "0x220b"
+  },
+  "watches": [],
+  "cause": "most likely the held `BPINT 2F AH=15`: the guest is at `int 2F`, at 193E:00006BCB",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": {
+    "address": "193E:00006BCB",
+    "bytes": "CD2F",
+    "text": "int 0x2f",
+    "flow": "call",
+    "code_bits": 16,
+    "bytes_from": "memory",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
+    "note_live": true,
+    "symbol": {"available": false, "why": "no symbol table is loaded"},
+    "delta": {"available": false, "why": "no symbol table is loaded"}
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**60. `read_memory`**: OK film request 1: STOP AUDIO (85h), let through
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "ref": "220B:1D8E",
+  "length": 22
+}
+```
+
+```json
+{
+  "summary": "read_memory 220B:1D8E: 22 bytes at 220B:00001D8E: 0d008500010000000000000000001a00030001000000",
+  "status": "ok",
+  "ref": "220B:1D8E",
+  "seg_off": "220B:00001D8E",
+  "length": 22,
+  "hex": "0d008500010000000000000000001a00030001000000",
+  "addr": "0x00023e3e",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**61. `perform`**: OK film pass 1: the request answered
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "steps": [
+    {"op": "step", "mode": "over"}
+  ],
+  "summaries": true
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "ran": [
+    {
+      "step": 0,
+      "op": "step",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "mode": "over",
+        "asked": 1,
+        "moved": true,
+        "stalled": 0,
+        "before": "193E:00006BCB",
+        "after": "193E:00006BCD",
+        "instructions_completed": 1,
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "frame": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "stop_seq": "<volatile>",
+        "instruction": "<volatile>",
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    }
+  ],
+  "steps_total": 1,
+  "truncated": false,
+  "ran_path": "<volatile>",
+  "replies_path": "<volatile>",
+  "stops": "<volatile>",
+  "steps_completed": 1,
+  "failed_at": {"available": false, "why": "no step failed"},
+  "held": 0,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**62. `resume`**: OK film second: stopped on INT 2Fh AX=1510h, a request to the CD driver
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "resume: OTHER_STOP, stopped at 193E:00006BCB",
+  "status": "ok",
+  "verdict": "OTHER_STOP",
+  "omitted": ["output", "output_chars", "clipped"],
+  "how": "detail=True adds what the debugger printed for this command",
+  "waited_s": "<volatile>",
+  "pc": "193E:00006BCB",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": {
+    "EAX": "0x00001510",
+    "EBX": "0x00001d8e",
+    "ECX": "0x005b0003",
+    "EDX": "0x000048fc",
+    "ESI": "0x0000006e",
+    "EDI": "0x0000006e",
+    "EBP": "0x00008296",
+    "ESP": "0x00008296",
+    "EIP": "0x00006bcb",
+    "CS": "0x193e",
+    "DS": "0x220b",
+    "ES": "0x220b",
+    "FS": "0x0000",
+    "GS": "0x0000",
+    "SS": "0x220b"
+  },
+  "watches": [],
+  "cause": "most likely the held `BPINT 2F AH=15`: the guest is at `int 2F`, at 193E:00006BCB",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": {
+    "address": "193E:00006BCB",
+    "bytes": "CD2F",
+    "text": "int 0x2f",
+    "flow": "call",
+    "code_bits": 16,
+    "bytes_from": "memory",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
+    "note_live": true,
+    "symbol": {"available": false, "why": "no symbol table is loaded"},
+    "delta": {"available": false, "why": "no symbol table is loaded"}
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**63. `read_memory`**: OK film request 2: STOP AUDIO (85h), let through
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "ref": "220B:1D8E",
+  "length": 22
+}
+```
+
+```json
+{
+  "summary": "read_memory 220B:1D8E: 22 bytes at 220B:00001D8E: 0d008500010000000000000000001a00030001000000",
+  "status": "ok",
+  "ref": "220B:1D8E",
+  "seg_off": "220B:00001D8E",
+  "length": 22,
+  "hex": "0d008500010000000000000000001a00030001000000",
+  "addr": "0x00023e3e",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**64. `perform`**: OK film pass 2: the request answered
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "steps": [
+    {"op": "step", "mode": "over"}
+  ],
+  "summaries": true
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "ran": [
+    {
+      "step": 0,
+      "op": "step",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "mode": "over",
+        "asked": 1,
+        "moved": true,
+        "stalled": 0,
+        "before": "193E:00006BCB",
+        "after": "193E:00006BCD",
+        "instructions_completed": 1,
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "frame": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "stop_seq": "<volatile>",
+        "instruction": "<volatile>",
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    }
+  ],
+  "steps_total": 1,
+  "truncated": false,
+  "ran_path": "<volatile>",
+  "replies_path": "<volatile>",
+  "stops": "<volatile>",
+  "steps_completed": 1,
+  "failed_at": {"available": false, "why": "no step failed"},
+  "held": 0,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**65. `resume`**: OK film third: stopped on INT 2Fh AX=1510h, a request to the CD driver
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "resume: OTHER_STOP, stopped at 193E:00006BCB",
+  "status": "ok",
+  "verdict": "OTHER_STOP",
+  "omitted": ["output", "output_chars", "clipped"],
+  "how": "detail=True adds what the debugger printed for this command",
+  "waited_s": "<volatile>",
+  "pc": "193E:00006BCB",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": {
+    "EAX": "0x00001510",
+    "EBX": "0x00001d78",
+    "ECX": "0x005b0003",
+    "EDX": "0x00000000",
+    "ESI": "0x0000000e",
+    "EDI": "0x000048fc",
+    "EBP": "0x0000828c",
+    "ESP": "0x0000828c",
+    "EIP": "0x00006bcb",
+    "CS": "0x193e",
+    "DS": "0x220b",
+    "ES": "0x220b",
+    "FS": "0x0000",
+    "GS": "0x0000",
+    "SS": "0x220b"
+  },
+  "watches": [],
+  "cause": "most likely the held `BPINT 2F AH=15`: the guest is at `int 2F`, at 193E:00006BCB",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": {
+    "address": "193E:00006BCB",
+    "bytes": "CD2F",
+    "text": "int 0x2f",
+    "flow": "call",
+    "code_bits": 16,
+    "bytes_from": "memory",
+    "note": "multiplex (0x2F); cdrom driver request (0x15)",
+    "note_live": true,
+    "symbol": {"available": false, "why": "no symbol table is loaded"},
+    "delta": {"available": false, "why": "no symbol table is loaded"}
+  },
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**66. `read_memory`**: OK film request 3: PLAY AUDIO (84h) from 36:45:00, the theme's first sector, for 12200 sectors
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "ref": "220B:1D78",
+  "length": 22
+}
+```
+
+```json
+{
+  "summary": "read_memory 220B:1D78: 22 bytes at 220B:00001D78: 1600840003000000000000000001002d2400a82f0000",
+  "status": "ok",
+  "ref": "220B:1D78",
+  "seg_off": "220B:00001D78",
+  "length": 22,
+  "hex": "1600840003000000000000000001002d2400a82f0000",
+  "addr": "0x00023e28",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**67. `write`**: OK film to the logo: the drive will start at 37:05:67, the logo's bar
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "ref": "220B:1D86",
+  "data_hex": "4305250089290000"
+}
+```
+
+```json
+{
+  "summary": "write 220B:1D86: 8 bytes, verified True",
+  "status": "ok",
+  "ref": "220B:1D86",
+  "seg_off": "220B:00001D86",
+  "bytes_written": 8,
+  "readback": "4305250089290000",
+  "verified": true,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**68. `perform`**: OK film pass 3: the request answered
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "steps": [
+    {"op": "step", "mode": "over"}
+  ],
+  "summaries": true
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "ran": [
+    {
+      "step": 0,
+      "op": "step",
+      "reply": {
+        "summary": "<volatile>",
+        "status": "ok",
+        "mode": "over",
+        "asked": 1,
+        "moved": true,
+        "stalled": 0,
+        "before": "193E:00006BCB",
+        "after": "193E:00006BCD",
+        "instructions_completed": 1,
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "frame": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "stop_seq": "<volatile>",
+        "instruction": "<volatile>",
+        "session": "<volatile>"
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    }
+  ],
+  "steps_total": 1,
+  "truncated": false,
+  "ran_path": "<volatile>",
+  "replies_path": "<volatile>",
+  "stops": "<volatile>",
+  "steps_completed": 1,
+  "failed_at": {"available": false, "why": "no step failed"},
+  "held": 0,
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**69. `declaration_clear`**: OK film disarm: the stop on the CD driver cleared
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "kind": "breakpoint",
+  "all": true
+}
+```
+
+```json
+{
+  "summary": "declaration_clear breakpoint all: 1 cleared",
+  "status": "ok",
+  "declarations_cleared": 1,
+  "disarmed": ["BPINT 2F AH=15"],
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**70. `run_for`**: OK film still: 120 retraces from the request, the written line up
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 120,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**71. `screen_view`**: OK screen: mode M_VGA, 320x200 by palette index
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "dest": "./tmp/demos/monkey/screen.png",
+  "scale": 2
+}
+```
+
+```json
+{
+  "summary": "screen_view M_VGA: 320x200 at [0, 0] pixels; 640x400 PNG x2, inline",
+  "status": "ok",
+  "vga_mode": "M_VGA",
+  "kind": "pixel",
+  "width": 320,
+  "height": 200,
+  "mode": "render",
+  "crop": [0, 0, 320, 200],
+  "screen_indexed": true,
+  "entries": 256,
+  "image": {
+    "path": "./tmp/demos/monkey/screen.png",
+    "bytes": "<volatile>",
+    "sha256": "<volatile>",
+    "width": 640,
+    "height": 400,
+    "scale": 2,
+    "indexed": true,
+    "inline": true
+  },
+  "display_start": "0h",
+  "session": "<volatile>"
+}
+```
+
+Also attached: image/png.
+
+</details>
+
+**72. `run_for`**: OK film say: the lookout's written line, said in full
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 240,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**73. `run_for`**: OK film reply: Guybrush's answer
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 240,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**74. `run_for`**: OK film last: the lookout's answer over the theme
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 240,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**75. `debug`**: OK sound off: the film's sound: 814835 samples, 18.48 s at 44100 Hz, peaks -17908..18280
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "command": "CAPTURE WAV OFF"
+}
+```
+
+```json
+{
+  "summary": "debug 'CAPTURE WAV OFF': 129 chars",
+  "status": "ok",
+  "command": "CAPTURE WAV OFF",
+  "output": "<volatile>",
+  "clipped": false,
+  "captures": [
+    {"kind": "wav", "path": "./tmp/demos/monkey/video/monkey_000.wav"}
+  ],
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**76. `run_for`**: OK film end: the film's last frame
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 1,
+  "seconds": 30
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**77. `state_write`**: OK checks load: the machine back at the PLAY AUDIO request it was saved at
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "method": "load",
+  "name": "playing"
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "name": "playing",
+  "path": "./tmp/demos/monkey/monkey-states/playing.sav",
+  "version": "<volatile>",
+  "program": "MONKEY",
+  "machine": "MCH_VGA",
+  "memory_mb": 4096,
+  "saved_at": "<volatile>",
+  "paused": false,
+  "mark": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**78. `run_for`**: OK checks run: 560 retraces from the request, the conversation under way
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 560,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": "<volatile>",
+  "instruction": "<volatile>",
+  "stopped_on_its_own": {"stop_seq": "<volatile>", "pc": "<volatile>", "cause": "<volatile>"},
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": "<volatile>",
+  "session": "<volatile>"
+}
+```
+
+</details>
+
+**79. `screen_map_find`**: OK music?: the map says: guybrush: a debugger that plays music
 
 <details><summary>call and reply</summary>
 
@@ -3521,7 +4819,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**51. `perform`**: OK talk 1: the map says: lookout: the orange tycoon
+**80. `perform`**: OK talk 1: the map says: lookout: the orange tycoon
 
 <details><summary>call and reply</summary>
 
@@ -3587,7 +4885,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**52. `perform`**: OK talk 2: the map says: lookout: those files
+**81. `perform`**: OK talk 2: the map says: lookout: those files
 
 <details><summary>call and reply</summary>
 
@@ -3653,7 +4951,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**53. `perform`**: OK talk 3: the map says: lookout: still not a wave
+**82. `perform`**: OK talk 3: the map says: lookout: still not a wave
 
 <details><summary>call and reply</summary>
 
@@ -3719,7 +5017,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**54. `perform`**: OK talk 4: the map says: lookout: humor first
+**83. `perform`**: OK talk 4: the map says: lookout: humor first
 
 <details><summary>call and reply</summary>
 
@@ -3785,94 +5083,7 @@ Every call of the run with its reply, in order: 59 calls. `<volatile>` stands fo
 
 </details>
 
-**55. `screen_view`**: OK screen: mode M_VGA, 320x200 by palette index
-
-<details><summary>call and reply</summary>
-
-```json
-{
-  "dest": "./tmp/demos/monkey/screen.png",
-  "scale": 2
-}
-```
-
-```json
-{
-  "summary": "screen_view M_VGA: 320x200 at [0, 0] pixels; 640x400 PNG x2, inline",
-  "status": "ok",
-  "vga_mode": "M_VGA",
-  "kind": "pixel",
-  "width": 320,
-  "height": 200,
-  "mode": "render",
-  "crop": [0, 0, 320, 200],
-  "screen_indexed": true,
-  "entries": 256,
-  "image": {
-    "path": "./tmp/demos/monkey/screen.png",
-    "bytes": "<volatile>",
-    "sha256": "<volatile>",
-    "width": 640,
-    "height": 400,
-    "scale": 2,
-    "indexed": true,
-    "inline": true
-  },
-  "display_start": "0h",
-  "session": "<volatile>"
-}
-```
-
-Also attached: image/png.
-
-</details>
-
-**56. `record`**: OK new line: recorded 240 frames in ./tmp/demos/monkey/new-line.avi
-
-<details><summary>call and reply</summary>
-
-```json
-{
-  "frames": 240,
-  "dest": "./tmp/demos/monkey/new-line.avi",
-  "seconds": 300
-}
-```
-
-```json
-{
-  "summary": "<volatile>",
-  "status": "ok",
-  "verdict": "ELAPSED",
-  "polls": "<volatile>",
-  "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
-  "frame": "<volatile>",
-  "regs": "<volatile>",
-  "watches": "<volatile>",
-  "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
-  "instruction": "<volatile>",
-  "emulated_before_s": "<volatile>",
-  "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
-  "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 240,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/monkey/new-line.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
-  "session": "<volatile>"
-}
-```
-
-</details>
-
-**57. `perform`**: OK goodbye: the map says: cliff
+**84. `perform`**: OK goodbye: the map says: cliff
 
 <details><summary>call and reply</summary>
 
@@ -3974,19 +5185,16 @@ Also attached: image/png.
 
 </details>
 
-**58. `perform`**: OK walk off: the map says: dark
+**85. `perform`**: OK walk off: the way out taken, the island's map shown
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "steps": [
+    {"op": "run_for", "frames": 200, "seconds": 60},
     {"op": "send_mouse", "target": "way_out", "button": "left", "action": "click"},
-    {"op": "breakpoint_at", "ref": "0985:011E"},
-    {"op": "screen_wait", "screen": "dark", "on_breakpoint": "0985:011E", "seconds": 180},
-    {"op": "declaration_clear", "kind": "breakpoint", "all": true},
-    {"op": "run_for", "frames": 10},
-    {"op": "screen_map_find"}
+    {"op": "run_for", "frames": 600, "seconds": 120}
   ],
   "summaries": true
 }
@@ -3999,63 +5207,52 @@ Also attached: image/png.
   "ran": [
     {
       "step": 0,
-      "op": "send_mouse",
-      "frame_before": "<volatile>",
-      "frame_after": "<volatile>",
-      "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": "<volatile>", "cause": "<volatile>"}
-    },
-    {
-      "step": 1,
-      "op": "breakpoint_at",
-      "frame_before": "<volatile>",
-      "frame_after": "<volatile>",
-      "reply": {"summary": "<volatile>", "status": "ok"}
-    },
-    {
-      "step": 2,
-      "op": "screen_wait",
-      "frame_before": "<volatile>",
-      "frame_after": "<volatile>",
-      "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": "<volatile>", "cause": "<volatile>"}
-    },
-    {
-      "step": 3,
-      "op": "declaration_clear",
-      "frame_before": "<volatile>",
-      "frame_after": "<volatile>",
-      "reply": {"summary": "<volatile>", "status": "ok"}
-    },
-    {
-      "step": 4,
       "op": "run_for",
       "frame_before": "<volatile>",
       "frame_after": "<volatile>",
       "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": "<volatile>", "cause": "<volatile>"}
     },
     {
-      "step": 5,
-      "op": "screen_map_find",
+      "step": 1,
+      "op": "send_mouse",
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>",
+      "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": "<volatile>", "cause": "<volatile>"}
+    },
+    {
+      "step": 2,
+      "op": "run_for",
       "reply": {
         "summary": "<volatile>",
         "status": "ok",
-        "matched": true,
-        "screen": "dark",
-        "layer": "file",
-        "kind": "pixel",
-        "size": [320, 200],
-        "controls": [],
+        "verdict": "ELAPSED",
+        "polls": "<volatile>",
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "frame": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "stop_seq": "<volatile>",
+        "instruction": "<volatile>",
+        "emulated_before_s": "<volatile>",
+        "emulated_after_s": "<volatile>",
+        "frame_before": "<volatile>",
+        "frame_after": "<volatile>",
+        "cycles": "<volatile>",
         "session": "<volatile>"
       },
       "frame_before": "<volatile>",
       "frame_after": "<volatile>"
     }
   ],
-  "steps_total": 6,
+  "steps_total": 3,
   "truncated": false,
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": "<volatile>",
-  "steps_completed": 6,
+  "steps_completed": 3,
   "failed_at": {"available": false, "why": "no step failed"},
   "held": 0,
   "session": "<volatile>"
@@ -4064,7 +5261,7 @@ Also attached: image/png.
 
 </details>
 
-**59. `close`**: OK close: closed: quit
+**86. `close`**: OK close: closed: quit
 
 <details><summary>call and reply</summary>
 
@@ -4078,13 +5275,14 @@ Also attached: image/png.
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
+  "cwd": "./tmp/demos/monkey",
   "conf": "./tmp/demos/monkey/monkey.conf",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 1800,
   "elapsed_s": "<volatile>",
   "output_bytes_dropped": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/monkey/video",
   "state_dir": "./tmp/demos/monkey/monkey-states",
   "ended_by": "quit",
   "exit_code": 0,

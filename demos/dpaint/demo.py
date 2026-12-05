@@ -16,12 +16,17 @@ device carries relative motion; without it a drag paints nothing between its but
 
 from __future__ import annotations
 
+import json
 import sys
+from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from scry_core import demo as core
-from scry_core.demo import Moment, Reply, Run, Step, window_args
+from scry_core import motion, timeline
+from scry_core.demo import Demo, Moment, Reply, Run, Step, window_args
+from scry_core.verdict import Invalid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # so `demos` imports as it checks
 from demos import host  # noqa: E402
@@ -32,6 +37,7 @@ from demos.dpaint.program import (  # noqa: E402
     ds_segment,
     opening,
     recorded,
+    video,
 )
 from demos.host import expect, isolated_store, pictured  # noqa: E402
 
@@ -51,6 +57,121 @@ HULL = ((60, 150), (112, 158))
 SAIL = [((86, 149), (86, 118)), ((86, 118), (108, 146)), ((108, 146), (86, 146))]
 TEXT_AT = (20, 180)
 WORD = "SCRY"
+
+
+def controls() -> dict[str, tuple[int, int]]:
+    """Each control's centre on the screen, from the map this demo carries."""
+    document = json.loads((HERE / "dpaint-screen-map.json").read_text(encoding="utf-8"))
+    found: dict[str, tuple[int, int]] = {}
+    for screen in document["screens"]:
+        for control in screen.get("controls", []):
+            x, y, width, height = control["rect"]
+            found.setdefault(control["name"], (x + width // 2, y + height // 2))
+    return found
+
+
+def _screen(reply: Mapping[str, Any]) -> tuple[int, int] | None:
+    """Where a `send_mouse` reply found the pointer, in screen pixels, or None."""
+    pointer = reply.get("pointer")
+    screen = pointer.get("screen") if isinstance(pointer, Mapping) else None
+    if not isinstance(screen, Mapping) or type(screen.get("x")) is not int:
+        return None
+    return int(screen["x"]), int(screen["y"])
+
+
+def _moves(step: Mapping[str, Any], reply: Mapping[str, Any],
+           row: Mapping[str, Any] | None = None) -> list[timeline.Event]:
+    """Where one `send_mouse` started and left the pointer, at the frames it ran for.
+
+    The frames are the row's on a `perform`, whose rows keep only a summary of the reply; a
+    named `target` is placed by the map the call aimed with.
+    """
+    row = row or {}
+    before = row.get("frame_before", reply.get("frame_before"))
+    after = row.get("frame_after", reply.get("frame_after"))
+    if type(after) is not int:
+        after = reply.get("frame")  # a lone `send_mouse` counts one frame, named `frame`
+    target = step.get("target")
+    aimed = controls().get(target) if isinstance(target, str) else None
+    start = (int(step["x"]), int(step["y"])) if type(step.get("x")) is int else None
+    end = _screen(reply) or aimed or start
+    if step.get("action") == "drag":
+        moves = [timeline.pointer(*start, before)] if start and type(before) is int else []
+        if type(step.get("to_x")) is int:
+            end = _screen(reply) or (int(step["to_x"]), int(step["to_y"]))
+        if end is not None and type(after) is int:
+            moves.append(timeline.pointer(*end, after))
+        return moves
+    return [timeline.pointer(*end, after)] if end is not None and type(after) is int else []
+
+
+def pointer_events(args: Mapping[str, Any], reply: Reply) -> list[timeline.Event]:
+    """Where the call's mouse sent the pointer: each `send_mouse` of a `perform` at its own
+    frames, or the call's own, with a drag's two ends."""
+    rows = reply.get("ran")
+    if not isinstance(rows, list):
+        return _moves(args, reply)
+    steps = args.get("steps") if isinstance(args.get("steps"), list) else []
+    moves: list[timeline.Event] = []
+    for n, row in enumerate(rows):
+        if not isinstance(row, Mapping) or row.get("op") != "send_mouse":
+            continue
+        step = steps[n % len(steps)] if steps else {}
+        inner = row.get("reply")
+        moves += _moves(step if isinstance(step, Mapping) else {},
+                        inner if isinstance(inner, Mapping) else {}, row)
+    return moves
+
+
+def cut_places(demo: Demo, run: Run) -> list[tuple[motion.Cut, int]]:
+    """The loop's cuts with the emulator frame each shows at its frame 0.
+
+    The session's video is counted back from the last frame a reply counted, the way the
+    framework cuts its moments; a cut is refused when it comes from another recording.
+    """
+    files = sorted(video(run).glob("*.avi"))
+    held = [motion.facts(file)[0] for file in files]
+    latest = None
+    for reply in run.replies.values():
+        after = core.counted(reply)[1]
+        latest = after if after is not None else latest
+    if not files or latest is None:
+        raise Invalid("the run wrote no video or counted no frame: the loop has no place to "
+                      "draw the pointer at")
+    begins, at = {}, 0
+    for file, frames in zip(files, held, strict=True):
+        begins[file] = at
+        at += frames
+    shift = latest - at + 1
+    found = []
+    for n, cut in enumerate(core.cuts(demo, run)):
+        if cut.source not in begins:
+            raise Invalid(f"moment {n + 1}, {demo.moments[n].until!r}, is cut from "
+                          f"{cut.source}, which the session did not record")
+        found.append((cut, begins[cut.source] + shift))
+    return found
+
+
+def cut_starts(demo: Demo, run: Run) -> list[int]:
+    """The emulator frame each of the loop's cuts shows at its frame 0."""
+    return [start for _, start in cut_places(demo, run)]
+
+
+def decorator(demo: Demo, run: Run, document: Mapping[str, Any]) -> motion.Decorator:
+    """Draw the pointer where the run's own mouse moves left it, travelling between them."""
+    from scry_core import decorate
+
+    cuts = cut_places(demo, run)
+    starts = [start for _, start in cuts]
+    pointer_frames = sorted(event["frame"] for call in document["calls"]
+                            for event in call["events"]
+                            if event["kind"] == "pointer" and event["frame"] is not None)
+    for n, (cut, start) in enumerate(cuts):
+        if not pointer_frames or pointer_frames[0] > start + cut.first:
+            raise Invalid(f"moment {n + 1}, {demo.moments[n].until!r}, has no pointer move "
+                          "at or before its first frame, and the loop draws none that the "
+                          "run did not make")
+    return decorate.for_loop(document, starts, decorate.Style(layers=("pointer",)))
 
 
 def boot(run: Run) -> dict[str, Any]:
@@ -120,7 +241,8 @@ def shape(name: str, tool: str | None, colour: str | None,
             expect(watched == shown, f"the colour byte shows {watched}, not {colour}'s {shown}")
         picked = f"{colour}, the colour byte at {watched}, " if colour else ""
         return f"{picked}{len(strokes)} drag{'s' if len(strokes) > 1 else ''}"
-    return Step(name, "perform", {"steps": steps, "summaries": True}, check)
+    return Step(name, "perform", {"steps": steps, "summaries": True}, check,
+                events=pointer_events)
 
 
 def typed(reply: Reply, run: Run) -> str:
@@ -144,7 +266,7 @@ STEPS = [
     *opening(boot, HERE / "dpaint-screen-map.json", "paint"),
     Step("find", "screen_map_find", {}, found),
     Step("blue", "send_mouse", {"target": "blue", "button": "left"},
-         picked("blue picked off the palette"),
+         picked("blue picked off the palette"), events=pointer_events,
          title="Click a control by its name",
          ask="Pick blue on Deluxe Paint's palette.",
          shown=("summary", "target", "driver_arrived"),
@@ -155,7 +277,7 @@ STEPS = [
     Step("is blue", "scan", {"method": "filter", "value": COLOURS["blue"], "limit": 8},
          narrowed),
     Step("orange", "send_mouse", {"target": "orange", "button": "left"},
-         picked("orange picked off the palette")),
+         picked("orange picked off the palette"), events=pointer_events),
     Step("is orange", "scan", {"method": "filter", "value": COLOURS["orange"]}, colour_found,
          title="Find the byte that holds the colour",
          ask="Orange is picked now. Keep only the bytes of the scan that hold orange's number.",
@@ -175,7 +297,7 @@ STEPS = [
         click("text"),
         {"op": "send_mouse", "x": TEXT_AT[0], "y": TEXT_AT[1], "button": "left"},
         {"op": "send_keys", "keys": list(WORD), "modifiers": ["shift"]},
-        click("line")], "summaries": True}, typed),
+        click("line")], "summaries": True}, typed, events=pointer_events),
     Step("sun row", "read_memory", lambda run: row(100, 160, 128),
          crossing(("peach", 25), ("yellow", 51), ("peach", 52)),
          title="Read the picture back out of video memory",
@@ -199,7 +321,9 @@ MOMENTS = (
     Moment("sail", "word", "The text tool, a click and `send_keys`: SCRY, typed into the picture."),
 )
 
-DEMO = declared("dpaint", HERE, STEPS, MOMENTS, "Deluxe Paint painting a sunset by itself")
+DEMO = replace(declared("dpaint", HERE, STEPS, MOMENTS,
+                        "Deluxe Paint painting a sunset by itself"),
+               decorator=decorator)
 
 
 if __name__ == "__main__":

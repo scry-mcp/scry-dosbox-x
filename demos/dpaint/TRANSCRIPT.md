@@ -25,6 +25,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/deluxe-paint/dpaint2",
   "conf": "./demos/dpaint/dpaint.conf",
   "conf_digest": "5d4d6cc4851520a5",
   "watched": true,
@@ -134,7 +135,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "machine_map (real): 15 mcbs, 2 devs, 20 kern, left out: bios_mem, callbacks, vga (see `omitted`)",
+  "summary": "machine_map (real): 15 mcbs, 2 devs, 21 kern, left out: bios_mem, callbacks, vga (see `omitted`)",
   "status": "ok",
   "cpu_mode": "real",
   "mcbs": [
@@ -244,14 +245,14 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     }
   ],
   "devs": [
-    {"header": "0075:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
-    {"header": "0071:0000", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"}
+    {"header": "0071:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
+    {"header": "0070:0890", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"}
   ],
   "kern": [
     {"seg": "0070", "size_bytes": 16, "what": "DOS_IHSEG"},
-    {"seg": "0071", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
-    {"seg": "0075", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
-    {"seg": "00a7", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "0071", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
+    {"seg": "00a3", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "00f9", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
     {"seg": "00fd", "size_bytes": 256, "what": "DOS_CDA_SEG"},
     {"seg": "010d", "size_bytes": 64, "what": "dos.tables.tempdta"},
     {"seg": "0111", "size_bytes": 64, "what": "dos.tables.fcbdelete"},
@@ -265,9 +266,10 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     {"seg": "0449", "size_bytes": 96, "what": "Fake disk buffer head"},
     {"seg": "044f", "size_bytes": 16, "what": "driver.sys.data.list"},
     {"seg": "0450", "size_bytes": 0, "what": "DOS_MEM_START"},
-    {"seg": "c400", "size_bytes": 16, "what": "xms_callback"},
-    {"seg": "c401", "size_bytes": 32, "what": "ems_baseseg"},
-    {"seg": "c403", "size_bytes": 16, "what": "i33loc"}
+    {"seg": "c400", "size_bytes": 48, "what": "MS-DOS 7 shell parameters"},
+    {"seg": "c403", "size_bytes": 16, "what": "xms_callback"},
+    {"seg": "c404", "size_bytes": 32, "what": "ems_baseseg"},
+    {"seg": "c406", "size_bytes": 16, "what": "i33loc"}
   ],
   "xms": [],
   "emu_mem": {
@@ -292,7 +294,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     "tr": {"selector": "0000", "base": "000E3001", "limit": "000000B7*1"},
     "ldtr": {"selector": "0000", "base": "000E3001", "limit": "000000B7*1"}
   },
-  "counts": {"mcbs": 15, "devs": 2, "kern": 20, "xms": 0},
+  "counts": {"mcbs": 15, "devs": 2, "kern": 21, "xms": 0},
   "sources": {
     "mcbs": ["DOS MCBS"],
     "devs": ["DOS DEVS"],
@@ -1378,6 +1380,17 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "seg_off": "A000:00007DA0",
   "length": 128,
   "hex": "343434343434343434343434343434343434343434343434340e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e34343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434",
+  "addr": "0x000a7da0",
+  "names": [
+    {
+      "field": "addr",
+      "number": "0x000a7da0",
+      "kind": "memory",
+      "name": "EGA/VGA graphics buffer",
+      "delta": 32160,
+      "id": "ibm-pc:memory:0xA0000..0xAFFFF"
+    }
+  ],
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -1403,6 +1416,17 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "seg_off": "A000:0000C09E",
   "length": 112,
   "hex": "01010101010101010101010101010101010101010101010101010101010106060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060606060101010101010101010101010101010101010101010101010101010101",
+  "addr": "0x000ac09e",
+  "names": [
+    {
+      "field": "addr",
+      "number": "0x000ac09e",
+      "kind": "memory",
+      "name": "EGA/VGA graphics buffer",
+      "delta": 49310,
+      "id": "ibm-pc:memory:0xA0000..0xAFFFF"
+    }
+  ],
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -1487,6 +1511,7 @@ Also attached: image/png.
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/deluxe-paint/dpaint2",
   "conf": "./demos/dpaint/dpaint.conf",
   "conf_digest": "5d4d6cc4851520a5",
   "watched": true,

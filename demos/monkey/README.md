@@ -1,18 +1,35 @@
-# Monkey Island: the lookout's lines, written into the game's memory
+# Monkey Island: change a SCUMM script in real time
 
 <!-- demo-motion:begin -->
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Monkey Island&#x27;s lookout answering as written, then with a line written into memory"></picture></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Monkey Island&#x27;s lookout saying the line SCRY wrote, over the game&#x27;s own CD theme"></picture></p>
 
-1. `record` films the lookout answering a comeback as the game wrote him.
-2. After `write` puts new bytecode over his script, he says a line the game never had.
+1. SCRY walks the pointer down the lookout's choices and picks the comeback.
+2. The click picks the comeback, and the game starts the scene.
+3. The CD theme comes in, and the lookout begins the line SCRY wrote.
+4. The lookout says the line SCRY wrote, then what the debugger does.
+5. He says it reads minds, plays the tunes, and even his own mind.
 
-<!-- moments-ms: 2140,2568 -->
+<!-- moments-ms: 2682,1855,3524,3424,3424 -->
 <!-- demo-motion:end -->
 
 LucasArts' *The Secret of Monkey Island* keeps its dialogue as a script in memory. This demo
 plays the game up to the lookout, saves the machine, and lets him answer as written.
 Then it loads the save, writes a conversation of its own over that script, and the same click
-gets a new answer.
+gets a new answer. The film is one continuous stretch of the run's own video, its sound the
+mixer's own over the same frames. The pointer in it is drawn from the run's own moves: each
+place it stops is one the server sent the mouse to, and the travel between two of them is
+eased as a hand's. The game draws its own crosshair in the menu and hides it while the
+conversation plays; the drawn pointer stays where the click left it.
+
+<!-- demo-lead:begin monkey -->
+<p align="center"><a href="./"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Monkey Island&#x27;s lookout saying the line SCRY wrote, over the game&#x27;s own CD theme"></picture></a></p>
+<p align="center"><em>The Secret of Monkey Island: SCRY writes a line into the lookout's script, and the game says it over the CD theme.</em></p>
+
+<table align="center">
+<tr><th align="left">You ask</th><td>Play the well-known Monkey Island theme from the CD and make the lookout say a line the game never wrote.</td></tr>
+<tr><th align="left">SCRY</th><td>It starts the game, its theme playing, rewrites the lookout's dialogue in memory, and the game answers with the new line while the music goes on.</td></tr>
+</table>
+<!-- demo-lead:end monkey -->
 
 ## The program
 
@@ -45,9 +62,9 @@ does not take your keyboard; `--watch` brings it in front, for when you want to 
 - `--display N` opens the window on that display. Left out, it opens on the main one.
 - `--watch` shows the run: the window comes in front and takes your keyboard until the run ends.
 - `--transcript PATH` moves the whole transcript; the run's other files go beside it.
-- `--update-readme` rewrites this page's generated parts, `TRANSCRIPT.md`, `screen.png` and
-  `loop.webp`, from a run where every step passed. It needs ffmpeg and `img2webp` on your
-  `PATH`.
+- `--update-readme` rewrites this page's generated parts, `TRANSCRIPT.md`, `screen.png`,
+  `loop.webp` and, because the demo names its sound, `loop.webm`, from a run where every step
+  passed. It needs ffmpeg and `img2webp` on your `PATH`.
 
 Exit codes: 0 every step passed, 1 a step failed, 2 a usage error, 3 nothing was demonstrated.
 That last one is no disc image, another edition of it or a server that did not start.
@@ -59,6 +76,20 @@ track of your own disc.
 It needs a DOSBox-X that plays a CD image at the volume the program asks for. One that scales
 the drive's volume plays the theme four times as loud, clipped, and the step that compares the
 recording says so.
+
+## What SCRY did
+
+SCRY **made the lookout say things the game never wrote**, a whole new conversation, with the
+game's famous theme playing from the CD underneath.
+
+The dialogue is a script held in memory. SCRY **located it** with
+[`find`](../../docs/reference/read.md#find), starting from one of the lookout's own sentences,
+and **wrote the new conversation over it** with
+[`write`](../../docs/reference/write.md#write).
+
+For the music, it **caught the game asking the CD drive to play**, with
+[`breakpoint_interrupt`](../../docs/reference/breakpoints.md#breakpoint_interrupt), and changed
+where on the disc the track starts.
 
 ## Try it yourself
 
@@ -431,7 +462,7 @@ Call:
 read_memory(ref="220B:1D78", length=22)
 ```
 
-Reply, 2 of 7 fields:
+Reply, 2 of 8 fields:
 
 ```json
 {
@@ -452,6 +483,7 @@ Reply, 2 of 7 fields:
   "seg_off": "220B:00001D78",
   "length": 22,
   "hex": "1600840003000000000000000001002d2400a82f0000",
+  "addr": "0x00023e28",
   "session": "<volatile>"
 }
 ```
@@ -517,18 +549,18 @@ The reply says whether the two recordings are equal (`exact`) and, if not, how f
 5. On the dock, walk to the governor's poster, Look at it, and name both lines Guybrush reads.
 6. Go back and up the cliffside, Talk to the lookout, ask whether we are all characters in a
    novel, and tell him my name.
-7. Put the pointer on the comeback and save the machine. Pick the comeback, record 150 frames,
-   wait for the menu and load the save.
+7. Put the pointer on the comeback and save the machine; pick it, then wait for the menu and
+   load the save.
 8. Find his answer in memory, check the script around it is the disc's, and write the new
-   conversation over it.
-9. Stop on every request to the CD driver and pick the comeback again; let the two STOP AUDIO
-   requests through.
-10. Move the PLAY AUDIO request's start to the bar where the logo enters, record eight seconds
-   and compare them with track 18 of my disc.
-11. Name five moments of the conversation as it plays, show me the screen and record 240
-   frames.
-12. Once the lookout is done, click the way out under the arch, and close once the room is
-   dark.
+   conversation over it; save the response menu.
+9. Pick the comeback again, stop on every request to the CD driver, let the two STOP AUDIO
+   requests through, and move the PLAY AUDIO request's start to the bar where the logo enters.
+10. Record eight seconds of the theme and compare them with track 18 of my disc.
+11. Load the response menu and film one continuous stretch: the pointer walks down the choices
+    and picks the comeback, the game says the written conversation, and the mixer's sound runs
+    over the same frames.
+12. Name the five moments of that shot, check the written lines as they play, click the way out
+    under the arch, and close.
 
 </details>
 
@@ -542,10 +574,10 @@ The reply says whether the two recordings are equal (`exact`) and, if not, how f
 | [Read](../../docs/reference/read.md) | `screen_map_write`, `screen_map_find`, `find`, `read_memory` |
 | [Input](../../docs/reference/input.md) | `send_mouse`, `send_keys` |
 | [States](../../docs/reference/states.md) | `state_write` |
-| [Write](../../docs/reference/write.md) | `write` |
+| [Write](../../docs/reference/write.md) | `write`, `debug` |
 | [Breakpoints](../../docs/reference/breakpoints.md) | `watch_add`, `breakpoint_interrupt`, `breakpoint_at`, `declaration_clear` |
 | [Sequences](../../docs/reference/sequences.md) | `perform` |
-| [Captures](../../docs/reference/captures.md) | `record`, `audio_record` |
+| [Captures](../../docs/reference/captures.md) | `audio_record` |
 | [Files](../../docs/reference/files.md) | `audio_compare` |
 | [Screen](../../docs/reference/screen.md) | `screen_view` |
 
@@ -561,3 +593,6 @@ Each group is a page of the reference. Some of the names need a word:
 [TRANSCRIPT.md](TRANSCRIPT.md) has every call of the run with its reply. Process ids, ports,
 wall-clock times, frame counts and temporary paths read `<volatile>` there, because they change
 from run to run.
+
+The moving picture is cut from the video the session records of itself
+(`start(capture_video=true)`), and its sound is the mixer's own across the same frames.

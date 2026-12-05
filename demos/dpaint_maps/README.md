@@ -50,6 +50,29 @@ Deluxe Paint takes the mouse as movement, so it needs a DOSBox-X whose input dev
 relative motion ([`send_mouse`](../../docs/reference/input.md#send_mouse)). On a build without
 it the demo stops at its third step and says so.
 
+## You ask
+
+In Deluxe Paint, mix an orange, paint a sunset and flip the boat.
+
+## What SCRY did
+
+Once we had seen that SCRY's tools could control Deluxe Paint, we wanted to **verify it**: we
+tried the same process **in another mode, at 640 x 480**, to see whether everything fitted as we
+expected.
+
+This time too it all went through SCRY's **screen map**, which gives names to menus, buttons,
+tools and colours. [`send_mouse`](../../docs/reference/input.md#send_mouse) clicked them by
+name, and after each move
+[`screen_map_find`](../../docs/reference/read.md#screen_map_find) said which screen was showing.
+
+We also checked that SCRY **handles the mouse properly**, long presses included. To mix the
+orange it **kept the button down on the red arrow** until the colour was right, and only then let
+go ([`palette`](../../docs/reference/screen.md#palette) confirmed it).
+
+And it can drag and use menus in one go
+([`perform`](../../docs/reference/sequences.md#perform)): it **cut out the boat, turned it
+around** and stamped it again.
+
 ## Try it yourself
 
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/dpaint_maps/dpaint-maps.conf` from your copy of the

@@ -13,13 +13,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import sys
 import wave
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from scry_core import demo as core
+from scry_core import motion, timeline, wav
 from scry_core.demo import (
     DISPLAY,
     Demo,
@@ -28,7 +31,6 @@ from scry_core.demo import (
     Reply,
     Run,
     Step,
-    recording,
     window_args,
 )
 from scry_core.verdict import Invalid
@@ -76,6 +78,17 @@ GAME_POINTER = {"x": "2000:94EA", "y": "2000:94EC", "bytes": 2}
 SKY = {"op": "send_mouse", "x": 250, "y": 20}
 #: Where the pointer goes once a line is picked: above the menu, so the next one is judged whole.
 AWAY = {"op": "send_mouse", "x": 160, "y": 60}
+#: Where the pointer waits before the film, above the lookout's choices: the travel that follows
+#: starts here and the game draws it as the hand moves.
+PARK = (160, 60)
+#: The moves the pointer's travel to the choice is sent in: enough for a hand to start and stop,
+#: and few, because each move waits for the game to read it.
+CROSS_MOVES = 6
+#: Where the pointer comes to rest short of a control: the click that follows lands the last
+#: pixels, so its own move goes in as motion the game reads.
+APPROACH_PX = 4
+#: One display frame a second: the mode's 70 Hz, the rate the film's frames are counted in.
+HZ = 70
 #: How long a step waits for the screen it brings: a walk or a speech ends well inside it on a
 #: host of any speed, and the wait ends at the screen, never at the bound.
 ARRIVE_S = 180
@@ -137,9 +150,15 @@ def precheck(run: Run) -> str:
     return disc_check(run) or host.precheck(run)
 
 
+def video(run: Run) -> Path:
+    """Where the session records itself: the run's whole screen, the film's frames among them."""
+    return run.dir / "video"
+
+
 def boot(run: Run) -> dict[str, Any]:
     """The conf with the reader's CUE written in, the emulator started in the run's directory
-    (where the conf's C: is), a fresh log, and the saved states kept there too."""
+    (where the conf's C: is), a fresh log, the saved states there too, and the session recording
+    itself, so the film is one continuous stretch of the machine's own frames."""
     drive_c = run.dir / "c"
     shutil.rmtree(drive_c, ignore_errors=True)
     drive_c.mkdir()
@@ -149,9 +168,11 @@ def boot(run: Run) -> dict[str, Any]:
     for stale in ("monkey-e9.log", "theme.wav", "theme-disc.wav", "screen.png"):
         (run.dir / stale).unlink(missing_ok=True)
     shutil.rmtree(run.dir / "monkey-states", ignore_errors=True)
+    shutil.rmtree(video(run), ignore_errors=True)
     return {**window_args(run), "conf": conf, "cwd": run.dir, "session_seconds": 1800,
             "program": "D:\\MONKEY.COM",
-            "logfile": run.dir / "monkey-e9.log", "state_dir": run.dir / "monkey-states"}
+            "logfile": run.dir / "monkey-e9.log", "state_dir": run.dir / "monkey-states",
+            "capture_video": True, "captures_dir": video(run)}
 
 
 def found(name: str) -> Any:
@@ -177,7 +198,7 @@ def performed(what: str) -> Any:
 
 def act(step: str, ops: list[dict[str, Any]], what: str) -> Step:
     return Step(step, "perform", {"steps": ops, "summaries": True}, performed(what),
-                volatile=STOP_IN_LOOP)
+                volatile=STOP_IN_LOOP, events=pointer_events)
 
 
 def psp(run: Run) -> int:
@@ -262,7 +283,7 @@ def go(step: str, ops: list[dict[str, Any]], screen: str) -> Step:
     return Step(step, "perform",
                 lambda run: {"steps": [*ops, *at_tick(screen, ARRIVE_S, run), SETTLE,
                                        {"op": "screen_map_find"}], "summaries": True},
-                check, volatile=STOP_IN_LOOP)
+                check, volatile=STOP_IN_LOOP, events=pointer_events)
 
 
 def replies(reply: Reply) -> list[dict[str, Any]]:
@@ -280,6 +301,172 @@ def replies(reply: Reply) -> list[dict[str, Any]]:
 def hover(target: str) -> list[dict[str, Any]]:
     """The pointer over a control."""
     return [{"op": "send_mouse", "target": target}]
+
+
+def controls() -> dict[str, tuple[int, int]]:
+    """Each control's centre on the screen, from the map this demo carries."""
+    document = json.loads((HERE / "monkey-screen-map.json").read_text(encoding="utf-8"))
+    found: dict[str, tuple[int, int]] = {}
+    for screen in document["screens"]:
+        for control in screen.get("controls", []):
+            x, y, width, height = control["rect"]
+            found.setdefault(control["name"], (x + width // 2, y + height // 2))
+    return found
+
+
+def _screen(reply: Mapping[str, Any]) -> tuple[int, int] | None:
+    """Where a `send_mouse` reply found the pointer, in screen pixels, or None."""
+    pointer = reply.get("pointer")
+    screen = pointer.get("screen") if isinstance(pointer, Mapping) else None
+    if not isinstance(screen, Mapping) or type(screen.get("x")) is not int:
+        return None
+    return int(screen["x"]), int(screen["y"])
+
+
+def _moves(step: Mapping[str, Any], reply: Mapping[str, Any],
+           row: Mapping[str, Any] | None = None) -> list[timeline.Event]:
+    """Where one `send_mouse` started and left the pointer, at the frames it ran for.
+
+    The frames are the row's on a `perform`, whose rows keep only a summary of the reply; a
+    named `target` is placed by the map the call aimed with.
+    """
+    row = row or {}
+    before = row.get("frame_before", reply.get("frame_before"))
+    after = row.get("frame_after", reply.get("frame_after"))
+    if type(after) is not int:
+        after = reply.get("frame")  # a lone `send_mouse` counts one frame, named `frame`
+    target = step.get("target")
+    aimed = controls().get(target) if isinstance(target, str) else None
+    start = (int(step["x"]), int(step["y"])) if type(step.get("x")) is int else None
+    end = _screen(reply) or aimed or start
+    if step.get("action") == "drag":
+        moves = [timeline.pointer(*start, before)] if start and type(before) is int else []
+        if type(step.get("to_x")) is int:
+            end = _screen(reply) or (int(step["to_x"]), int(step["to_y"]))
+        if end is not None and type(after) is int:
+            moves.append(timeline.pointer(*end, after))
+        return moves
+    return [timeline.pointer(*end, after)] if end is not None and type(after) is int else []
+
+
+def pointer_events(args: Mapping[str, Any], reply: Reply) -> list[timeline.Event]:
+    """Where the call's mouse sent the pointer: each `send_mouse` of a `perform` at its own
+    frames, or the call's own, with a drag's two ends."""
+    rows = reply.get("ran")
+    if not isinstance(rows, list):
+        return _moves(args, reply)
+    steps = args.get("steps") if isinstance(args.get("steps"), list) else []
+    moves: list[timeline.Event] = []
+    for n, row in enumerate(rows):
+        if not isinstance(row, Mapping) or row.get("op") != "send_mouse":
+            continue
+        step = steps[n % len(steps)] if steps else {}
+        inner = row.get("reply")
+        moves += _moves(step if isinstance(step, Mapping) else {},
+                        inner if isinstance(inner, Mapping) else {}, row)
+    return moves
+
+
+def cut_places(demo: Demo, run: Run) -> list[tuple[motion.Cut, int]]:
+    """The loop's cuts with the emulator frame each shows at its frame 0.
+
+    The session's video is counted back from the last frame a reply counted, the way the
+    framework cuts its moments; a cut is refused when it comes from another recording.
+    """
+    files = sorted(video(run).glob("*.avi"))
+    held = [motion.facts(file)[0] for file in files]
+    latest = None
+    for reply in run.replies.values():
+        after = core.counted(reply)[1]
+        latest = after if after is not None else latest
+    if not files or latest is None:
+        raise Invalid("the run wrote no video or counted no frame: the loop has no place to "
+                      "draw the pointer at")
+    begins, at = {}, 0
+    for file, frames in zip(files, held, strict=True):
+        begins[file] = at
+        at += frames
+    shift = latest - at + 1
+    found = []
+    for n, cut in enumerate(core.cuts(demo, run)):
+        if cut.source not in begins:
+            raise Invalid(f"moment {n + 1}, {demo.moments[n].until!r}, is cut from "
+                          f"{cut.source}, which the session did not record")
+        found.append((cut, begins[cut.source] + shift))
+    return found
+
+
+def cut_starts(demo: Demo, run: Run) -> list[int]:
+    """The emulator frame each of the loop's cuts shows at its frame 0."""
+    return [start for _, start in cut_places(demo, run)]
+
+
+def decorator(demo: Demo, run: Run, document: Mapping[str, Any]) -> motion.Decorator:
+    """Draw the pointer where the run's own mouse moves left it, travelling between them."""
+    from scry_core import decorate
+
+    cuts = cut_places(demo, run)
+    starts = [start for _, start in cuts]
+    pointer_frames = sorted(event["frame"] for call in document["calls"]
+                            for event in call["events"]
+                            if event["kind"] == "pointer" and event["frame"] is not None)
+    for n, (cut, start) in enumerate(cuts):
+        if not pointer_frames or pointer_frames[0] > start + cut.first:
+            raise Invalid(f"moment {n + 1}, {demo.moments[n].until!r}, has no pointer move "
+                          "at or before its first frame, and the loop draws none that the "
+                          "run did not make")
+    return decorate.for_loop(document, starts, decorate.Style(layers=("pointer",)))
+
+
+def eased_path(start: tuple[int, int], end: tuple[int, int],
+               moves: int = CROSS_MOVES) -> list[tuple[int, int]]:
+    """The points a hand's travel passes, from `start` to `end`: smoothstep spacing, so the
+    pointer gathers speed and slows down instead of stepping evenly."""
+    points: list[tuple[int, int]] = []
+    for n in range(1, moves + 1):
+        t = n / moves
+        share = t * t * (3 - 2 * t)
+        spot = (round(start[0] + (end[0] - start[0]) * share),
+                round(start[1] + (end[1] - start[1]) * share))
+        if spot != start and (not points or spot != points[-1]):
+            points.append(spot)
+    return points
+
+
+def travel(run: Run) -> dict[str, Any]:
+    """A `perform` that walks the game's own pointer from where the film parks it to just short
+    of the comeback: one move at a time, so the arrow is seen travelling, not teleported."""
+    centre = controls()["whats_wrong_with_my_name"]
+    return {"steps": [{"op": "send_mouse", "x": x, "y": y}
+                      for x, y in eased_path(PARK, (centre[0], centre[1] - APPROACH_PX))],
+            "settle_seconds": 30}
+
+
+def travelled(reply: Reply, run: Run) -> str:
+    """Every move of the travel ran and the game took it."""
+    ran = list(reply.get("ran") or [])
+    total = reply.get("steps_completed")
+    expect(isinstance(total, int) and total == len(ran),
+           f"{total} of {len(ran)} moves have a reply: the list stopped at "
+           f"{reply.get('failed_at')}")
+    expect(bool(ran) and all((row.get("reply") or {}).get("status") == "ok" for row in ran),
+           f"a move was refused: {ran[-1].get('reply') if ran else 'no move ran'}")
+    return f"the pointer travelled to the comeback in {len(ran)} moves"
+
+
+def clicked(run: Run) -> dict[str, Any]:
+    """The click on the comeback's centre, by the coordinates the map gives it: the film opens
+    on the menu the state restored, so no map lookup has to match it first."""
+    x, y = controls()["whats_wrong_with_my_name"]
+    return {"x": x, "y": y, "button": "left"}
+
+
+def clicked_at(what: str) -> Any:
+    """A click at a control's own coordinates: the game's pointer is on it."""
+    def check(reply: Reply, run: Run) -> str:
+        expect(reply.get("arrived") is True, f"the pointer ended at {reply.get('pointer')}")
+        return what
+    return check
 
 
 def click(target: str, action: str = "click") -> dict[str, Any]:
@@ -404,14 +591,24 @@ def play_request(reply: Reply, run: Run) -> str:
             f"the theme's first sector, for {count} sectors")
 
 
-def to_the_logo(run: Run) -> dict[str, Any]:
-    """The request moved to the logo's bar, its count shortened by as much."""
-    raw = bytes.fromhex(run.replies["request 3"]["hex"])
+def logo_write(run: Run, stopped: str = "third", read: str = "request 3") -> dict[str, Any]:
+    """The request the stop `stopped` waits at, read at step `read`, moved to the logo's bar
+    with its count shortened by as much."""
+    raw = bytes.fromhex(run.replies[read]["hex"])
     count = int.from_bytes(raw[18:22], "little") - LOGO
-    req = request_ref("third")(run)["ref"]
+    req = request_ref(stopped)(run)["ref"]
     seg, off = (int(v, 16) for v in req.split(":"))
     return {"ref": f"{seg:04X}:{off + 14:04X}",
             "data_hex": (red_book(track_start(run) + LOGO) + count.to_bytes(4, "little")).hex()}
+
+
+def to_the_logo(run: Run) -> dict[str, Any]:
+    return logo_write(run)
+
+
+def film_to_the_logo(run: Run) -> dict[str, Any]:
+    """The same move, made at the request the film's own click brings."""
+    return logo_write(run, "film third", "film request 3")
 
 
 def moved(reply: Reply, run: Run) -> str:
@@ -455,8 +652,100 @@ def same_track(reply: Reply, run: Run) -> str:
             f"no realigning, SNR {reply['snr_db']} dB")
 
 
-#: The retraces recorded while the lookout says his own line, and his new one, for the loop.
-LINE_FRAMES, NEW_LINE_FRAMES = 150, 240
+#: What a mouse call reports that follows where the game's pointer was and how many retraces
+#: the game took to read the move.
+MOUSE_TIMING = {**STOP_IN_LOOP, **{key: "it follows where the game's pointer was and how many "
+                                        "retraces the game took to read the move"
+                                   for key in ("polls", "pointer", "asked", "screen", "mouse",
+                                               "corrections", "range_widened", "driver_arrived")}}
+#: The debugger's own line when the mixer capture closes: it names the file it wrote.
+CAPTURED = r"CAPTURE WAV off path=(?P<path>\S+)"
+
+
+def film_sound(run: Run) -> Path:
+    """The WAV the mixer wrote across the film, read off the debugger's own answer."""
+    found = re.search(CAPTURED, str(run.replies["sound off"].get("output", "")))
+    return Path(found["path"]) if found is not None else Path()
+
+
+def sound_frames(run: Run) -> int:
+    """The frames the film's sound spans: from the mark before the pointer moves to the last
+    line, where the mixer is told to close its file."""
+    return int(run.replies["film last"]["frame"]) - int(run.replies["film mark"]["frame"])
+
+
+#: The retraces from the CD's PLAY request to the still: the written line typed in full and the
+#: scene settled.
+STILL_FRAMES = 120
+#: The retraces each of the film's dialogue cuts shows: the line, the answer, and the music.
+MOMENT_FRAMES = 240
+#: The retraces between the click and the game's first request to the CD driver: the click's
+#: scene turning into the lookout's, cut in two so no moment runs past the loop's limit.
+TURN_FRAMES = 130
+#: The retraces the walk out of the room is run for: the game reaches the island's map well
+#: inside it, and its fade is too short to be judged at a tick.
+WALK_FRAMES = 600
+#: What a run of those retraces reports that follows where its stop landed.
+STILL_TIMING = {"summary": "it names where the retrace stop landed, which drifts with the "
+                           "host's cycles", **STOP_PLACE}
+
+
+def at_still(reply: Reply, run: Run) -> str:
+    expect(reply["verdict"] == "ELAPSED", f"the run ended {reply['verdict']!r}")
+    expect(reply["polls"] == STILL_FRAMES, f"the run took {reply['polls']} retraces, not "
+           f"{STILL_FRAMES}")
+    return f"{STILL_FRAMES} retraces from the request, the written line up"
+
+
+def captured(reply: Reply, run: Run) -> str:
+    """The WAV the debugger closed: finished, audible, and the film's own length."""
+    found = re.search(CAPTURED, str(reply.get("output", "")))
+    if found is None:
+        raise Invalid(f"the debugger named no WAV: {reply.get('output')!r}")
+    path = Path(found["path"])
+    expect(path.is_file(), f"the WAV is not there: {path}")
+    head = wav.header(path)
+    if head is None:
+        raise Invalid(f"{path} is not a finished WAV")
+    expect(head.samples > 0, f"{path} holds no sample")
+    lo, hi = wav.levels(path)
+    expect(hi > 0 or lo < 0, f"the film's sound is silent: levels {lo}..{hi}")
+    span = head.samples / head.sample_rate
+    want = sound_frames(run) / HZ
+    expect(abs(span - want) <= 0.5,
+           f"the WAV spans {span:.3f} s where the film's frames are {want:.3f} s")
+    return (f"the film's sound: {head.samples} samples, {span:.2f} s at {head.sample_rate} Hz, "
+            f"peaks {lo}..{hi}")
+
+
+def playing_saved(reply: Reply, run: Run) -> str:
+    expect(Path(reply["path"]).is_file(), f"no state file at {reply['path']}")
+    return "the machine saved where the CD's request waits, SCRY's sector written in"
+
+
+def menu_saved(reply: Reply, run: Run) -> str:
+    expect(Path(reply["path"]).is_file(), f"no state file at {reply['path']}")
+    return "the response menu saved, the new script in memory"
+
+
+def menu_loaded(reply: Reply, run: Run) -> str:
+    expect(Path(reply["path"]).is_file(), f"no state file at {reply['path']}")
+    expect(reply.get("name") == "menu", f"the state loaded is {reply.get('name')!r}")
+    return "the machine back at the response menu, the new script in memory"
+
+
+def playing_loaded(reply: Reply, run: Run) -> str:
+    expect(Path(reply["path"]).is_file(), f"no state file at {reply['path']}")
+    expect(reply.get("name") == "playing", f"the state loaded is {reply.get('name')!r}")
+    return "the machine back at the PLAY AUDIO request it was saved at"
+
+
+def theme_ran(reply: Reply, run: Run) -> str:
+    expect(reply["verdict"] == "ELAPSED", f"the run ended {reply['verdict']!r}")
+    expect(reply["polls"] == THEME_FRAMES, f"the run took {reply['polls']} retraces, not "
+           f"{THEME_FRAMES}")
+    return f"{THEME_FRAMES} retraces from the request, the conversation under way"
+
 
 STEPS = [
     Step("start", "start", boot, started, options=frozenset({"binary", "display"}),
@@ -507,7 +796,6 @@ STEPS = [
          volatile={"summary": "it carries the state's size and time",
                    "bytes": "the state is compressed, and its size follows what the guest holds"}),
     go("before", [click("whats_wrong_with_my_name")], "lookout: sell shoes"),
-    recording("own line", LINE_FRAMES),
     go("said", [], "name choices left"),
     Step("restore", "state_write", {"method": "load", "name": "comeback"},
          lambda reply, run: "the machine back to before the click"),
@@ -525,6 +813,9 @@ STEPS = [
          shown=("summary", "steps_completed"),
          reads=("The game's script is data in memory. This call writes new bytecode over three "
                 "stretches the game no longer needs, and reads each `write` back.")),
+    Step("choices", "state_write", {"method": "save", "name": "menu"}, menu_saved,
+         volatile={"summary": "it carries the state's size and time",
+                   "bytes": "the state is compressed, and its size follows what the guest holds"}),
     Step("arm", "breakpoint_interrupt", {"number": "0x2F", "ah": "0x15"},
          lambda reply, run: "a stop on every request to the CD driver"),
     act("pick", [click("whats_wrong_with_my_name")], "the same comeback, picked again"),
@@ -544,6 +835,9 @@ STEPS = [
     Step("to the logo", "write", to_the_logo, moved),
     Step("disarm", "declaration_clear", {"kind": "breakpoint", "all": True},
          lambda reply, run: "the stop on the CD driver cleared"),
+    Step("playing", "state_write", {"method": "save", "name": "playing"}, playing_saved,
+         volatile={"summary": "it carries the state's size and time",
+                   "bytes": "the state is compressed, and its size follows what the guest holds"}),
     Step("theme", "audio_record", lambda run: {"frames": THEME_FRAMES,
                                                "dest": run.dir / "theme.wav"}, recorded,
          volatile=STOP_PLACE),
@@ -553,32 +847,102 @@ STEPS = [
          shown=("summary", "exact"),
          reads=("The reply says whether the two recordings are equal (`exact`) and, if not, how "
                 "far apart (`class`). What the demo says about the music is a measurement.")),
+    # The film: one continuous stretch of the machine's own frames, from the pointer travelling
+    # down the lookout's choices to the written line and Guybrush's answer, its sound the
+    # mixer's own over the same frames.
+    Step("film menu", "state_write", {"method": "load", "name": "menu"}, menu_loaded,
+         volatile={"summary": "it carries the state's size and time",
+                   "bytes": "the state is compressed, and its size follows what the guest holds"}),
+    Step("film arm", "breakpoint_interrupt", {"number": "0x2F", "ah": "0x15"},
+         lambda reply, run: "a stop on every request to the CD driver, once more"),
+    Step("film park", "send_mouse", {"x": PARK[0], "y": PARK[1]},
+         lambda reply, run: "the pointer above the lookout's choices", volatile=MOUSE_TIMING,
+         events=pointer_events),
+    Step("sound on", "debug", {"command": "CAPTURE WAV ON"},
+         lambda reply, run: "the mixer writes the film's sound from here",
+         volatile={"output": "the debugger's own line, which names no file until it closes"}),
+    Step("film mark", "run_for", {"frames": 1, "seconds": 30},
+         lambda reply, run: "the film's first frame", volatile=STILL_TIMING),
+    Step("film travel", "perform", travel, travelled, volatile=MOUSE_TIMING,
+         events=pointer_events),
+    Step("film click", "send_mouse", clicked, clicked_at("the comeback"),
+         volatile=MOUSE_TIMING, events=pointer_events),
+    Step("film into", "run_for", {"frames": TURN_FRAMES, "seconds": 30},
+         lambda reply, run: "the click turning into the scene", volatile=STILL_TIMING),
+    Step("film first", "resume", {"seconds": 30}, at_mscdex),
+    Step("film request 1", "read_memory", request_ref("film first"), stop_request),
+    act("film pass 1", [{"op": "step", "mode": "over"}], "the request answered"),
+    Step("film second", "resume", {"seconds": 30}, at_mscdex),
+    Step("film request 2", "read_memory", request_ref("film second"), stop_request),
+    act("film pass 2", [{"op": "step", "mode": "over"}], "the request answered"),
+    Step("film third", "resume", {"seconds": 30}, at_mscdex),
+    Step("film request 3", "read_memory", request_ref("film third"), play_request),
+    Step("film to the logo", "write", film_to_the_logo, moved),
+    act("film pass 3", [{"op": "step", "mode": "over"}], "the request answered"),
+    Step("film disarm", "declaration_clear", {"kind": "breakpoint", "all": True},
+         lambda reply, run: "the stop on the CD driver cleared"),
+    Step("film still", "run_for", {"frames": STILL_FRAMES, "seconds": 60}, at_still,
+         volatile=STILL_TIMING),
+    Step("screen", "screen_view", lambda run: {"dest": run.dir / "screen.png", "scale": 2},
+         host.pictured),
+    Step("film say", "run_for", {"frames": MOMENT_FRAMES, "seconds": 60},
+         lambda reply, run: "the lookout's written line, said in full", volatile=STILL_TIMING),
+    Step("film reply", "run_for", {"frames": MOMENT_FRAMES, "seconds": 60},
+         lambda reply, run: "Guybrush's answer", volatile=STILL_TIMING),
+    Step("film last", "run_for", {"frames": MOMENT_FRAMES, "seconds": 60},
+         lambda reply, run: "the lookout's answer over the theme", volatile=STILL_TIMING),
+    Step("sound off", "debug", {"command": "CAPTURE WAV OFF"}, captured,
+         volatile={"output": "the debugger's own line, which names the file it closed"}),
+    Step("film end", "run_for", {"frames": 1, "seconds": 30},
+         lambda reply, run: "the film's last frame", volatile=STILL_TIMING),
+    # The written conversation's lines, checked from the PLAY request the film was cut off at:
+    # the same 560 retraces the theme was recorded over bring the game to its first answers.
+    Step("checks load", "state_write", {"method": "load", "name": "playing"}, playing_loaded,
+         volatile={"summary": "it carries the state's size and time",
+                   "bytes": "the state is compressed, and its size follows what the guest holds"}),
+    Step("checks run", "run_for", {"frames": THEME_FRAMES, "seconds": 60}, theme_ran,
+         volatile=STILL_TIMING),
     find("music?", "guybrush: a debugger that plays music"),
     line("talk 1", "lookout: the orange tycoon"),
     line("talk 2", "lookout: those files"),
     line("talk 3", "lookout: still not a wave"),
     line("talk 4", "lookout: humor first"),
-    Step("screen", "screen_view", lambda run: {"dest": run.dir / "screen.png", "scale": 2},
-         host.pictured),
-    recording("new line", NEW_LINE_FRAMES),
     go("goodbye", [SKY], "cliff"),
-    go("walk off", [click("way_out")], "dark"),
+    # The conversation's last line fades out after the screen reads as the cliff, and a click
+    # that lands while it does dismisses the line instead of walking: let it settle first. The
+    # way out takes the game to the island's map, whose fade is too short to judge at a tick,
+    # so the walk is run out rather than matched.
+    Step("walk off", "perform",
+         {"steps": [{"op": "run_for", "frames": 200, "seconds": 60},
+                    click("way_out"),
+                    {"op": "run_for", "frames": WALK_FRAMES, "seconds": 120}],
+          "summaries": True},
+         performed("the way out taken, the island's map shown"), volatile=STOP_IN_LOOP,
+         events=pointer_events),
     Step("close", "close", {}, lambda reply, run: f"closed: {reply['ended_by']}"),
 ]
 
 DEMO = Demo(
     name="monkey", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
     readme=HERE / "README.md", steps=STEPS, capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("before", "own line",
-                    "`record` films the lookout answering a comeback as the game wrote him.",
-                    frames=LINE_FRAMES),
-             Moment("screen", "new line", "After `write` puts new bytecode over his script, he "
-                                          "says a line the game never had.", frames=180)),
-    alt="Monkey Island's lookout answering as written, then with a line written into memory",
+    moments=(Moment("film mark", "film click",
+                    "SCRY walks the pointer down the lookout's choices and picks the comeback."),
+             Moment("film click", "film into",
+                    "The click picks the comeback, and the game starts the scene."),
+             Moment("film into", "film still",
+                    "The CD theme comes in, and the lookout begins the line SCRY wrote."),
+             Moment("film still", "film say",
+                    "The lookout says the line SCRY wrote, then what the debugger does."),
+             Moment("film say", "film reply",
+                    "He says it reads minds, plays the tunes, and even his own mind.")),
+    alt="Monkey Island's lookout saying the line SCRY wrote, over the game's own CD theme",
+    video=video,
+    decorator=decorator,
+    sound_path=film_sound,
     lead=Lead(front=ROOT / "README.md", step="line written",
               ask='Make the lookout say "Nothing, if you\'re a Scry debugger."',
-              caption="The Secret of Monkey Island under this server: the lookout answers as "
-                      "written, then with a line written over his script in memory.",
+              caption="The Secret of Monkey Island: SCRY writes a line into the lookout's "
+                      "script, and the game says it over the CD theme.",
               answer=("bytes_written", "verified")),
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=precheck,
     host_args={"display": DISPLAY,

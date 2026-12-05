@@ -1,20 +1,29 @@
-# Bricks: a breakout game stopped at every brick it loses
+# Bricks: breakpoints by name, play with keyboard and mouse
 
 <!-- demo-motion:begin -->
-<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Bricks on its DOS version: a breakpoint at a brick, the score, the paddle stepped by the keys and by the mouse, and the lives frozen"></picture></p>
+<p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Bricks on its DOS version: a breakpoint at a brick, the score, the paddle stepped by the keys, the pointer crossing the screen, and the lives frozen"></picture></p>
 
 1. `resume` runs the game to the breakpoint on `brick_hit`, and the ball falls into the next brick.
 2. `read_memory` reads the score by its name: twenty points from the two bricks the ball broke.
 3. `send_keys` steps the paddle right, left and right; the game logs each key.
 4. With `lives` frozen, the same ball is lost and the status line still reads 3.
-5. `send_mouse` puts the pointer at 240,100 and the paddle centres itself under it.
+5. The pointer crosses the screen and the paddle centres itself under it.
 
-<!-- moments-ms: 1484,1569,1569,1569,1569 -->
+<!-- moments-ms: 1484,1569,1569,1569,1726 -->
 <!-- demo-motion:end -->
 
 `BRICKS.COM` is a wall, a ball and a paddle, written in this folder to be debugged as much as
 played. This demo stops it by name where each brick falls, reads the score, takes the paddle
 with keys and with the mouse, and undoes a move with a saved state.
+
+<!-- demo-lead:begin bricks -->
+<p align="center"><a href="./"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Bricks on its DOS version: a breakpoint at a brick, the score, the paddle stepped by the keys, the pointer crossing the screen, and the lives frozen"></picture></a></p>
+
+<table align="center">
+<tr><th align="left">You ask</th><td>Set a breakpoint on the brick collision routine and play a game with the keyboard and the mouse.</td></tr>
+<tr><th align="left">SCRY</th><td>It uses the symbol map to put the breakpoint on the right routine and plays a game with the keyboard and the mouse.</td></tr>
+</table>
+<!-- demo-lead:end bricks -->
 
 ## The program
 
@@ -51,6 +60,22 @@ The saved states need a DOSBox-X that has the SAVESTATE and LOADSTATE debugger c
 
 To play it yourself: `cd demos/bricks && dosbox-x -conf bricks.conf`. The arrows move the
 paddle and SPACE serves the ball. M hands the paddle to the mouse, and ESC returns to DOS.
+
+## What SCRY did
+
+SCRY **played the game with the keyboard and the mouse**, moving the paddle with
+[`send_keys`](../../docs/reference/input.md#send_keys) and
+[`send_mouse`](../../docs/reference/input.md#send_mouse).
+
+It followed what was going on through the game's **symbol map**, which lets it work with the
+program's own names. A **breakpoint** on the routine that breaks a brick, set with
+[`breakpoint_at`](../../docs/reference/breakpoints.md#breakpoint_at), **stopped the game at the
+hit**, and [`read_memory`](../../docs/reference/read.md#read_memory) read the score.
+
+Finally, it **saved the game** with [`state_write`](../../docs/reference/states.md#state_write),
+lost the ball, went back, and **froze the lives** with
+[`watch_add`](../../docs/reference/breakpoints.md#watch_add). The same ball was lost again, and
+the game still showed three.
 
 ## Try it yourself
 

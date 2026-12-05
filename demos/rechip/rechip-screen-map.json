@@ -2,9 +2,10 @@
  "format": "scry-screen-map/1",
  "application": "rechip",
  "mode": "verified",
+ "pointer": {"x": "__mouse_x", "y": "__mouse_y", "bytes": 4},
  "screens": [
   {
-   "name": "warning_lit",
+   "name": "song",
    "kind": "pixel",
    "size": [
     1024,
@@ -13,18 +14,40 @@
    "match": [
     {
      "crop": [
-      916,
-      671,
-      22,
+      0,
+      0,
+      200,
       18
      ],
-     "signature": "9acd02dc92f2d671"
+     "signature": "c19dba6aff8d7845"
+    },
+    {
+     "crop": [
+      0,
+      440,
+      180,
+      16
+     ],
+     "signature": "d6c0cf963e08fc40"
     }
    ],
-   "controls": []
+   "controls": [
+    {"name": "abrir", "rect": [8, 25, 80, 28]},
+    {"name": "rewind", "rect": [12, 708, 56, 20]},
+    {"name": "play", "rect": [192, 708, 56, 20]},
+    {"name": "mid", "rect": [768, 25, 80, 28]},
+    {"name": "mix", "rect": [852, 25, 80, 28]},
+    {"name": "ay", "rect": [936, 25, 80, 28]},
+    {"name": "crossfader", "rect": [298, 23, 424, 28]},
+    {"name": "master", "rect": [868, 730, 148, 19]},
+    {"name": "canal_a", "rect": [8, 490, 336, 200]},
+    {"name": "canal_b", "rect": [344, 490, 336, 200]},
+    {"name": "canal_c", "rect": [680, 490, 336, 200]},
+    {"name": "pattern", "rect": [8, 62, 1008, 380]}
+   ]
   },
   {
-   "name": "warning_dark",
+   "name": "dialog",
    "kind": "pixel",
    "size": [
     1024,
@@ -33,15 +56,30 @@
    "match": [
     {
      "crop": [
-      916,
-      671,
-      22,
-      18
+      90,
+      64,
+      300,
+      26
      ],
-     "signature": "ecfc6bcf2447d517"
+     "signature": "4f34f66f7c6367c3"
+    },
+    {
+     "crop": [
+      95,
+      155,
+      190,
+      30
+     ],
+     "signature": "9c868bb03a911469"
     }
    ],
-   "controls": []
+   "controls": [
+    {"name": "aceptar", "rect": [610, 646, 140, 40]},
+    {"name": "cancelar", "rect": [778, 646, 140, 40]},
+    {"name": "lista", "rect": [296, 153, 592, 450]},
+    {"name": "panel", "rect": [98, 153, 186, 450]},
+    {"name": "rail", "rect": [906, 153, 20, 450]}
+   ]
   }
  ]
 }

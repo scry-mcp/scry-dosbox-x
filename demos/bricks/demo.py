@@ -8,32 +8,31 @@ mouse, and the same ball lost twice from one saved state, the second time with t
 The session is windowed so the game can be watched, and nothing in it needs the window: the
 saved states go down the debugger channel, the keys and the mouse in inside the guest. The saved
 states need a DOSBox-X that carries SAVESTATE and LOADSTATE, and the freeze a build with heavy
-debugging. Each moment is its own `record`, which runs the machine's frames from where the call
-before it stopped, so a key or the pointer is inside the stretch it shows.
+debugging. The session records itself, so the loop's moments are stretches of one continuous
+film, and the pointer the program never draws is added from the run's own `send_mouse` positions:
+it travels between them, eased, so the hand is seen crossing the screen instead of jumping.
 """
 
 from __future__ import annotations
 
 import shutil
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from scry_core import demo as core
-from scry_core import motion
+from scry_core import motion, timeline
 from scry_core.demo import (
     DISPLAY,
-    RECORD_SECONDS,
-    RECORD_TOOL,
-    RECORDING_TIMING,
     Demo,
     Moment,
     Reply,
     Run,
     Step,
-    recording,
     window_args,
 )
+from scry_core.verdict import Invalid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # so `demos` imports as it checks
 from demos.host import (  # noqa: E402
@@ -64,6 +63,14 @@ BALL_AFTER = (188, 82, -2, 2)
 PADDLE_HOME, PADDLE_STEP, RIGHTS, PADDLE_W = 140, 8, 3, 40
 #: Where the demo puts the pointer, in screen pixels: the paddle centres itself under it.
 MOUSE_AT = (240, 100)
+#: Where the travel starts: the middle of the screen, clear of the wall and of the paddle.
+PARK = (40, 100)
+#: How far short of the paddle's centre the travel stops: the move that follows lands the last
+#: pixels, so the game reads it as motion and the paddle settles under the pointer.
+APPROACH_PX = 4
+#: The moves the pointer's travel is sent in: enough for a hand to start and stop, and few,
+#: because each move runs the machine until the game has looked at the pointer.
+CROSS_MOVES = 6
 #: The game's first life, and the state saved with the ball waiting on the paddle.
 LIVES = 3
 STATE = "before_the_miss"
@@ -100,8 +107,8 @@ def capture_conf(run: Run) -> Path:
 
 
 def boot(run: Run) -> dict[str, Any]:
-    """A fresh log and state directory of this demo's own under the run's, so nothing an earlier
-    run left is counted again (`state_write(method="save")` never overwrites)."""
+    """A fresh log, state directory and video of this demo's own under the run's, so nothing an
+    earlier run left is counted again (`state_write(method="save")` never overwrites)."""
     (run.dir / "bricks-e9.log").unlink(missing_ok=True)
     states = run.dir / "bricks-states"
     shutil.rmtree(states, ignore_errors=True)
@@ -109,7 +116,7 @@ def boot(run: Run) -> dict[str, Any]:
     return {**window_args(run), "conf": capture_conf(run), "cwd": HERE, "session_seconds": 900,
             "break_on_int3": True, "logfile": run.dir / "bricks-e9.log",
             "state_dir": states, "program": "BRICKS.COM",
-            "captures_dir": video(run)}
+            "capture_video": True, "captures_dir": video(run)}
 
 
 def at_ready(reply: Reply, run: Run) -> str:
@@ -133,27 +140,19 @@ def at_brick(row: int, col: int, score: int, which: str) -> Any:
     return check
 
 
-def brick_film(run: Run) -> dict[str, Any]:
-    """The breakpoint's moment: `record` runs the ball from the first brick's stop, and the
-    breakpoint stops it at the second brick before the bound."""
-    dest = run.dir / "first-brick.avi"
-    dest.unlink(missing_ok=True)
-    return {"frames": BRICK_FRAMES, "dest": dest, "seconds": RECORD_SECONDS}
-
-
 def brick_filmed(reply: Reply, run: Run) -> str:
-    """The recording ends where the ball meets the second brick, and lasts a moment."""
-    expect(reply.get("verdict") == "OTHER_STOP", f"the recording ended {reply.get('verdict')!r}")
+    """The run ends where the ball meets the second brick, and lasts a moment."""
+    expect(reply.get("verdict") == "OTHER_STOP", f"the run ended {reply.get('verdict')!r}")
     expect(str(reply.get("cause", "")).startswith("breakpoint brick_hit "),
            f"stopped by {reply.get('cause')}")
     got = (low_byte(reply, "EAX"), low_byte(reply, "EBX"), reply["watches"][0]["value"])
     expect(got == (*SECOND_BRICK, FIRST_POINTS), f"row, column and score {got}")
-    held, per_second = motion.facts(Path(str(reply["path"])))
-    seconds = held / per_second
+    seconds = reply["emulated_after_s"] - reply["emulated_before_s"]
     expect(seconds >= motion.CUT_SECONDS[0] - motion.SLACK_SECONDS,
-           f"the recording lasts {seconds:.2f} s, and a moment lasts at least "
+           f"the fall lasts {seconds:.2f} s, and a moment lasts at least "
            f"{motion.CUT_SECONDS[0]:g} s")
-    return f"the fall into the second brick, {held} frames in {seconds:.2f} s"
+    return f"the fall into the second brick, {reply['frame_after'] - reply['frame_before']} " \
+           f"frames in {seconds:.2f} s"
 
 
 def score_is(points: int) -> Any:
@@ -167,6 +166,16 @@ def frames(reply: Reply, run: Run) -> str:
     expect(reply["verdict"] == "ELAPSED", f"verdict {reply['verdict']}")
     expect(reply["emulated_after_s"] > reply["emulated_before_s"], "the emulated clock stood still")
     return "three retraces, the emulated clock moved on"
+
+
+def ran(frames: int, said: str) -> Any:
+    """A bounded run that ran all its retraces and nothing stopped it."""
+    def check(reply: Reply, run: Run) -> str:
+        expect(reply.get("verdict") == "ELAPSED", f"the run ended {reply.get('verdict')!r}")
+        got = reply["frame_after"] - reply["frame_before"]
+        expect(got == frames, f"{got} retraces, not {frames}")
+        return said
+    return check
 
 
 def ball(reply: Reply, run: Run) -> str:
@@ -219,6 +228,136 @@ def pointed(reply: Reply, run: Run) -> str:
             f"MOUSE")
 
 
+def parked(reply: Reply, run: Run) -> str:
+    """The pointer waits where the travel starts."""
+    screen = reply["pointer"]["screen"]
+    expect((screen["x"], screen["y"]) == PARK, f"the pointer parked at {screen}, not {PARK}")
+    return f"the pointer parked at pixel {PARK[0]},{PARK[1]}"
+
+
+def _screen(reply: Mapping[str, Any]) -> tuple[int, int] | None:
+    """Where a `send_mouse` reply found the pointer, in screen pixels, or None."""
+    pointer = reply.get("pointer")
+    screen = pointer.get("screen") if isinstance(pointer, Mapping) else None
+    if not isinstance(screen, Mapping) or type(screen.get("x")) is not int:
+        return None
+    return int(screen["x"]), int(screen["y"])
+
+
+def _moves(step: Mapping[str, Any], reply: Mapping[str, Any],
+           row: Mapping[str, Any] | None = None) -> list[timeline.Event]:
+    """Where one `send_mouse` left the pointer, at the frame it ran to: the row's on a
+    `perform`, whose rows keep only a summary of the reply, else a named place the call sent."""
+    row = row or {}
+    after = row.get("frame_after", reply.get("frame_after"))
+    if type(after) is not int:
+        after = reply.get("frame")  # a lone `send_mouse` counts one frame, named `frame`
+    start = (int(step["x"]), int(step["y"])) if type(step.get("x")) is int else None
+    end = _screen(reply) or start
+    return [timeline.pointer(*end, after)] if end is not None and type(after) is int else []
+
+
+def pointer_events(args: Mapping[str, Any], reply: Reply) -> list[timeline.Event]:
+    """Where the call's mouse left the pointer: each `send_mouse` of a `perform` at its own
+    frame, or the call's own."""
+    rows = reply.get("ran")
+    if not isinstance(rows, list):
+        return _moves(args, reply)
+    steps = args.get("steps") if isinstance(args.get("steps"), list) else []
+    moves: list[timeline.Event] = []
+    for n, row in enumerate(rows):
+        if not isinstance(row, Mapping) or row.get("op") != "send_mouse":
+            continue
+        step = steps[n % len(steps)] if steps else {}
+        inner = row.get("reply")
+        moves += _moves(step if isinstance(step, Mapping) else {},
+                        inner if isinstance(inner, Mapping) else {}, row)
+    return moves
+
+
+def eased_path(start: tuple[int, int], end: tuple[int, int],
+               moves: int = CROSS_MOVES) -> list[tuple[int, int]]:
+    """The points a hand's travel passes, from `start` to `end`: smoothstep spacing, so the
+    pointer gathers speed and slows down instead of stepping evenly."""
+    points: list[tuple[int, int]] = []
+    for n in range(1, moves + 1):
+        t = n / moves
+        share = t * t * (3 - 2 * t)
+        spot = (round(start[0] + (end[0] - start[0]) * share),
+                round(start[1] + (end[1] - start[1]) * share))
+        if spot != start and (not points or spot != points[-1]):
+            points.append(spot)
+    return points
+
+
+def travel(run: Run) -> dict[str, Any]:
+    """A `perform` that walks the pointer from where it parked to just short of the pixel the
+    paddle centres under: one move at a time, so the hand is seen travelling, not teleported."""
+    end = (MOUSE_AT[0] - APPROACH_PX, MOUSE_AT[1])
+    return {"steps": [{"op": "send_mouse", "x": x, "y": y}
+                      for x, y in eased_path(PARK, end)],
+            "settle_seconds": 30}
+
+
+def travelled(reply: Reply, run: Run) -> str:
+    """Every move of the travel ran and the game took it."""
+    ran = list(reply.get("ran") or [])
+    total = reply.get("steps_completed")
+    expect(isinstance(total, int) and total == len(ran),
+           f"{total} of {len(ran)} moves have a reply: the list stopped at "
+           f"{reply.get('failed_at')}")
+    expect(bool(ran) and all((row.get("reply") or {}).get("status") == "ok" for row in ran),
+           f"a move was refused: {ran[-1].get('reply') if ran else 'no move ran'}")
+    return f"the pointer travelled to the paddle in {len(ran)} moves"
+
+
+def cut_places(demo: Demo, run: Run) -> list[tuple[motion.Cut, int]]:
+    """The loop's cuts with the emulator frame each shows at its frame 0.
+
+    The session's video is counted back from the last frame a reply counted, the way the
+    framework cuts its moments; a cut is refused when it comes from another recording.
+    """
+    files = sorted(video(run).glob("*.avi"))
+    held = [motion.facts(file)[0] for file in files]
+    latest = None
+    for reply in run.replies.values():
+        after = core.counted(reply)[1]
+        latest = after if after is not None else latest
+    if not files or latest is None:
+        raise Invalid("the run wrote no video or counted no frame: the loop has no place to "
+                      "draw the pointer at")
+    begins, at = {}, 0
+    for file, frames in zip(files, held, strict=True):
+        begins[file] = at
+        at += frames
+    shift = latest - at + 1
+    found = []
+    for n, cut in enumerate(core.cuts(demo, run)):
+        if cut.source not in begins:
+            raise Invalid(f"moment {n + 1}, {demo.moments[n].until!r}, is cut from "
+                          f"{cut.source}, which the session did not record")
+        found.append((cut, begins[cut.source] + shift))
+    return found
+
+
+def decorator(demo: Demo, run: Run, document: Mapping[str, Any]) -> motion.Decorator:
+    """Draw the pointer where the run's own mouse moves left it, travelling between them."""
+    from scry_core import decorate
+
+    cuts = cut_places(demo, run)
+    starts = [start for _, start in cuts]
+    points = [(event["frame"], event["x"], event["y"]) for call in document["calls"]
+              for event in call["events"]
+              if event["kind"] == "pointer" and event["frame"] is not None]
+    cut, start = cuts[-1]
+    inside = {(x, y) for frame, x, y in points
+              if start + cut.first <= frame < start + cut.first + cut.frames}
+    if len(inside) < 2:
+        raise Invalid("the loop's last moment shows the pointer at fewer than two of the "
+                      "positions the run sent, so it does not travel")
+    return decorate.for_loop(document, starts, decorate.Style(layers=("pointer",)))
+
+
 def restored(reply: Reply, run: Run) -> str:
     saved = word(run.replies["before save"])
     expect(word(reply) == saved, f"paddle at {word(reply)} after the load, saved at {saved}")
@@ -229,6 +368,12 @@ def restored(reply: Reply, run: Run) -> str:
 BREAK_STOP = {key: "the stop lands wherever the game is when the break arrives"
              for key in ("summary", "regs", "instruction", "pc", "frame", "cause",
                          "watches", "e9")}
+#: What a bounded run shows that follows where its retrace stop landed.
+RETRACE = {**RETRACE_STOP,
+           **{key: "it names the instruction or the clock a retrace stop lands on, which drift "
+                   "with the host's cycles"
+              for key in ("summary", "frame", "emulated_before_s", "emulated_after_s")},
+           "cycles": "the emulator's own count, a few cycles apart from run to run"}
 
 STEPS = [
     Step("start", "start", boot, started, options=frozenset({"binary", "display"}),
@@ -253,9 +398,10 @@ STEPS = [
          shown=("summary", "verdict", "cause"),
          reads=("`OTHER_STOP` means the breakpoint stopped the run, not a time limit. `cause` "
                 "names it; the whole reply also holds `watches`, the score read by its name.")),
-    # The breakpoint's moment: the recording runs the ball from the first stop and ends where the
-    # breakpoint stops it again, at the second brick. A code breakpoint is all that can stop it.
-    Step("brick seen", RECORD_TOOL, brick_film, brick_filmed, volatile=RECORDING_TIMING),
+    # The breakpoint's moment: the run goes on from the first stop and ends where the breakpoint
+    # stops it again, at the second brick. A code breakpoint is all that can stop it.
+    Step("brick seen", "run_for", {"frames": BRICK_FRAMES, "seconds": WAIT_S}, brick_filmed,
+         volatile=RETRACE),
     Step("unbreak", "declaration_clear", {"kind": "breakpoint", "all": True}, lambda reply,
          run: "breakpoint cleared"),
     Step("frames", "run_for", {"frames": 3, "seconds": WAIT_S}, frames,
@@ -266,7 +412,8 @@ STEPS = [
     # The picture is taken here, before any input, from where the ball read left the machine.
     Step("screen", "screen_view", lambda run: {"dest": run.dir / "screen.png"}, pictured),
     Step("score", "read_memory", {"ref": "score", "length": 2}, score_is(TWO_POINTS)),
-    recording("score seen", MOMENT_FRAMES),
+    Step("score seen", "run_for", {"frames": MOMENT_FRAMES, "seconds": WAIT_S},
+         ran(MOMENT_FRAMES, "the score of twenty points held on the screen"), volatile=RETRACE),
     # The second act: the routine that takes a life, then the same ball lost twice from one
     # saved state. The first arrow key is where the game hands the paddle over, so the ball
     # waits on it and the recording after the keys shows the paddle they moved.
@@ -279,7 +426,8 @@ STEPS = [
          seen("the left arrow moved the paddle back"), volatile=INPUT_TIMING),
     Step("key right again", "send_keys", {"keys": ["right"], "expect": "KEY R$"},
          seen("the right arrow moved it again"), volatile=INPUT_TIMING),
-    recording("keys seen", MOMENT_FRAMES),
+    Step("keys seen", "run_for", {"frames": MOMENT_FRAMES, "seconds": WAIT_S},
+         ran(MOMENT_FRAMES, "the paddle where the three keys left it"), volatile=RETRACE),
     Step("save", "state_write", {"method": "save", "name": STATE},
          lambda reply, run: f"state saved as {Path(str(reply['path'])).name}",
          volatile={"summary": "it carries the state's size and time", "bytes": "the state is "
@@ -333,14 +481,20 @@ STEPS = [
          reads=("A freeze is the debugger putting a byte back after every instruction. The game "
                 "took the life and the status line still reads 3: `frozen_hex` is the value "
                 "`watch_add` holds.")),
-    recording("lives held", MOMENT_FRAMES),
+    Step("lives held", "run_for", {"frames": MOMENT_FRAMES, "seconds": WAIT_S},
+         ran(MOMENT_FRAMES, "the status line still reading three"), volatile=RETRACE),
     Step("log 2", "log", {"channel": "guest", "pattern": "SERVE|HIT|LOST"}, lost_twice),
     Step("mouse on", "send_keys", {"keys": ["m"], "expect": "MOUSE ON$", "seconds": 10},
          seen("M handed the paddle to the mouse: the game logged MOUSE ON"),
          volatile=INPUT_TIMING),
+    Step("mouse park", "send_mouse", {"x": PARK[0], "y": PARK[1]}, parked,
+         volatile=INPUT_TIMING, events=pointer_events),
+    Step("mouse travel", "perform", travel, travelled, volatile=INPUT_TIMING,
+         events=pointer_events),
     Step("mouse", "send_mouse", {"x": MOUSE_AT[0], "y": MOUSE_AT[1], "expect": "MOUSE$"},
-         pointed, volatile=INPUT_TIMING),
-    recording("pointer seen", MOMENT_FRAMES),
+         pointed, volatile=INPUT_TIMING, events=pointer_events),
+    Step("pointer seen", "run_for", {"frames": 1, "seconds": WAIT_S},
+         lambda reply, run: "the frame the paddle came to rest on", volatile=RETRACE),
     Step("paddle", "read_memory", {"ref": "paddle_x", "length": 2}, mouse_paddle),
     Step("unwatch", "declaration_clear", {"kind": "watch", "all": True}, lambda reply,
          run: "watch cleared"),
@@ -363,11 +517,11 @@ DEMO = Demo(
              Moment("lives 2", "lives held",
                     "With `lives` frozen, the same ball is lost and the status line still reads "
                     "3."),
-             Moment("mouse", "pointer seen",
-                    "`send_mouse` puts the pointer at 240,100 and the paddle centres itself "
-                    "under it.")),
+             Moment("mouse on", "pointer seen",
+                    "The pointer crosses the screen and the paddle centres itself under it.")),
     alt="Bricks on its DOS version: a breakpoint at a brick, the score, the paddle stepped by "
-        "the keys and by the mouse, and the lives frozen",
+        "the keys, the pointer crossing the screen, and the lives frozen",
+    video=video, decorator=decorator,
     precheck=precheck, offers=frozenset({"display"}),
     host_args={"display": DISPLAY, "captures_dir": "the run's own directory"},
     volatile={**VOLATILE, "saved_at": "the wall-clock time a state was saved at"})

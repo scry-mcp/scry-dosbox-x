@@ -1,4 +1,4 @@
-# Deluxe Paint: a sunset painted through the debugger
+# Deluxe Paint: paint a sunset with the MCP's maps
 
 <!-- demo-motion:begin -->
 <p align="center"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Deluxe Paint painting a sunset by itself"></picture></p>
@@ -14,6 +14,21 @@ Electronic Arts' Deluxe Paint II, the 1988 PC version, paints a sunset here, eve
 by the server. Tools and colours are picked by the names of a screen map, a file that names
 the program's controls. The picture is checked by reading video memory back, and a value scan
 finds the byte that holds the current colour.
+
+The pointer in the film is drawn from the run's own moves: each place it stops is one the
+server sent the mouse to, and the travel between two of them is eased as a hand's. Deluxe
+Paint draws its own pointer outside the picture the session records, so the film shows this
+drawn one instead.
+
+<!-- demo-lead:begin dpaint -->
+<p align="center"><a href="./"><picture><source media="(prefers-reduced-motion: reduce)" srcset="screen.png"><img src="loop.webp" alt="Deluxe Paint painting a sunset by itself"></picture></a></p>
+<p align="center"><em>On Deluxe Paint's canvas: SCRY picks each tool and colour by name and paints the sunset stroke by stroke.</em></p>
+
+<table align="center">
+<tr><th align="left">You ask</th><td>Paint a sunset, a boat at sea and the SCRY text.</td></tr>
+<tr><th align="left">SCRY</th><td>It uses maps made from the application's own templates to move around its interface with ease, picks the tools and colours it needs and paints the scene, then types the text.</td></tr>
+</table>
+<!-- demo-lead:end dpaint -->
 
 ## The program
 
@@ -50,6 +65,21 @@ server that did not start.
 Deluxe Paint takes the mouse as movement, so it needs a DOSBox-X whose input device carries
 relative motion ([`send_mouse`](../../docs/reference/input.md#send_mouse)). On a build without
 it the demo stops at its third step and says so.
+
+## What SCRY did
+
+SCRY **painted a sunset in Deluxe Paint**, the sea and a boat included, and signed it with its
+name.
+
+It painted the way you would: **pick a colour, pick a tool, drag the mouse**. For that it used
+SCRY's **screen map**, which gives a name to each button on the screen:
+[`screen_map_write`](../../docs/reference/read.md#screen_map_write) loads the map and
+[`screen_map_find`](../../docs/reference/read.md#screen_map_find) recognises the screen. From
+then on, [`send_mouse`](../../docs/reference/input.md#send_mouse) only needs the name.
+
+The strokes went one after another with
+[`perform`](../../docs/reference/sequences.md#perform), and at the end it picked up the keyboard
+and **typed its name** with [`send_keys`](../../docs/reference/input.md#send_keys).
 
 ## Try it yourself
 
@@ -186,7 +216,7 @@ Call:
 read_memory(ref="A000:7DA0", length=128)
 ```
 
-Reply, 2 of 7 fields:
+Reply, 2 of 9 fields:
 
 ```json
 {
@@ -207,6 +237,17 @@ In this video mode each byte is one pixel's colour number. The row holds 25 pixe
   "seg_off": "A000:00007DA0",
   "length": 128,
   "hex": "343434343434343434343434343434343434343434343434340e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e34343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434343434",
+  "addr": "0x000a7da0",
+  "names": [
+    {
+      "field": "addr",
+      "number": "0x000a7da0",
+      "kind": "memory",
+      "name": "EGA/VGA graphics buffer",
+      "delta": 32160,
+      "id": "ibm-pc:memory:0xA0000..0xAFFFF"
+    }
+  ],
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```

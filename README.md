@@ -13,8 +13,8 @@
 </p>
 
 <!-- demo-lead:begin monkey -->
-<p align="center"><a href="demos/monkey/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="demos/monkey/screen.png"><img src="demos/monkey/loop.webp" alt="Monkey Island&#x27;s lookout answering as written, then with a line written into memory"></picture></a></p>
-<p align="center"><em>The Secret of Monkey Island under this server: the lookout answers as written, then with a line written over his script in memory.</em></p>
+<p align="center"><a href="demos/monkey/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="demos/monkey/screen.png"><img src="demos/monkey/loop.webp" alt="Monkey Island&#x27;s lookout saying the line SCRY wrote, over the game&#x27;s own CD theme"></picture></a></p>
+<p align="center"><em>The Secret of Monkey Island: SCRY writes a line into the lookout's script, and the game says it over the CD theme.</em></p>
 
 <table align="center">
 <tr><th align="left">You ask</th><td>Make the lookout say "Nothing, if you're a Scry debugger."</td></tr>
@@ -229,8 +229,8 @@ picture is the screen that run ended on, linked to its guide, where it moves.
   dialog, each picked by name; it needs the program.
 - [`demos/monkey/`](demos/monkey/): The Secret of Monkey Island, with the lookout's lines
   written into the game's memory while it is stopped; it needs the disc.
-- [`demos/rechip/`](demos/rechip/): *ReChip!*, a tracker driven by its keys and read by its own
-  log; it needs a copy of the program.
+- [`demos/rechip/`](demos/rechip/): *ReChip!*, a tracker driven with the mouse and read by its
+  own log; it needs a copy of the program.
 - [`demos/xcom/`](demos/xcom/): *X-COM Apocalypse*, led through its menus by its own DOS calls
   and a screen map, every file it opens listed; it needs a copy of the game.
 

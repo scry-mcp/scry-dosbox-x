@@ -1,4 +1,4 @@
-Every call of the run with its reply, in order: 44 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
+Every call of the run with its reply, in order: 46 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
 
 **1. `start`**: OK start: shared DOSBox-X, parked at the debugger before DOS boots
 
@@ -16,6 +16,7 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "logfile": "./tmp/demos/bricks/bricks-e9.log",
   "state_dir": "./tmp/demos/bricks/bricks-states",
   "program": "BRICKS.COM",
+  "capture_video": true,
   "captures_dir": "<host>"
 }
 ```
@@ -25,12 +26,13 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "pid": "<volatile>",
+  "cwd": "./demos/bricks",
   "conf": "./tmp/demos/bricks/bricks-capture.conf",
   "conf_digest": "10ae0e9fac043b43",
   "watched": true,
   "bound_s": 900,
   "elapsed_s": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/bricks/video",
   "state_dir": "./tmp/demos/bricks/bricks-states",
   "shared": true,
   "ready_after_s": "<volatile>",
@@ -378,15 +380,14 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
 
 </details>
 
-**8. `record`**: OK brick seen: the fall into the second brick, 104 frames in 1.48 s
+**8. `run_for`**: OK brick seen: the fall into the second brick, 104 frames in 1.48 s
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "frames": 200,
-  "dest": "./tmp/demos/bricks/first-brick.avi",
-  "seconds": 300
+  "seconds": 60
 }
 ```
 
@@ -395,30 +396,34 @@ Every call of the run with its reply, in order: 44 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "OTHER_STOP",
-  "polls": "<volatile>",
+  "polls": 105,
   "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
+  "cpu_mode": "real",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 10,
+      "bytes": "0a00"
+    }
+  ],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 1, "truncated": false, "lines": ["Bochs port E9h: HIT 5 7"], "mark": "<volatile>"},
+  "stop_seq": 4,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
+  "frame_before": 36,
+  "frame_after": 140,
   "cycles": "<volatile>",
   "retrace_pending": true,
-  "note": "<volatile>",
-  "kind": "avi",
-  "frames": 200,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/bricks/first-brick.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
+  "note": "a retrace stop is still armed: the next release stops at the next retrace; a code breakpoint is declared, and on a dynamic core one can fail to cut a frame: `ELAPSED` does not prove its address was not reached; `run_to` and `resume` honour it",
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -595,15 +600,14 @@ Also attached: image/png.
 
 </details>
 
-**14. `record`**: OK score seen: recorded 110 frames in ./tmp/demos/bricks/score-seen.avi
+**14. `run_for`**: OK score seen: the score of twenty points held on the screen
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "frames": 110,
-  "dest": "./tmp/demos/bricks/score-seen.avi",
-  "seconds": 300
+  "seconds": 60
 }
 ```
 
@@ -612,28 +616,32 @@ Also attached: image/png.
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "ELAPSED",
-  "polls": "<volatile>",
+  "polls": 110,
   "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
+  "cpu_mode": "real",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 30,
+      "bytes": "1e00"
+    }
+  ],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 1, "truncated": false, "lines": ["Bochs port E9h: HIT 5 0"], "mark": "<volatile>"},
+  "stop_seq": 6,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
+  "frame_before": 143,
+  "frame_after": 253,
   "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 110,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/bricks/score-seen.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -1008,15 +1016,14 @@ Also attached: image/png.
 
 </details>
 
-**20. `record`**: OK keys seen: recorded 110 frames in ./tmp/demos/bricks/keys-seen.avi
+**20. `run_for`**: OK keys seen: the paddle where the three keys left it
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "frames": 110,
-  "dest": "./tmp/demos/bricks/keys-seen.avi",
-  "seconds": 300
+  "seconds": 60
 }
 ```
 
@@ -1025,29 +1032,33 @@ Also attached: image/png.
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "ELAPSED",
-  "polls": "<volatile>",
+  "polls": 110,
   "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
+  "cpu_mode": "real",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 30,
+      "bytes": "1e00"
+    }
+  ],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 63,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
+  "frame_before": 309,
+  "frame_after": 419,
   "cycles": "<volatile>",
-  "note": "<volatile>",
-  "kind": "avi",
-  "frames": 110,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/bricks/keys-seen.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
+  "note": "a code breakpoint is declared, and on a dynamic core one can fail to cut a frame: `ELAPSED` does not prove its address was not reached; `run_to` and `resume` honour it",
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
@@ -1824,15 +1835,14 @@ Also attached: image/png.
 
 </details>
 
-**37. `record`**: OK lives held: recorded 110 frames in ./tmp/demos/bricks/lives-held.avi
+**37. `run_for`**: OK lives held: the status line still reading three
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "frames": 110,
-  "dest": "./tmp/demos/bricks/lives-held.avi",
-  "seconds": 300
+  "seconds": 60
 }
 ```
 
@@ -1841,28 +1851,44 @@ Also attached: image/png.
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "ELAPSED",
-  "polls": "<volatile>",
+  "polls": 110,
   "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
+  "cpu_mode": "real",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 40,
+      "bytes": "2800"
+    },
+    {
+      "ref": "lives",
+      "by": "symbol",
+      "mode": "freeze",
+      "length": 1,
+      "fmt": "u8",
+      "addr": "08DF:000005CB",
+      "frozen_hex": "03",
+      "entries": ["FM 000005CB (03)"],
+      "bytes": "03",
+      "state": "holding"
+    }
+  ],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 88,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
+  "frame_before": 684,
+  "frame_after": 794,
   "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 110,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/bricks/lives-held.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
   "session": {"alive": true, "running": false, "altered": true}
 }
 ```
@@ -1997,7 +2023,674 @@ Also attached: image/png.
 
 </details>
 
-**40. `send_mouse`**: OK mouse: the pointer read back at pixel 240,100 and the game logged MOUSE
+**40. `send_mouse`**: OK mouse park: the pointer parked at pixel 40,100
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "x": 40,
+  "y": 100
+}
+```
+
+```json
+{
+  "summary": "send_mouse: pointer at 40,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 815",
+  "status": "ok",
+  "x": 40,
+  "y": 100,
+  "units": "screen",
+  "route": "guest",
+  "pointer": {
+    "screen": {"x": 40, "y": 100, "width": 320, "height": 200},
+    "mouse": {"x": 80, "y": 100, "max_x": 639, "max_y": 199},
+    "buttons": [],
+    "bios_mode": "0x13"
+  },
+  "driver_arrived": true,
+  "polls": 15,
+  "pc": "08DF:0000053F",
+  "cpu_mode": "real",
+  "stop_seq": 109,
+  "frame": 815,
+  "instruction": {
+    "address": "08DF:0000053F",
+    "bytes": "A808",
+    "text": "test al, 8",
+    "flow": "sequential",
+    "code_bits": 16,
+    "bytes_from": "memory",
+    "symbol": "retrace",
+    "delta": 9
+  },
+  "regs": {
+    "EAX": "0xd05b0004",
+    "EBX": "0x00000000",
+    "ECX": "0x005b0004",
+    "EDX": "0x000003da",
+    "ESI": "0x00000580",
+    "EDI": "0x0000e3a6",
+    "EBP": "0x0000091c",
+    "ESP": "0x0000fffc",
+    "EIP": "0x0000053f",
+    "CS": "0x08df",
+    "DS": "0x08df",
+    "ES": "0xa000",
+    "FS": "0x0000",
+    "GS": "0x0000",
+    "SS": "0x08df"
+  },
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 40,
+      "bytes": "2800"
+    },
+    {
+      "ref": "lives",
+      "by": "symbol",
+      "mode": "freeze",
+      "length": 1,
+      "fmt": "u8",
+      "addr": "08DF:000005CB",
+      "frozen_hex": "03",
+      "entries": ["FM 000005CB (03)"],
+      "bytes": "03",
+      "state": "holding"
+    }
+  ],
+  "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+  "e9": {
+    "lines_total": "<volatile>",
+    "truncated": false,
+    "lines": ["Bochs port E9h: MOUSE"],
+    "mark": "<volatile>"
+  },
+  "motion": true,
+  "verify": {
+    "checked": false,
+    "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+  },
+  "session": {"alive": true, "running": false, "altered": true}
+}
+```
+
+</details>
+
+**41. `perform`**: OK mouse travel: the pointer travelled to the paddle in 6 moves
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "steps": [
+    {"op": "send_mouse", "x": 55, "y": 100},
+    {"op": "send_mouse", "x": 91, "y": 100},
+    {"op": "send_mouse", "x": 138, "y": 100},
+    {"op": "send_mouse", "x": 185, "y": 100},
+    {"op": "send_mouse", "x": 221, "y": 100},
+    {"op": "send_mouse", "x": 236, "y": 100}
+  ],
+  "settle_seconds": 30
+}
+```
+
+```json
+{
+  "summary": "perform: 6 of 6 steps",
+  "status": "ok",
+  "ran": [
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 55,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 830",
+        "status": "ok",
+        "x": 55,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 55, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 110, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 124,
+        "frame": 830,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e3b5",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 91,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 845",
+        "status": "ok",
+        "x": 91,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 91, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 182, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 139,
+        "frame": 845,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e3d9",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 138,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 860",
+        "status": "ok",
+        "x": 138,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 138, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 276, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 154,
+        "frame": 860,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e408",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 185,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 875",
+        "status": "ok",
+        "x": 185,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 185, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 370, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 169,
+        "frame": 875,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e437",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 221,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 890",
+        "status": "ok",
+        "x": 221,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 221, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 442, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 184,
+        "frame": 890,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e45b",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    },
+    {
+      "op": "send_mouse",
+      "reply": {
+        "summary": "send_mouse: pointer at 236,100, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 905",
+        "status": "ok",
+        "x": 236,
+        "y": 100,
+        "units": "screen",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 236, "y": 100, "width": 320, "height": 200},
+          "mouse": {"x": 472, "y": 100, "max_x": 639, "max_y": 199},
+          "buttons": [],
+          "bios_mode": "0x13"
+        },
+        "driver_arrived": true,
+        "polls": 15,
+        "pc": "08DF:0000053F",
+        "cpu_mode": "real",
+        "stop_seq": 199,
+        "frame": 905,
+        "instruction": {
+          "address": "08DF:0000053F",
+          "bytes": "A808",
+          "text": "test al, 8",
+          "flow": "sequential",
+          "code_bits": 16,
+          "bytes_from": "memory",
+          "symbol": "retrace",
+          "delta": 9
+        },
+        "regs": {
+          "EAX": "0xd05b0004",
+          "EBX": "0x00000000",
+          "ECX": "0x005b0004",
+          "EDX": "0x000003da",
+          "ESI": "0x00000580",
+          "EDI": "0x0000e46a",
+          "EBP": "0x0000091c",
+          "ESP": "0x0000fffc",
+          "EIP": "0x0000053f",
+          "CS": "0x08df",
+          "DS": "0x08df",
+          "ES": "0xa000",
+          "FS": "0x0000",
+          "GS": "0x0000",
+          "SS": "0x08df"
+        },
+        "watches": [
+          {
+            "ref": "score",
+            "by": "symbol",
+            "mode": "show",
+            "length": 2,
+            "fmt": "u16",
+            "state": "evaluated",
+            "value": 40,
+            "bytes": "2800"
+          },
+          {
+            "ref": "lives",
+            "by": "symbol",
+            "mode": "freeze",
+            "length": 1,
+            "fmt": "u8",
+            "addr": "08DF:000005CB",
+            "frozen_hex": "03",
+            "entries": ["FM 000005CB (03)"],
+            "bytes": "03",
+            "state": "holding"
+          }
+        ],
+        "cause": "no declared code breakpoint at 08DF:0000053F, and the debugger does not say which row stopped the machine, so what made this stop cannot be told",
+        "e9": {
+          "lines_total": "<volatile>",
+          "truncated": false,
+          "lines": ["Bochs port E9h: MOUSE"],
+          "mark": "<volatile>"
+        },
+        "motion": true,
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
+        "session": {"alive": true, "running": false, "altered": true}
+      },
+      "frame_before": "<volatile>",
+      "frame_after": "<volatile>"
+    }
+  ],
+  "steps_completed": 6,
+  "failed_at": {"available": false, "why": "no step failed"},
+  "held": 0,
+  "session": {"alive": true, "running": false, "altered": true}
+}
+```
+
+</details>
+
+**42. `send_mouse`**: OK mouse: the pointer read back at pixel 240,100 and the game logged MOUSE
 
 <details><summary>call and reply</summary>
 
@@ -2011,7 +2704,7 @@ Also attached: image/png.
 
 ```json
 {
-  "summary": "send_mouse: pointer at 240,100, program's own pointer not read; no button pressed; reaction seen, 15 frames to frame 815",
+  "summary": "send_mouse: pointer at 240,100, program's own pointer not read; no button pressed; reaction seen, 15 frames to frame 920",
   "status": "ok",
   "x": 240,
   "y": 100,
@@ -2027,8 +2720,8 @@ Also attached: image/png.
   "polls": 15,
   "pc": "08DF:0000053F",
   "cpu_mode": "real",
-  "stop_seq": 109,
-  "frame": 815,
+  "stop_seq": 214,
+  "frame": 920,
   "instruction": {
     "address": "08DF:0000053F",
     "bytes": "A808",
@@ -2105,15 +2798,14 @@ Also attached: image/png.
 
 </details>
 
-**41. `record`**: OK pointer seen: recorded 110 frames in ./tmp/demos/bricks/pointer-seen.avi
+**43. `run_for`**: OK pointer seen: the frame the paddle came to rest on
 
 <details><summary>call and reply</summary>
 
 ```json
 {
-  "frames": 110,
-  "dest": "./tmp/demos/bricks/pointer-seen.avi",
-  "seconds": 300
+  "frames": 1,
+  "seconds": 60
 }
 ```
 
@@ -2122,35 +2814,51 @@ Also attached: image/png.
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "ELAPSED",
-  "polls": "<volatile>",
+  "polls": 1,
   "pc": "<volatile>",
-  "cpu_mode": "<volatile>",
+  "cpu_mode": "real",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [
+    {
+      "ref": "score",
+      "by": "symbol",
+      "mode": "show",
+      "length": 2,
+      "fmt": "u16",
+      "state": "evaluated",
+      "value": 40,
+      "bytes": "2800"
+    },
+    {
+      "ref": "lives",
+      "by": "symbol",
+      "mode": "freeze",
+      "length": 1,
+      "fmt": "u8",
+      "addr": "08DF:000005CB",
+      "frozen_hex": "03",
+      "entries": ["FM 000005CB (03)"],
+      "bytes": "03",
+      "state": "holding"
+    }
+  ],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 215,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": "<volatile>",
-  "frame_after": "<volatile>",
+  "frame_before": 920,
+  "frame_after": 921,
   "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 110,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/bricks/pointer-seen.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
   "session": {"alive": true, "running": false, "altered": true}
 }
 ```
 
 </details>
 
-**42. `read_memory`**: OK paddle: the paddle at x 220, centred under the pointer at pixel 240
+**44. `read_memory`**: OK paddle: the paddle at x 220, centred under the pointer at pixel 240
 
 <details><summary>call and reply</summary>
 
@@ -2179,7 +2887,7 @@ Also attached: image/png.
 
 </details>
 
-**43. `declaration_clear`**: OK unwatch: watch cleared
+**45. `declaration_clear`**: OK unwatch: watch cleared
 
 <details><summary>call and reply</summary>
 
@@ -2202,7 +2910,7 @@ Also attached: image/png.
 
 </details>
 
-**44. `close`**: OK close: closed: quit
+**46. `close`**: OK close: closed: quit
 
 <details><summary>call and reply</summary>
 
@@ -2216,12 +2924,13 @@ Also attached: image/png.
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
+  "cwd": "./demos/bricks",
   "conf": "./tmp/demos/bricks/bricks-capture.conf",
   "conf_digest": "10ae0e9fac043b43",
   "watched": true,
   "bound_s": 900,
   "elapsed_s": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/bricks/video",
   "state_dir": "./tmp/demos/bricks/bricks-states",
   "ended_by": "quit",
   "exit_code": 0,
