@@ -69,9 +69,7 @@ DEMOS = sorted(d.name for d in (Path(__file__).resolve().parents[1] / "demos").i
 
 @pytest.mark.parametrize("name", DEMOS)
 def test_a_demo_declares_only_what_the_runner_takes_before_any_emulator_runs(name: str) -> None:
-    """Its moments name its own steps, and its examples are within a page's limits."""
+    """Its moments name its own steps, and it has a folder to commit its outputs to."""
     declared = demo_core.load(Path(__file__).resolve().parents[1] / "demos" / name / "demo.py")
     demo_core.declared(declared)
-    tried = [step for step in declared.steps if step.ask]
-    assert demo_core.TRY_STEPS[0] <= len(tried) <= demo_core.TRY_STEPS[1], len(tried)
-    assert declared.moments and declared.readme is not None, "a demo is shown moving"
+    assert declared.moments and declared.folder is not None, "a demo is shown moving"

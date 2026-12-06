@@ -16,7 +16,7 @@ symbols_load(path, base=null, base_from="CS", pattern="", keep_noise=false, sect
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen, where DOS has loaded it at segment 08DF.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen, where DOS has loaded it at segment 08DF.
 
 Ask:
 
@@ -245,7 +245,7 @@ symbols_find(name="", offset=null, section=null, linear=null, limit=10)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen with its symbols loaded.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen with its symbols loaded.
 
 Ask:
 

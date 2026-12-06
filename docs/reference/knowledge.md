@@ -15,7 +15,7 @@ knowledge_find(id="", kind="", key="", text="", device="", scope="", limit=10)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds. The base needs no session for what it holds.
+On [Bricks](../../demos/bricks/), the game this repository builds. The base needs no session for what it holds.
 
 Ask:
 

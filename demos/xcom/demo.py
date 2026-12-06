@@ -150,7 +150,7 @@ def on_screen(screen: str) -> Any:
     return check
 
 
-def shown_on(name: str, screen: str, **example: Any) -> Step:
+def shown_on(name: str, screen: str) -> Step:
     return Step(name, "screen_wait", {"screen": screen, "seconds": WAIT_S}, on_screen(screen),
                 volatile={**LANDED,
                           "waited_s": "wall-clock time the wait took",
@@ -158,7 +158,7 @@ def shown_on(name: str, screen: str, **example: Any) -> Step:
                                      "the host's speed decides",
                           "sampled_every": "how often the wait sampled",
                           "retrace_pending": "whether a retrace stop is left armed"},
-                optional=ROM_NOTE, **example)
+                optional=ROM_NOTE)
 
 
 def released(button: str) -> list[Step]:
@@ -203,23 +203,17 @@ WAITED = {
     "calls_dropped": "the oldest calls past the server's hold, which the host's speed moves"}
 
 
-def waited(name: str, pattern: str, what: str, **example: Any) -> Step:
+def waited(name: str, pattern: str, what: str) -> Step:
     return Step(name, "log_wait", {"channel": "dos", "pattern": pattern, "seconds": WAIT_S},
                 reached(what), volatile={**WAITED, "call": "the guest's clock stamps the call",
-                                         "summary": "it carries how long the wait took"},
-                **example)
+                                         "summary": "it carries how long the wait took"})
 
 
 STEPS = [
     Step("start", "start", boot, started, options=frozenset({"binary", "display"}),
          volatile={"summary": "it names where the host installed DOSBox-X and how long the "
                               "debugger took to answer",
-                   **KEPT_ELSEWHERE},
-         title="Start the game with its DOS calls recorded",
-         ask="Start X-COM Apocalypse from my copy, recording every INT 21h call it makes.",
-         shown=("status", "shared"),
-         reads=("With `dos_calls`, the emulator writes each INT 21h call to a file of the "
-                "session's; the `log` tool reads it back on the `dos` channel.")),
+                   **KEPT_ELSEWHERE}),
     Step("run", "resume", {}, lambda reply, run: "the game runs"),
     waited("intro", INTRO, "the intro film plays from the CD"),
     Step("skip", "send_keys", {"keys": ["esc"]}, posted),
@@ -233,21 +227,10 @@ STEPS = [
          lambda reply, run: f"{reply['screens']} screens, {reply['controls']} controls"),
     # The game paints its menus without a call that says it is done, so the wait samples the
     # retraces until the menu's own button is on screen: no symbol, log or polled place is left.
-    shown_on("main menu drawn", "main_menu",
-             title="Wait for a screen by its name",
-             ask="Wait until the main menu is on screen.",
-             shown=("verdict", "screen"),
-             reads=("The screen map knows the main menu by the signature of its Load Saved Game "
-                    "button; "
-                    "the wait runs the machine retrace by retrace until it is on screen.")),
+    shown_on("main menu drawn", "main_menu"),
     Step("found menu", "screen_map_find", {}, found("main_menu")),
     Step("campaign", "send_mouse", {"target": "start_campaign", "action": "down"}, clicked,
-         volatile={**LANDED, **INPUT_TIMING}, optional=ROM_NOTE,
-         title="Press a button by its name",
-         ask="Press Start Campaign Game.",
-         shown=("target", "screen", "driver_arrived"),
-         reads=("The map gives the button's place, so the press names the button, not the "
-                "pixels it covers.")),
+         volatile={**LANDED, **INPUT_TIMING}, optional=ROM_NOTE),
     *released("campaign"),
     shown_on("difficulty drawn", "difficulty"),
     Step("found difficulty", "screen_map_find", {}, found("difficulty")),
@@ -262,25 +245,25 @@ STEPS = [
     Step("files", "log", {"channel": "dos", "pattern": "find first", "limit": 400}, looked_up,
          volatile={"calls": "each call carries the guest's clock, which the host's load moves",
                    "lines_total": "the calls held when the log was read, which the host's speed "
-                                  "moves while the game runs"},
-         title="List the files the game looked for",
-         ask="Which files did the game look for with FindFirst while the campaign loaded?",
-         shown=("summary",),
-         reads=("The game opens each file through a FindFirst of its exact name, so the DOS "
-                "channel lists every file it read, the CD's film and the city's map among "
-                "them.")),
+                                  "moves while the game runs"}),
     Step("screen", "screen_view", lambda run: {"dest": run.dir / "screen.png"}, pictured),
     Step("close", "close", {}, lambda reply, run: f"closed: {reply['ended_by']}"),
 ]
 
+ABOUT = ("The game is commercial software and is not in this repository. The demo runs it from "
+         "the directory --cwd names, holding the game as its installer leaves it: XCOMA/ with the "
+         "program, and cd/X-COM Apocalypse.iso. It checks both files first and refuses another "
+         "edition, naming its digest. What the game writes lands in the run's own directory. It "
+         "needs a DOSBox-X whose debugger records DOS calls (DOSTRACE) and reads the 640 x 480 "
+         "screen (VGAMEMDUMP):\n\n"
+         "  uv run python demos/xcom/demo.py --cwd /path/to/your/x-com-apocalypse")
+
 DEMO = Demo(
     name="xcom", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-    readme=HERE / "README.md", steps=STEPS,
+    folder=HERE, about=ABOUT, steps=STEPS,
     capture=lambda run: run.dir / "screen.png",
     moments=(Moment("stopped", "drawn",
-                    "The city of a new campaign, started from the menus, in 640 x 480.",
                     skip=CITY_SKIP, frames=CITY_SHOWN),),
-    alt="X-COM Apocalypse loading a new campaign, then its city",
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=checked,
     volatile=VOLATILE_GAME,
     host_args={"cwd": "the reader's copy of the game, wherever it was installed",

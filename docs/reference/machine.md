@@ -15,7 +15,7 @@ machine_map(sections=null, dest="")
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen.
 
 Ask:
 
@@ -220,7 +220,7 @@ interrupt_vectors(number=null)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen.
 
 Ask:
 
@@ -378,7 +378,7 @@ log(pattern, channel, limit=40, labels=false, since_mark=0)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, started with `logfile`, after a ball was served and lost.
+On [Bricks](../../demos/bricks/), the game this repository builds, started with `logfile`, after a ball was served and lost.
 
 Ask:
 
@@ -535,7 +535,7 @@ log_wait(pattern, channel, seconds=30.0, since_mark=0)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, started with `logfile` and running, a ball served and nobody at the paddle.
+On [Bricks](../../demos/bricks/), the game this repository builds, started with `logfile` and running, a ball served and nobody at the paddle.
 
 Ask:
 

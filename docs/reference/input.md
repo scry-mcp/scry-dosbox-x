@@ -25,7 +25,7 @@ send_keys(keys, modifiers=null, expect="", seconds=null, action="press")
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, running, with the ball waiting on the paddle. The example session sends this key as one step of a `perform`.
+On [Bricks](../../demos/bricks/), the game this repository builds, running, with the ball waiting on the paddle. The example session sends this key as one step of a `perform`.
 
 Ask:
 
@@ -246,7 +246,7 @@ send_mouse(x=null, y=null, button="", action="", units="screen", expect="", seco
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, running with the mouse in control of the paddle, after `screen_map_find` recognised the play screen. `court` is an area of the demo's screen map.
+On [Bricks](../../demos/bricks/), the game this repository builds, running with the mouse in control of the paddle, after `screen_map_find` recognised the play screen. `court` is an area of the demo's screen map.
 
 Ask:
 

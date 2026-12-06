@@ -429,12 +429,7 @@ STEPS = [
          lambda reply, run: f"{reply['screens']} screens and {reply['controls']} controls "
                             "loaded"),
     Step("title", "run_to", {"ref": "main_loop", "control": "retrace", "seconds": WAIT_S},
-         drawn("the game's loop reached: the title drawn and the pointer up"),
-         title="Run to a routine by its name",
-         ask="Run the game until it reaches `main_loop`.",
-         shown=("summary", "verdict"),
-         reads=("`TARGET` means the run stopped at `main_loop`, where the game goes once its "
-                "title is drawn. So the screen read next is whole on any computer.")),
+         drawn("the game's loop reached: the title drawn and the pointer up")),
     Step("is title", "screen_map_find", {}, found("title")),
     # The film starts here: the debugger writes the mixer's output from this stop, and the
     # video the session records itself carries the same frames.
@@ -467,12 +462,7 @@ STEPS = [
     back_in_loop("board again", "the new board drawn"),
     Step("is board again", "screen_map_find", {}, found("board")),
     Step("size", "read_memory", {"ref": "rows", "length": 2}, size),
-    Step("mines", "read_memory", {"ref": "mines", "length": ROWS * COLS}, mines_read,
-         title="Read the board out of memory",
-         ask="Read the 81 bytes at `mines`, the game's own table of where the mines are.",
-         shown=("summary", "length"),
-         reads=("`mines` is a symbol of the build, one byte per cell. Where the mines are is "
-                "data the server can read and a player cannot.")),
+    Step("mines", "read_memory", {"ref": "mines", "length": ROWS * COLS}, mines_read),
     Step("mines hold", "run_for", {"frames": MINES_FRAMES, "seconds": WAIT_S},
          lambda reply, run: f"{MINES_FRAMES} retraces with the board up while its mines are read",
          volatile={**RETRACE_STOP,
@@ -486,13 +476,7 @@ STEPS = [
     Step("safe walk", "perform", safe_walk, walked),
     Step("safe", "send_mouse", safe_click, safe_opened, volatile=INPUT_TIMING),
     back_in_loop("safe drawn", "the first safe cell and its neighbours opened"),
-    Step("clear a", "perform", clear_args(0), cleared(0),
-         title="Walk the pointer over the safe cells",
-         ask=("Open every safe cell, walking the pointer to each and waiting for the game to "
-              "log its reveal."),
-         shown=("summary", "steps_completed"),
-         reads=("Each click waits for the line the game logs when it reveals that cell, so a "
-                "click that missed fails at once; the pointer's moves are cells it passes.")),
+    Step("clear a", "perform", clear_args(0), cleared(0)),
     Step("clear b", "perform", clear_args(1), cleared(1)),
     Step("clear c", "perform", clear_args(2), cleared(2)),
     back_in_loop("cleared drawn", "the last reveal and the win dialog drawn"),
@@ -526,12 +510,7 @@ STEPS = [
          volatile={"path": "the run's own directory"}),
     Step("exact", "audio_compare", lambda run: {"method": "diff", "a": run.dir / "run.wav",
                                                 "b": HERE / "boom.wav", "align": False},
-         exact, volatile={"a": "the run's own directory"},
-         title="Compare a sound with its reference",
-         ask="Compare the explosion you recorded with `boom.wav`, sample by sample.",
-         shown=("summary", "exact"),
-         reads=("`exact` is true only when every sample is equal. The recording comes from the "
-                "emulated Sound Blaster's digital output, not from the speakers.")),
+         exact, volatile={"a": "the run's own directory"}),
     Step("heard", "audio_compare", lambda run: {"method": "measure",
                                                 "path": run.dir / "run.wav"}, heard,
          volatile={"path": "the run's own directory"}),
@@ -541,24 +520,21 @@ STEPS = [
 ]
 
 
+ABOUT = ("Everything the demo needs is in demos/mines: the game (mines.asm), the program built "
+         "from it, its symbol table, its conf and its screen map. To play it yourself: cd "
+         "demos/mines && dosbox-x -conf mines.conf, then type MINES. The explosion is recorded "
+         "from the emulated Sound Blaster and must equal boom.wav sample for sample.\n\n"
+         "  uv run python demos/mines/demo.py")
+
 DEMO = Demo(
     name="mines", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-    readme=HERE / "README.md", steps=STEPS,
+    folder=HERE, about=ABOUT, steps=STEPS,
     capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("title", "board again",
-                    "The title, and the Game menu's Beginner: SCRY starts the board it will "
-                    "read."),
-             Moment("board again", "safe drawn",
-                    "It reads the 81 bytes that say where the mines are, then clicks a cell "
-                    "they say is safe."),
-             Moment("safe drawn", "clear a",
-                    "The pointer walks from cell to cell, opening the board the memory mapped."),
-             Moment("clear a", "clear b",
-                    "Each click waits for the game's own reveal, so none lands on a mine."),
-             Moment("clear b", "cleared drawn",
-                    "The last safe cells open, and the game says every safe cell is open.")),
-    alt="Minesweeper's board cleared without a miss: SCRY reads where the mines are, then walks "
-        "the pointer from cell to cell and opens every safe cell",
+    moments=(Moment("title", "board again"),
+             Moment("board again", "safe drawn"),
+             Moment("safe drawn", "clear a"),
+             Moment("clear a", "clear b"),
+             Moment("clear b", "cleared drawn")),
     video=video,
     sound_path=film_sound,
     precheck=precheck, offers=frozenset({"display"}),

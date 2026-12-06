@@ -266,24 +266,13 @@ STEPS = [
     *opening(boot, HERE / "dpaint-screen-map.json", "paint"),
     Step("find", "screen_map_find", {}, found),
     Step("blue", "send_mouse", {"target": "blue", "button": "left"},
-         picked("blue picked off the palette"), events=pointer_events,
-         title="Click a control by its name",
-         ask="Pick blue on Deluxe Paint's palette.",
-         shown=("summary", "target", "driver_arrived"),
-         reads=("The screen map says where `blue` sits, so the call holds no coordinates. "
-                "`driver_arrived` is true when the program's own mouse driver reports the "
-                "pointer there.")),
+         picked("blue picked off the palette"), events=pointer_events),
     Step("scan", "scan", scan_start, candidates),
     Step("is blue", "scan", {"method": "filter", "value": COLOURS["blue"], "limit": 8},
          narrowed),
     Step("orange", "send_mouse", {"target": "orange", "button": "left"},
          picked("orange picked off the palette"), events=pointer_events),
-    Step("is orange", "scan", {"method": "filter", "value": COLOURS["orange"]}, colour_found,
-         title="Find the byte that holds the colour",
-         ask="Orange is picked now. Keep only the bytes of the scan that hold orange's number.",
-         shown=("summary", "hits_total"),
-         reads=("`hits_total` counts the bytes still in the scan: they held blue's number, then "
-                "orange's. The ones below the stack pointer are the program's own variables.")),
+    Step("is orange", "scan", {"method": "filter", "value": COLOURS["orange"]}, colour_found),
     Step("unscan", "scan", {"method": "clear"}, lambda reply, run: "scan closed"),
     Step("watch", "watch_add", lambda run: {"ref": colour_ref(run), "mode": "show",
                                             "fmt": "u8"},
@@ -299,12 +288,7 @@ STEPS = [
         {"op": "send_keys", "keys": list(WORD), "modifiers": ["shift"]},
         click("line")], "summaries": True}, typed, events=pointer_events),
     Step("sun row", "read_memory", lambda run: row(100, 160, 128),
-         crossing(("peach", 25), ("yellow", 51), ("peach", 52)),
-         title="Read the picture back out of video memory",
-         ask="Read 128 bytes of video memory from row 100, column 160.",
-         shown=("summary", "length"),
-         reads=("In this video mode each byte is one pixel's colour number. The row holds 25 "
-                "pixels of sky, 51 of sun and 52 of sky, as painted.")),
+         crossing(("peach", 25), ("yellow", 51), ("peach", 52))),
     Step("boat row", "read_memory", lambda run: row(154, 30, 112),
          crossing(("navy", 30), ("brown", 53), ("navy", 29))),
     Step("screen", "screen_view", lambda run: {"dest": run.dir / "screen.png"}, pictured),
@@ -315,14 +299,12 @@ STEPS = [
 
 
 MOMENTS = (
-    Moment("watch", "sun", "Each `perform` picks a tool and a colour by name and drags: the sky, "
-                           "then the sun."),
-    Moment("sun", "hull", "Two more `perform` calls paint the sea and the boat's hull."),
-    Moment("sail", "word", "The text tool, a click and `send_keys`: SCRY, typed into the picture."),
+    Moment("watch", "sun"),
+    Moment("sun", "hull"),
+    Moment("sail", "word"),
 )
 
-DEMO = replace(declared("dpaint", HERE, STEPS, MOMENTS,
-                        "Deluxe Paint painting a sunset by itself"),
+DEMO = replace(declared("dpaint", HERE, STEPS, MOMENTS),
                decorator=decorator)
 
 

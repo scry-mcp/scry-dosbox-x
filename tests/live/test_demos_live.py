@@ -1,5 +1,4 @@
-"""A fresh run of each demo matches its README transcript, its screen.png and, for bricks, the
-front door's flow."""
+"""A fresh run of each demo passes every step."""
 from __future__ import annotations
 
 import os
@@ -8,7 +7,6 @@ import sys
 from pathlib import Path
 
 import pytest
-from scry_core.demo import load, stale
 
 pytestmark = [pytest.mark.live, pytest.mark.windowed]
 
@@ -52,15 +50,3 @@ def test_a_demo_passes(name: str, args: list[str]) -> None:
     verdict = [ln for ln in ran.stdout.splitlines() if ln.startswith(("DEMO", "FAIL", "INVALID"))]
     assert ran.returncode == 0, f"rc {ran.returncode}: {verdict} {ran.stderr.strip()[-300:]}"
 
-
-@pytest.mark.skipif(sys.platform != "darwin", reason=(
-    "the committed READMEs and screen.png are the Mac's run: a transcript carries the byte counts "
-    "of the pictures it saved, and a capture's bytes follow the host's display, so another host "
-    "cannot reproduce them; `test_a_demo_passes` is what that host judges"))
-@pytest.mark.parametrize(("name", "args"), DEMOS)
-def test_a_demo_matches_what_is_committed(name: str, args: list[str]) -> None:
-    demo = ROOT / "demos" / name
-    ran = _run(name, args)
-    assert ran.returncode == 0, f"the demo did not pass: rc {ran.returncode}"
-    stale_files = stale(load(demo / "demo.py"), ROOT / "tmp" / "demos" / name)
-    assert stale_files == [], stale_files

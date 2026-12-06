@@ -15,7 +15,7 @@ promote(dry_run=false, entries=null, names=null, root="")
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, in a session started with the game's `conf` and `cwd`. The repository already has a `.scry/` folder.
+On [Bricks](../../demos/bricks/), the game this repository builds, in a session started with the game's `conf` and `cwd`. The repository already has a `.scry/` folder.
 
 Ask:
 

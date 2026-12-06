@@ -382,22 +382,11 @@ STEPS = [
     Step("symbols", "symbols_load", symbols_at(HERE / "bricks.sym"), loaded),
     Step("look", "disassemble", {"ref": "brick_hit", "length": 32}, listing),
     Step("break", "breakpoint_at", {"ref": "brick_hit"},
-         lambda reply, run: f"breakpoint {reply['entry']}",
-         title="Set a breakpoint by a name",
-         ask="Put a breakpoint on `brick_hit`.",
-         shown=("summary", "entry", "by"),
-         reads=("`brick_hit` is a label of the symbol table the build wrote, so `by` says "
-                "`symbol`. `armed` means the breakpoint is set in the debugger, at the address "
-                "`entry` gives.")),
+         lambda reply, run: f"breakpoint {reply['entry']}"),
     Step("watch", "watch_add", {"ref": "score", "mode": "show", "fmt": "u16"},
          lambda reply, run: "score shown at every stop"),
     Step("first brick", "resume", {"seconds": WAIT_S},
-         at_brick(FIRST_ROW, FIRST_COL, 0, "first"),
-         title="Run until the program stops itself",
-         ask="Let the game run until that breakpoint stops it, and tell me the score.",
-         shown=("summary", "verdict", "cause"),
-         reads=("`OTHER_STOP` means the breakpoint stopped the run, not a time limit. `cause` "
-                "names it; the whole reply also holds `watches`, the score read by its name.")),
+         at_brick(FIRST_ROW, FIRST_COL, 0, "first")),
     # The breakpoint's moment: the run goes on from the first stop and ends where the breakpoint
     # stops it again, at the second brick. A code breakpoint is all that can stop it.
     Step("brick seen", "run_for", {"frames": BRICK_FRAMES, "seconds": WAIT_S}, brick_filmed,
@@ -473,14 +462,7 @@ STEPS = [
                            "which drift with the host's cycles"
                       for key in ("summary", "emulated_before_s", "emulated_after_s")},
                    "cycles": "the emulator's own count, a few cycles apart from run to run"}),
-    Step("lives 2", "read_memory", {"ref": "lives", "length": 1}, lives_are(LIVES),
-         title="Hold a value against the program's own writes",
-         ask=("The same ball was just lost again: read `lives` now that `watch_add` freezes "
-              "it."),
-         shown=("summary", "hex"),
-         reads=("A freeze is the debugger putting a byte back after every instruction. The game "
-                "took the life and the status line still reads 3: `frozen_hex` is the value "
-                "`watch_add` holds.")),
+    Step("lives 2", "read_memory", {"ref": "lives", "length": 1}, lives_are(LIVES)),
     Step("lives held", "run_for", {"frames": MOMENT_FRAMES, "seconds": WAIT_S},
          ran(MOMENT_FRAMES, "the status line still reading three"), volatile=RETRACE),
     Step("log 2", "log", {"channel": "guest", "pattern": "SERVE|HIT|LOST"}, lost_twice),
@@ -502,25 +484,21 @@ STEPS = [
 ]
 
 
+ABOUT = ("Everything the demo needs is in demos/bricks: the source (bricks.asm), the program built "
+         "from it, its symbol table and the conf that starts it. The saved states need a DOSBox-X "
+         "that has the SAVESTATE and LOADSTATE debugger commands. To play it yourself: cd "
+         "demos/bricks && dosbox-x -conf bricks.conf\n\n"
+         "  uv run python demos/bricks/demo.py")
+
 DEMO = Demo(
     name="bricks", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-    readme=HERE / "README.md", front=ROOT / "README.md", steps=STEPS,
+    folder=HERE, about=ABOUT, steps=STEPS,
     capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("first brick", "brick seen",
-                    "`resume` runs the game to the breakpoint on `brick_hit`, and the ball falls "
-                    "into the next brick."),
-             Moment("score", "score seen",
-                    "`read_memory` reads the score by its name: twenty points from the two "
-                    "bricks the ball broke."),
-             Moment("key right again", "keys seen",
-                    "`send_keys` steps the paddle right, left and right; the game logs each key."),
-             Moment("lives 2", "lives held",
-                    "With `lives` frozen, the same ball is lost and the status line still reads "
-                    "3."),
-             Moment("mouse on", "pointer seen",
-                    "The pointer crosses the screen and the paddle centres itself under it.")),
-    alt="Bricks on its DOS version: a breakpoint at a brick, the score, the paddle stepped by "
-        "the keys, the pointer crossing the screen, and the lives frozen",
+    moments=(Moment("first brick", "brick seen"),
+             Moment("score", "score seen"),
+             Moment("key right again", "keys seen"),
+             Moment("lives 2", "lives held"),
+             Moment("mouse on", "pointer seen")),
     video=video, decorator=decorator,
     precheck=precheck, offers=frozenset({"display"}),
     host_args={"display": DISPLAY, "captures_dir": "the run's own directory"},

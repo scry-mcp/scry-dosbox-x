@@ -4,6 +4,8 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.129.0: a demo has no README, `--help` says what it needs, and `--update`
+  keeps the recording without loss beside its web version.
 - The LineUp and Speed Fight demos are gone; both games keep their demo in scry-mame.
 - Pins scry-core 0.128.0: a demo's clip can carry the run's own sound and name its rate and
   canvas.

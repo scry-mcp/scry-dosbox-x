@@ -64,7 +64,7 @@
   "start": {
    "what": "Start DOSBox-X from your conf file, or from its own configuration, and leave the machine stopped at the debugger, at its first instruction.",
    "ask": "Start Bricks in a window I can watch without losing my keyboard, for at most fifteen minutes, and keep its log.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds. The example session starts it for a person to watch, with a log file for what the game writes.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds. The example session starts it for a person to watch, with a log file for what the game writes.",
    "call": {
     "shared": true,
     "background": true,
@@ -177,7 +177,7 @@
   "status": {
    "what": "Ask whether a session is open and what the machine is doing, without moving it.",
    "ask": "Is the emulator still up, and where is it stopped?",
-   "on": "On [Bricks](../../demos/bricks/README.md), right after that start: the machine is stopped at its first instruction.",
+   "on": "On [Bricks](../../demos/bricks/), right after that start: the machine is stopped at its first instruction.",
    "call": {},
    "shows": [
     "summary",
@@ -218,7 +218,7 @@
   "window": {
    "what": "Find where the session's window is on your displays and whether another window covers it, or bring it in front.",
    "ask": "Where is the emulator's window, and can I see it?",
-   "on": "On [Bricks](../../demos/bricks/README.md), started with `shared=true` so that it has a window to report.",
+   "on": "On [Bricks](../../demos/bricks/), started with `shared=true` so that it has a window to report.",
    "call": {},
    "shows": [
     "status"
@@ -254,7 +254,7 @@
   "close": {
    "what": "End the session and the emulator with it, and learn how it ended.",
    "ask": "We are done: close the emulator and tell me how it ended.",
-   "on": "On [Bricks](../../demos/bricks/README.md), at the end of the example session's session.",
+   "on": "On [Bricks](../../demos/bricks/), at the end of the example session's session.",
    "call": {},
    "shows": [
     "summary",
@@ -295,7 +295,7 @@
   },
   "machine_map": {
    "what": "Get the layout of the DOS machine at this stop: its memory blocks, device drivers, extended memory handles and the cpu's control registers.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen.",
    "ask": "List the blocks of memory DOS holds right now.",
    "call": {
     "sections": [
@@ -344,7 +344,7 @@
   },
   "interrupt_vectors": {
    "what": "See which handler each interrupt vector points at, and which program, DOS block or BIOS block holds that handler.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen.",
    "ask": "Who handles the mouse interrupt, INT 33h?",
    "call": {
     "number": "0x33"
@@ -389,7 +389,7 @@
   },
   "log": {
    "what": "Read the newest log lines that match a pattern: the program's, the emulator's, both, or the DOS calls the program made.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, started with `logfile`, after a ball was served and lost.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, started with `logfile`, after a ball was served and lost.",
    "ask": "What did the game log about serves, hits and lost balls?",
    "call": {
     "pattern": "SERVE|HIT|LOST",
@@ -442,7 +442,7 @@
   },
   "log_wait": {
    "what": "Wait until a log line matches a pattern, or get the line at once when the log already has it.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, started with `logfile` and running, a ball served and nobody at the paddle.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, started with `logfile` and running, a ball served and nobody at the paddle.",
    "ask": "Wait up to a minute for the game to log that the ball was lost.",
    "call": {
     "pattern": "LOST$",
@@ -1495,7 +1495,7 @@
   "run_to": {
    "what": "Run until the program reaches an address, or a screen of the screen map, and stop there.",
    "ask": "Run until the ball hits a brick, and check that the game's retrace wait keeps running meanwhile.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped on its play screen with its symbols loaded.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped on its play screen with its symbols loaded.",
    "call": {
     "ref": "brick_hit",
     "control": "retrace",
@@ -1560,7 +1560,7 @@
   "run_for": {
    "what": "Run for a number of frames or milliseconds of emulated time and come back stopped.",
    "ask": "Run three frames, then stop.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at `brick_hit` in the middle of a game.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at `brick_hit` in the middle of a game.",
    "call": {
     "frames": 3
    },
@@ -1613,7 +1613,7 @@
   "trace": {
    "what": "Run a number of instructions with the debugger's CPU log on and get every address executed, grouped by symbol.",
    "ask": "Trace the next 40 instructions and tell me which routines they run through.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped inside `brick_hit`. It needs a DOSBox-X built with heavy debugging, started on the `normal` cpu core.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped inside `brick_hit`. It needs a DOSBox-X built with heavy debugging, started on the `normal` cpu core.",
    "call": {
     "instructions": 40
    },
@@ -1692,7 +1692,7 @@
   "screen_wait": {
    "what": "Run until the screen shows a text, a mapped screen, a black palette or a change of screen, and stop there.",
    "ask": "Run until the game's play screen is up.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, right after `start`, with the game's screen map loaded.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, right after `start`, with the game's screen map loaded.",
    "call": {
     "screen": "play",
     "seconds": 60
@@ -1754,7 +1754,7 @@
   "step": {
    "what": "Execute a few instructions, going into calls or over them.",
    "ask": "Execute two instructions and show me where the program is now.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at `brick_hit`, where the `run_to` example above ends.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at `brick_hit`, where the `run_to` example above ends.",
    "call": {
     "count": 2
    },
@@ -1817,7 +1817,7 @@
   "resume": {
    "what": "Let the machine run, either with no deadline or waiting a while for it to stop.",
    "ask": "Let the game run until the score changes, for a minute at most.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped inside `brick_hit`, with a `change` watch set on `score`.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped inside `brick_hit`, with a `change` watch set on `score`.",
    "call": {
     "seconds": 60
    },
@@ -1863,7 +1863,7 @@
   "wait": {
    "what": "Let a running program play for a while and see where it is after, without stopping it.",
    "ask": "Let the game play for one more second without stopping it.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, running after a `resume`.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, running after a `resume`.",
    "call": {
     "seconds": 1
    },
@@ -1898,7 +1898,7 @@
   "stop": {
    "what": "Stop a running machine where it is and read where it stopped.",
    "ask": "Stop the game where it is.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, running after a `resume`.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, running after a `resume`.",
    "call": {},
    "shows": [
     "interrupted",
@@ -2357,7 +2357,7 @@
   "state_write": {
    "what": "Save the emulated machine to a file under a name, or load a saved one back.",
    "ask": "Save the machine as it is now under the name bricks, without stopping my game.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, while the game runs. The demo saves, presses the left arrow, and loads the state back.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, while the game runs. The demo saves, presses the left arrow, and loads the state back.",
    "call": {
     "method": "save",
     "name": "bricks"
@@ -2447,7 +2447,7 @@
   },
   "symbols_load": {
    "what": "Load your program's symbol table from a file your toolchain writes, so that other tools take names in place of addresses.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen, where DOS has loaded it at segment 08DF.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen, where DOS has loaded it at segment 08DF.",
    "ask": "Load the game's symbols from `demos/bricks/bricks.sym`; DOS loaded it at segment 08DF.",
    "call": {
     "path": "./demos/bricks/bricks.sym",
@@ -2517,7 +2517,7 @@
   },
   "symbols_find": {
    "what": "Find a symbol's address by its name, or find which symbol an address falls in.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at its play screen with its symbols loaded.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, stopped at its play screen with its symbols loaded.",
    "ask": "Which symbols start with \"ball\"?",
    "call": {
     "name": "ball"
@@ -2676,7 +2676,7 @@
   },
   "send_keys": {
    "what": "Send keystrokes to the DOS program, and check in its log that it reacted to them.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, running, with the ball waiting on the paddle. The example session sends this key as one step of a `perform`.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, running, with the ball waiting on the paddle. The example session sends this key as one step of a `perform`.",
    "ask": "Press the space bar to serve the ball, and tell me whether the game logged the serve.",
    "call": {
     "keys": [
@@ -2755,7 +2755,7 @@
   },
   "send_mouse": {
    "what": "Move the DOS program's mouse pointer, press its buttons or drag, and read back where the pointer ended.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, running with the mouse in control of the paddle, after `screen_map_find` recognised the play screen. `court` is an area of the demo's screen map.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, running with the mouse in control of the paddle, after `screen_map_find` recognised the play screen. `court` is an area of the demo's screen map.",
    "ask": "Put the mouse pointer on the middle of the court and show me where it ended.",
    "call": {
     "target": "court",
@@ -3364,7 +3364,7 @@
   "perform": {
    "what": "Run a list of this server's tools in one call, in order, stopping at the first step that fails.",
    "ask": "Give the paddle back to the keyboard with M, then serve with the space bar, checking the game logged each key.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, while it runs with the mouse moving the paddle.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, while it runs with the mouse moving the paddle.",
    "call": {
     "steps": [
      {
@@ -3446,7 +3446,7 @@
   "perform_export": {
    "what": "Write the session's calls since `start` as a script that replays them and checks their answers, with no model.",
    "ask": "Save what we did in this session as a script that replays and checks it without you.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, in a session that ran to the first brick hit, forced a register and stepped.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, in a session that ran to the first brick hit, forced a register and stepped.",
    "call": {
     "dest": "./tmp/demos/tour/files/session.json"
    },
@@ -3497,7 +3497,7 @@
   "drive": {
    "what": "Send an input as a list of steps, then check the program reacted by waiting for a new line in the log.",
    "ask": "Press M and check the game handed the paddle to the mouse: wait for its MOUSE ON line.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, while it runs, in a session started with a `logfile`.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, while it runs, in a session started with a `logfile`.",
    "call": {
     "act": [
      {
@@ -3557,7 +3557,7 @@
   "promote": {
    "what": "Review what the session learned and write the entries you approve into the repository's `.scry/` folder.",
    "ask": "Show me what this session would save into the repository's `.scry/`, without writing anything.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds, in a session started with the game's `conf` and `cwd`. The repository already has a `.scry/` folder.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds, in a session started with the game's `conf` and `cwd`. The repository already has a `.scry/` folder.",
    "call": {
     "dry_run": true
    },
@@ -3615,7 +3615,7 @@
   },
   "knowledge_find": {
    "what": "Ask what a number is called on this machine and what the server knows about it: a DOS or BIOS call, a DOS error.",
-   "on": "On [Bricks](../../demos/bricks/README.md), the game this repository builds. The base needs no session for what it holds.",
+   "on": "On [Bricks](../../demos/bricks/), the game this repository builds. The base needs no session for what it holds.",
    "ask": "What does INT 21h with AH=4Ch do?",
    "call": {
     "kind": "call",

@@ -122,7 +122,7 @@ state_write(method, name, seconds=30.0)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, while the game runs. The demo saves, presses the left arrow, and loads the state back.
+On [Bricks](../../demos/bricks/), the game this repository builds, while the game runs. The demo saves, presses the left arrow, and loads the state back.
 
 Ask:
 

@@ -150,7 +150,7 @@ start(conf="", cwd="", session_seconds=null, shared=false, display=null, fullscr
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds. The example session starts it for a person to watch, with a log file for what the game writes.
+On [Bricks](../../demos/bricks/), the game this repository builds. The example session starts it for a person to watch, with a log file for what the game writes.
 
 Ask:
 
@@ -511,7 +511,7 @@ status()
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), right after that start: the machine is stopped at its first instruction.
+On [Bricks](../../demos/bricks/), right after that start: the machine is stopped at its first instruction.
 
 Ask:
 
@@ -680,7 +680,7 @@ window(front=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), started with `shared=true` so that it has a window to report.
+On [Bricks](../../demos/bricks/), started with `shared=true` so that it has a window to report.
 
 Ask:
 
@@ -794,7 +794,7 @@ close(detail=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), at the end of the example session's session.
+On [Bricks](../../demos/bricks/), at the end of the example session's session.
 
 Ask:
 

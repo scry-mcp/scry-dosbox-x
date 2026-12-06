@@ -584,12 +584,7 @@ STEPS = [
          lambda run: {**row_args(LIBRARY, SONG)(run), "expect": OPENED, "seconds": 180},
          picked("the pointer opened PopCorn and the program logged it"), volatile=MOUSE_TIMING),
     Step("opened", "log_wait", {"pattern": OPENED, "channel": "guest", "seconds": WAIT_S},
-         opened("the program's own line names POPCORN.MID"), volatile=LOG_TIMING,
-         title="Open PopCorn with the mouse",
-         ask="Open ReChip and play PopCorn for ten seconds.",
-         shown=("verdict", "pattern"),
-         reads=("The pointer double-clicks the song in the program's own file dialog, and the "
-                "program answers with the line it opened: the line names `POPCORN.MID`.")),
+         opened("the program's own line names POPCORN.MID"), volatile=LOG_TIMING),
     Step("resume sounding", "resume", {"seconds": 0}, released("PopCorn starts playing")),
     Step("sounding", "log_wait", sounding_args,
          targeted("PopCorn sounds"), volatile=LOG_TIMING),
@@ -622,12 +617,7 @@ STEPS = [
     Step("cross to ay", "perform", cross("ay"),
          crossed("the pointer crossed the screen to the AY snap"), volatile=STOP_TIMING),
     Step("ay", "send_mouse", {"target": "ay", "button": "left", "expect": CHIP, "seconds": 10},
-         located("the pointer put the crossfader on the AY chip"), volatile=MOUSE_TIMING,
-         title="Switch to the AY chip with the mouse",
-         ask="Switch the crossfader to the AY chip.",
-         shown=("target", "arrived"),
-         reads=("The map names the crossfader's AY snap. The program logs `fader=100%` at the "
-                "click, so the step proves the switch in the program's own words.")),
+         located("the pointer put the crossfader on the AY chip"), volatile=MOUSE_TIMING),
     Step("ay pad", "run_for", padded("mid pad", "ay", FILM_S[1] * HZ),
          lambda reply, run: f"the chip plays {FILM_S[1]} s",
          volatile=STOP_TIMING, optional=NOTE),
@@ -635,12 +625,7 @@ STEPS = [
          crossed("the pointer crossed back to the MIDI snap"), volatile=STOP_TIMING),
     Step("mid again", "send_mouse", {"target": "mid", "button": "left", "expect": MIX,
                                      "seconds": 10},
-         located("the pointer put the crossfader back on the MIDI"), volatile=MOUSE_TIMING,
-         title="Switch back to the MIDI with the mouse",
-         ask="Switch the crossfader back to the MIDI.",
-         shown=("target", "arrived"),
-         reads=("The same map control, the other snap: the program logs `fader=0%` at the "
-                "click, so the switch is the program's own report, not the pointer's.")),
+         located("the pointer put the crossfader back on the MIDI"), volatile=MOUSE_TIMING),
     Step("mid pad again", "run_for", padded("ay pad", "mid again", FILM_S[2] * HZ),
          lambda reply, run: f"the original MIDI plays {FILM_S[2]} s",
          volatile=STOP_TIMING, optional=NOTE),
@@ -687,23 +672,21 @@ STEPS = [
                    "captures": "the run's own directory"}),
 ]
 
+ABOUT = ("ReChip! is not distributed with this repository. The demo needs a directory, --cwd, "
+         "with the DEV build build/RECHIPD.EXE, its symbol table build/RECHIPD.SYM, the DOSBox-X "
+         "conf build/mcp.conf and the start profile .scry/start/dev.json. The program starts "
+         "with no song, so the song only comes in through its own File dialog:\n\n"
+         "  uv run python demos/rechip/demo.py --cwd /path/to/rechip")
+
 DEMO = Demo(
     name="rechip", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-    readme=HERE / "README.md", steps=STEPS,
+    folder=HERE, about=ABOUT, steps=STEPS,
     capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("mark", "mid pad",
-                    "The original MIDI plays for four seconds."),
-             Moment("mid pad", "ay pad",
-                    "The pointer snaps the crossfader to AY: the chip's conversion, alone."),
-             Moment("ay pad", "mid pad again",
-                    "It snaps back to MIDI: the original, still in step with the pattern."),
-             Moment("mid pad again", "ay pad again",
-                    "AY again: the pointer snaps to the chip, and its conversion plays."),
-             Moment("ay pad again", "film end",
-                    "The AY conversion carries the melody, uncut, to the end of the film.")),
-    alt="SCRY opening PopCorn in ReChip! with the mouse and switching the crossfader between the "
-        "original MIDI and the AY chip through a sixteen-second stretch, the song playing "
-        "throughout",
+    moments=(Moment("mark", "mid pad"),
+             Moment("mid pad", "ay pad"),
+             Moment("ay pad", "mid pad again"),
+             Moment("mid pad again", "ay pad again"),
+             Moment("ay pad again", "film end")),
     video=video,
     sound_path=film_sound,
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=checked,

@@ -27,7 +27,7 @@ run_to(ref="", control="", screen="", seconds=30.0, disarm_watches=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped on its play screen with its symbols loaded.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped on its play screen with its symbols loaded.
 
 Ask:
 
@@ -257,7 +257,7 @@ run_for(milliseconds=0, frames=0, seconds=30.0, disarm_watches=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at `brick_hit` in the middle of a game.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at `brick_hit` in the middle of a game.
 
 Ask:
 
@@ -421,7 +421,7 @@ trace(instructions, shape="normal", dest="", seconds=60.0)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped inside `brick_hit`. It needs a DOSBox-X built with heavy debugging, started on the `normal` cpu core.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped inside `brick_hit`. It needs a DOSBox-X built with heavy debugging, started on the `normal` cpu core.
 
 Ask:
 
@@ -691,7 +691,7 @@ screen_wait(text="", screen="", palette="", changed=false, every=0, on_breakpoin
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, right after `start`, with the game's screen map loaded.
+On [Bricks](../../demos/bricks/), the game this repository builds, right after `start`, with the game's screen map loaded.
 
 Ask:
 
@@ -899,7 +899,7 @@ step(count=1, mode="into")
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped at `brick_hit`, where the `run_to` example above ends.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped at `brick_hit`, where the `run_to` example above ends.
 
 Ask:
 
@@ -1085,7 +1085,7 @@ resume(seconds=0.0, detail=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, stopped inside `brick_hit`, with a `change` watch set on `score`.
+On [Bricks](../../demos/bricks/), the game this repository builds, stopped inside `brick_hit`, with a `change` watch set on `score`.
 
 Ask:
 
@@ -1274,7 +1274,7 @@ wait(seconds=30.0)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, running after a `resume`.
+On [Bricks](../../demos/bricks/), the game this repository builds, running after a `resume`.
 
 Ask:
 
@@ -1386,7 +1386,7 @@ stop(until="")
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, running after a `resume`.
+On [Bricks](../../demos/bricks/), the game this repository builds, running after a `resume`.
 
 Ask:
 

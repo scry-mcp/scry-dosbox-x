@@ -15,7 +15,7 @@ perform(steps=null, path="", settle_seconds=30.0, summaries=false, until_frame=0
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, while it runs with the mouse moving the paddle.
+On [Bricks](../../demos/bricks/), the game this repository builds, while it runs with the mouse moving the paddle.
 
 Ask:
 
@@ -257,7 +257,7 @@ perform_export(dest, overwrite=false)
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, in a session that ran to the first brick hit, forced a register and stepped.
+On [Bricks](../../demos/bricks/), the game this repository builds, in a session that ran to the first brick hit, forced a register and stepped.
 
 Ask:
 
@@ -407,7 +407,7 @@ drive(act, expect="", seconds=null, pattern=".", limit=40, settle_seconds=30.0, 
 
 ### Try it
 
-On [Bricks](../../demos/bricks/README.md), the game this repository builds, while it runs, in a session started with a `logfile`.
+On [Bricks](../../demos/bricks/), the game this repository builds, while it runs, in a session started with a `logfile`.
 
 Ask:
 

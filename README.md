@@ -12,17 +12,6 @@
   <a href="REFERENCE.md">Reference</a>
 </p>
 
-<!-- demo-lead:begin monkey -->
-<p align="center"><a href="demos/monkey/"><picture><source media="(prefers-reduced-motion: reduce)" srcset="demos/monkey/screen.png"><img src="demos/monkey/loop.webp" alt="Monkey Island&#x27;s lookout saying the line SCRY wrote, over the game&#x27;s own CD theme"></picture></a></p>
-<p align="center"><em>The Secret of Monkey Island: SCRY writes a line into the lookout's script, and the game says it over the CD theme.</em></p>
-
-<table align="center">
-<tr><th align="left">You ask</th><td>Make the lookout say "Nothing, if you're a Scry debugger."</td></tr>
-<tr><th align="left">Your client calls</th><td><code>write(ref="82DD:000C", data_hex="1c6e…6c61")</code></td></tr>
-<tr><th align="left">SCRY answers</th><td><code>{"bytes_written": 128, "verified": true}</code></td></tr>
-</table>
-<!-- demo-lead:end monkey -->
-
 scry-dosbox-x is an [MCP](https://modelcontextprotocol.io) server for
 [DOSBox-X](https://dosbox-x.com), the DOS emulator. It gives your client a DOSBox-X held open
 at its debugger, so a question costs one call, not a boot.
@@ -31,7 +20,6 @@ Your client reads memory by your program's own symbol names, reads the log your 
 sets breakpoints and watches, sends keys and mouse, and reads the screen. Replies carry their
 evidence: a write is read back, and a key press can say whether the program reacted.
 
-The clip is [the Monkey Island demo](demos/monkey/), which needs the game's disc.
 [Your first question](#your-first-question) needs only this repository.
 
 ## Install
@@ -205,8 +193,9 @@ address, whose segment is where DOS loaded it.
 
 ## See it run
 
-Each demo is a `demo.py` that makes the calls a model would and checks every answer. Each
-picture is the screen that run ended on, linked to its guide, where it moves.
+Each demo is a `demo.py` that makes the calls a model would and checks every answer; its
+`--help` says what it needs. Each picture is the screen that run ended on, linked to the demo's
+folder: its transcript, the recording and the original video.
 
 <p align="center">
   <a href="demos/bricks/"><img src="demos/bricks/screen.png" alt="Bricks with its ball in play" width="240" height="150"></a>
@@ -215,6 +204,7 @@ picture is the screen that run ended on, linked to its guide, where it moves.
   <a href="demos/dpaint_maps/"><img src="demos/dpaint_maps/screen.png" alt="A sunset and two boats in Deluxe Paint" width="200" height="150"></a>
 </p>
 <p align="center">
+  <a href="demos/monkey/"><img src="demos/monkey/screen.png" alt="Monkey Island's lookout saying the line SCRY wrote" width="216" height="150"></a>
   <a href="demos/rechip/"><img src="demos/rechip/screen.png" alt="ReChip! playing a song" width="202" height="150"></a>
   <a href="demos/xcom/"><img src="demos/xcom/screen.png" alt="X-COM Apocalypse's city in a new campaign" width="200" height="150"></a>
 </p>
@@ -233,84 +223,6 @@ picture is the screen that run ended on, linked to its guide, where it moves.
   own log; it needs a copy of the program.
 - [`demos/xcom/`](demos/xcom/): *X-COM Apocalypse*, led through its menus by its own DOS calls
   and a screen map, every file it opens listed; it needs a copy of the game.
-
-### Bricks, step by step
-
-These are steps of the Bricks demo, written here by the demo itself from its last run. Each
-follows the ones before it in the demo, whose guide has the whole prompt.
-
-<!-- demo-flow:begin bricks -->
-#### 1. Set a breakpoint by a name
-
-Ask:
-
-> Put a breakpoint on `brick_hit`.
-
-Call:
-
-```text
-breakpoint_at(ref="brick_hit")
-```
-
-Reply, 3 of 11 fields:
-
-```json
-{
-  "summary": "breakpoint_at brick_hit: armed",
-  "entry": "BP 08DF:02A5",
-  "by": "symbol"
-}
-```
-
-`brick_hit` is a label of the symbol table the build wrote, so `by` says `symbol`. `armed` means the breakpoint is set in the debugger, at the address `entry` gives.
-
-#### 2. Run until the program stops itself
-
-Ask:
-
-> Let the game run until that breakpoint stops it, and tell me the score.
-
-Call:
-
-```text
-resume(seconds=60)
-```
-
-Reply, 3 of 16 fields:
-
-```json
-{
-  "summary": "resume: OTHER_STOP, stopped at 08DF:000002A5",
-  "verdict": "OTHER_STOP",
-  "cause": "breakpoint brick_hit (by symbol) at 08DF:000002A5"
-}
-```
-
-`OTHER_STOP` means the breakpoint stopped the run, not a time limit. `cause` names it; the whole reply also holds `watches`, the score read by its name.
-
-#### 3. Hold a value against the program's own writes
-
-Ask:
-
-> The same ball was just lost again: read `lives` now that `watch_add` freezes it.
-
-Call:
-
-```text
-read_memory(ref="lives", length=1)
-```
-
-Reply, 2 of 9 fields:
-
-```json
-{
-  "summary": "read_memory lives: 1 byte at 08DF:000005CB: 03",
-  "hex": "03"
-}
-```
-
-A freeze is the debugger putting a byte back after every instruction. The game took the life and the status line still reads 3: `frozen_hex` is the value `watch_add` holds.
-<!-- demo-flow:end bricks -->
 
 ## Set up SCRY in your own project
 

@@ -139,13 +139,22 @@ def counted(name: str) -> Step:
                                   "is the host's"})
 
 
-def declared(name: str, here: Path, steps: list[Step], moments: Sequence[Moment],
-             alt: str) -> Demo:
+def about(name: str) -> str:
+    """What `--help` says a Deluxe Paint demo needs."""
+    return ("Deluxe Paint II is commercial software and is not in this repository. The demo runs "
+            "version 1.0, the 1988 release on one 720k disk, from the directory --cwd names. It "
+            "checks DP.EXE first and refuses another build, naming its digest, and nothing the "
+            "run writes stays in your directory. Deluxe Paint takes the mouse as movement, so it "
+            "needs a DOSBox-X whose input device carries relative motion:\n\n"
+            f"  uv run python demos/{name}/demo.py --cwd /path/to/your/dpaint2")
+
+
+def declared(name: str, here: Path, steps: list[Step], moments: Sequence[Moment]) -> Demo:
     """A Deluxe Paint demo: run from the directory `--cwd` names, refused on any other build."""
     return Demo(
         name=name, root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-        readme=here / "README.md", steps=steps,
-        capture=lambda run: run.dir / "screen.png", moments=moments, alt=alt, video=video,
+        folder=here, steps=steps, about=about(name),
+        capture=lambda run: run.dir / "screen.png", moments=moments, video=video,
         offers=frozenset({"cwd", "display"}), precheck=precheck,
         host_args={"cwd": "the directory holding the program", "display": DISPLAY,
                    "captures_dir": "the run's own directory"},

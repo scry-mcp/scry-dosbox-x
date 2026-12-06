@@ -26,7 +26,6 @@ from scry_core import motion, timeline, wav
 from scry_core.demo import (
     DISPLAY,
     Demo,
-    Lead,
     Moment,
     Reply,
     Run,
@@ -763,13 +762,7 @@ STEPS = [
          volatile={"eflags": "the flags at the sampled stop before it, which drift with the "
                              "host's cycles"}),
     act("english", [click("english", "double")], "a double click on English"),
-    Step("intro", "perform", intro, roomed, volatile=STOP_IN_LOOP,
-         title="Follow the intro by the game's own variable",
-         ask="Skip the intro, stopping at each room the game enters, until its title card.",
-         shown=("steps_completed", "steps_total", "failed_at"),
-         reads=("A change watch on the game's room number stops it at each room the intro "
-                "enters. The Escapes that skip it go in at the game's own ticks, so the run "
-                "arrives at any speed.")),
+    Step("intro", "perform", intro, roomed, volatile=STOP_IN_LOOP),
     Step("title", "perform", lambda run: {"steps": at_tick("part one", ARRIVE_S, run),
                                           "summaries": True},
          performed("the title card, judged at SCUMM's tick"), volatile=STOP_IN_LOOP),
@@ -807,12 +800,7 @@ STEPS = [
          volatile={"ran": "the game's own bytes, which this repository does not carry: the "
                           "step's line gives their sha256 verdict"}),
     Step("line written", "write", lambda run: writes(run)[0], new_line),
-    Step("rewrite", "perform", rewrite, rewritten,
-         title="Write a new conversation into the game",
-         ask="Write the new lines over the lookout's script, and read each write back.",
-         shown=("summary", "steps_completed"),
-         reads=("The game's script is data in memory. This call writes new bytecode over three "
-                "stretches the game no longer needs, and reads each `write` back.")),
+    Step("rewrite", "perform", rewrite, rewritten),
     Step("choices", "state_write", {"method": "save", "name": "menu"}, menu_saved,
          volatile={"summary": "it carries the state's size and time",
                    "bytes": "the state is compressed, and its size follows what the guest holds"}),
@@ -826,12 +814,7 @@ STEPS = [
     Step("request 2", "read_memory", request_ref("second"), stop_request),
     act("pass 2", [{"op": "step", "mode": "over"}], "the request answered"),
     Step("third", "resume", {"seconds": 30}, at_mscdex),
-    Step("request 3", "read_memory", request_ref("third"), play_request,
-         title="Read what the game asks the CD drive",
-         ask="The game stopped on a request to the CD driver. Read the request block.",
-         shown=("summary", "length"),
-         reads=("`breakpoint_interrupt` stops the game on every call to the CD driver. This "
-                "block is its PLAY AUDIO request, with the sector the theme starts at.")),
+    Step("request 3", "read_memory", request_ref("third"), play_request),
     Step("to the logo", "write", to_the_logo, moved),
     Step("disarm", "declaration_clear", {"kind": "breakpoint", "all": True},
          lambda reply, run: "the stop on the CD driver cleared"),
@@ -841,12 +824,7 @@ STEPS = [
     Step("theme", "audio_record", lambda run: {"frames": THEME_FRAMES,
                                                "dest": run.dir / "theme.wav"}, recorded,
          volatile=STOP_PLACE),
-    Step("the disc", "audio_compare", reference, same_track,
-         title="Check the music against the disc",
-         ask="Compare the theme you recorded with the same track read from the disc image.",
-         shown=("summary", "exact"),
-         reads=("The reply says whether the two recordings are equal (`exact`) and, if not, how "
-                "far apart (`class`). What the demo says about the music is a measurement.")),
+    Step("the disc", "audio_compare", reference, same_track),
     # The film: one continuous stretch of the machine's own frames, from the pointer travelling
     # down the lookout's choices to the written line and Guybrush's answer, its sound the
     # mixer's own over the same frames.
@@ -922,28 +900,24 @@ STEPS = [
     Step("close", "close", {}, lambda reply, run: f"closed: {reply['ended_by']}"),
 ]
 
+ABOUT = ("The game is commercial software and is not in this repository. The demo runs it from "
+         "the directory --cwd names, holding the 1992 Enhanced CD as monkey.cue and monkey01.bin "
+         "to monkey25.bin. It checks them first and refuses another edition, naming its digest. "
+         "The disc is mounted read-only. It needs a DOSBox-X that plays a CD image at the volume "
+         "the program asks for:\n\n"
+         "  uv run python demos/monkey/demo.py --cwd /path/to/your/monkey-cd")
+
 DEMO = Demo(
     name="monkey", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
-    readme=HERE / "README.md", steps=STEPS, capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("film mark", "film click",
-                    "SCRY walks the pointer down the lookout's choices and picks the comeback."),
-             Moment("film click", "film into",
-                    "The click picks the comeback, and the game starts the scene."),
-             Moment("film into", "film still",
-                    "The CD theme comes in, and the lookout begins the line SCRY wrote."),
-             Moment("film still", "film say",
-                    "The lookout says the line SCRY wrote, then what the debugger does."),
-             Moment("film say", "film reply",
-                    "He says it reads minds, plays the tunes, and even his own mind.")),
-    alt="Monkey Island's lookout saying the line SCRY wrote, over the game's own CD theme",
+    folder=HERE, about=ABOUT, steps=STEPS, capture=lambda run: run.dir / "screen.png",
+    moments=(Moment("film mark", "film click"),
+             Moment("film click", "film into"),
+             Moment("film into", "film still"),
+             Moment("film still", "film say"),
+             Moment("film say", "film reply")),
     video=video,
     decorator=decorator,
     sound_path=film_sound,
-    lead=Lead(front=ROOT / "README.md", step="line written",
-              ask='Make the lookout say "Nothing, if you\'re a Scry debugger."',
-              caption="The Secret of Monkey Island: SCRY writes a line into the lookout's "
-                      "script, and the game says it over the CD theme.",
-              answer=("bytes_written", "verified")),
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=precheck,
     host_args={"display": DISPLAY,
                "binary": "the host's own DOSBox-X"},

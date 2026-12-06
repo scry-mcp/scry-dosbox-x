@@ -140,13 +140,12 @@ FIND = {"op": "screen_map_find"}
 Move = tuple[list[dict[str, Any]], str]
 
 
-def moves(name: str, *made: Move, volatile: dict[str, str] | None = None,
-          **example: Any) -> Step:
+def moves(name: str, *made: Move, volatile: dict[str, str] | None = None) -> Step:
     """Moves between screens in one call, each followed by the map's word on where it landed."""
     steps = [op for ops, screen in made
              for op in (*ops, {"op": "screen_wait", "screen": screen, "seconds": WAIT_S}, FIND)]
     return Step(name, "perform", {"steps": steps, "summaries": True},
-                landed(*(screen for _, screen in made)), volatile=volatile or {}, **example)
+                landed(*(screen for _, screen in made)), volatile=volatile or {})
 
 
 def shape(picks: list[str], strokes: list[tuple[tuple[int, int], tuple[int, int]]],
@@ -199,14 +198,7 @@ STEPS = [
     counted("dialog open"),
     # The arrow is held until the program's own copy of brown's red reaches the top: a change
     # watch on that byte, and the wait judged only at its firings, filtered by the value.
-    Step("mix", "perform", mix, held,
-         title="Hold a button until a value is reached",
-         ask=("Pick brown, hold the red arrow of the Palette dialog until brown's red reaches "
-              "the top, then release."),
-         shown=("summary", "steps_completed"),
-         reads=("`send_mouse` presses and releases as two steps. Between them `screen_wait` looks "
-                "only when a watch on the program's copy of brown's red fires, so the arrow is "
-                "held exactly long enough.")),
+    Step("mix", "perform", mix, held),
     Step("orange shown", "run_for", {"frames": 20, "seconds": WAIT_S},
          lambda reply, run: "the mixed slot left on screen for 20 retraces",
          volatile={**host.RETRACE_STOP,
@@ -215,13 +207,7 @@ STEPS = [
                       for key in ("summary", "emulated_before_s", "emulated_after_s")},
                    "cycles": "the emulator's own count, a few cycles apart from run to run"}),
     counted("mixed"),
-    Step("orange", "palette", orange_swatch, mixed,
-         title="Read a colour back from the video card",
-         ask="Read the palette entry the dialog just mixed, and save a swatch of it.",
-         shown=("summary", "rgb", "colors"),
-         reads=("`palette` reads the video card's own colour table: `rgb` as its six-bit values, "
-                "`colors` as the colour the screen shows. Only the program's dialog changed "
-                "it.")),
+    Step("orange", "palette", orange_swatch, mixed),
     moves("sky, sun and sea", ([click("ok")], "paint: freehand"),
           shape(["rect_filled", "brown"], [SKY], "paint: rectangle"),
           shape(["circle_filled", "yellow"], [SUN], "paint: circle"),
@@ -241,13 +227,7 @@ STEPS = [
           ([click("flip_horizontal", "up"), PARKED],
            "paint: custom brush"),
           ([{"op": "send_mouse", "x": STAMP[0], "y": STAMP[1], "button": "left"},
-            PARKED], "paint: custom brush"),
-         title="Chain menus, drags and clicks in one call",
-         ask="Lift the boat as a brush, flip it from the Brush menu and stamp the mirror image.",
-         shown=("summary", "steps_completed"),
-         reads=("After each move the screen map is asked which screen is showing, because the "
-                "same pixels mean another tool in hand. The whole reply lists the screens it "
-                "named.")),
+            PARKED], "paint: custom brush")),
     counted("boat flipped"),
     moves("Pict, and the brush put down", ([click("pict", "down")], "pict menu"),
           ([{"op": "send_mouse", "button": "left", "action": "up"}, PARKED],
@@ -262,16 +242,12 @@ STEPS = [
 ]
 
 MOMENTS = (
-    Moment("choose Palette", "mixed",
-           "`send_mouse` holds the red arrow of the Palette dialog until the brown slot is "
-           "orange."),
+    Moment("choose Palette", "mixed"),
     Moment("boat drawn", "boat flipped",
-           "One `perform` lifts the boat as a brush, flips it from the Brush menu and stamps it.",
            skip=16, frames=170),
 )
 
-DEMO = declared("dpaint_maps", HERE, STEPS, MOMENTS,
-                "Deluxe Paint mixing a colour in its Palette dialog, then flipping a boat")
+DEMO = declared("dpaint_maps", HERE, STEPS, MOMENTS)
 
 
 if __name__ == "__main__":
