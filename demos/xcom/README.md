@@ -56,29 +56,6 @@ that did not start.
 The conf runs the dynamic core at a fixed speed: the game needs the speed, and a fixed clock
 keeps two runs alike.
 
-## You ask
-
-X-COM Apocalypse sometimes cannot find a file and asks for the CD. Record every file it looks
-for while a new campaign loads.
-
-## What SCRY did
-
-This demo comes from a real investigation:
-[an old DOSBox-X issue](https://github.com/joncampbell123/dosbox-x/issues/4904), where X-COM
-Apocalypse could **fail to find a file that was there** and ask for the CD. We analysed the
-game's DOS calls to **check the emulator's file name cache**.
-
-SCRY started the game **recording every INT 21h call**, the interrupt DOS is asked through
-([`start`](../../docs/reference/session.md#start) with `dos_calls`, on the debugger's `DOSTRACE`
-command), took it through the menus with the **screen map**
-([`screen_map_write`](../../docs/reference/read.md#screen_map_write),
-[`screen_wait`](../../docs/reference/run.md#screen_wait),
-[`send_mouse`](../../docs/reference/input.md#send_mouse)) and, with the campaign loaded,
-**listed each FindFirst**, which is each file the game had looked for
-([`log`](../../docs/reference/machine.md#log)).
-
-It was a good test of SCRY as a **help in fixing bugs**.
-
 ## Try it yourself
 
 [Add the server to your client](../../README.md#install) and open it in your copy of the game.

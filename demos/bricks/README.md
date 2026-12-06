@@ -61,28 +61,7 @@ The saved states need a DOSBox-X that has the SAVESTATE and LOADSTATE debugger c
 To play it yourself: `cd demos/bricks && dosbox-x -conf bricks.conf`. The arrows move the
 paddle and SPACE serves the ball. M hands the paddle to the mouse, and ESC returns to DOS.
 
-## What SCRY did
-
-SCRY **played the game with the keyboard and the mouse**, moving the paddle with
-[`send_keys`](../../docs/reference/input.md#send_keys) and
-[`send_mouse`](../../docs/reference/input.md#send_mouse).
-
-It followed what was going on through the game's **symbol map**, which lets it work with the
-program's own names. A **breakpoint** on the routine that breaks a brick, set with
-[`breakpoint_at`](../../docs/reference/breakpoints.md#breakpoint_at), **stopped the game at the
-hit**, and [`read_memory`](../../docs/reference/read.md#read_memory) read the score.
-
-Finally, it **saved the game** with [`state_write`](../../docs/reference/states.md#state_write),
-lost the ball, went back, and **froze the lives** with
-[`watch_add`](../../docs/reference/breakpoints.md#watch_add). The same ball was lost again, and
-the game still showed three.
-
 ## Try it yourself
-
-<!-- demo-try:begin -->
-We wrote this game as a demo to test SCRY with. You will find it
-[in the repository](https://github.com/scry-mcp/scry-dosbox-x/tree/main/demos/bricks), with its source code, ready to use.
-<!-- demo-try:end -->
 
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/bricks/bricks.conf`. Each of these is a step of
 the demo, in the order the demo makes them.

@@ -77,20 +77,6 @@ It needs a DOSBox-X that plays a CD image at the volume the program asks for. On
 the drive's volume plays the theme four times as loud, clipped, and the step that compares the
 recording says so.
 
-## What SCRY did
-
-SCRY **made the lookout say things the game never wrote**, a whole new conversation, with the
-game's famous theme playing from the CD underneath.
-
-The dialogue is a script held in memory. SCRY **located it** with
-[`find`](../../docs/reference/read.md#find), starting from one of the lookout's own sentences,
-and **wrote the new conversation over it** with
-[`write`](../../docs/reference/write.md#write).
-
-For the music, it **caught the game asking the CD drive to play**, with
-[`breakpoint_interrupt`](../../docs/reference/breakpoints.md#breakpoint_interrupt), and changed
-where on the disc the track starts.
-
 ## Try it yourself
 
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/monkey/monkey.conf` with your disc image. Each of these is a step of

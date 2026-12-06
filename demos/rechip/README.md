@@ -67,30 +67,7 @@ map also says where the program keeps its own pointer, so a move is judged by th
 emulator's driver and the program's pointer can disagree, and only the second one is what the
 tracker reads.
 
-## What SCRY did
-
-This is a test of SCRY on **a program we are developing now**. As we go, we **generate the
-screen maps and the information SCRY needs**, which makes testing easier and helps it understand
-the application.
-
-SCRY **opened *PopCorn* in ReChip!** and, while the song played, switched several times between
-the original MIDI and its **conversion for the AY sound chip**, so that both can be heard and
-compared.
-
-It did all of it with the mouse. SCRY's **screen map**
-([`screen_map_write`](../../docs/reference/read.md#screen_map_write)) gives a name to each
-control of the program, and [`send_mouse`](../../docs/reference/input.md#send_mouse) clicks on
-the one it is asked for.
-
-ReChip! writes a **log** of what it is doing. SCRY reads it
-([`log_wait`](../../docs/reference/machine.md#log_wait)) to know that the song has opened and is
-playing before it carries on.
-
 ## Try it yourself
-
-<!-- demo-try:begin -->
-You can try it with [ReChip!](https://github.com/MS-DOS-Club/rechip), which has a free demo for MS-DOS.
-<!-- demo-try:end -->
 
 [Add the server to your client](../../README.md#install) and open it in your copy of the program. Each of these is a step of
 the demo, in the order the demo makes them.

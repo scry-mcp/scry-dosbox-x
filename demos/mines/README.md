@@ -67,24 +67,7 @@ the list above names; its sound is the same stretch recorded off the mixer. `loo
 both, and the page shows the silent `loop.webp` with the still for a reader who asks for no
 motion.
 
-## What SCRY did
-
-SCRY **read where the mines are** straight from the game's memory. With the game's **symbol
-map** and [`read_memory`](../../docs/reference/read.md#read_memory), it knew the whole board
-before opening a single cell.
-
-Then it **cleared the board with the mouse**.
-[`perform`](../../docs/reference/sequences.md#perform) took the pointer from cell to cell, and
-each click **waited for the game to confirm** that the cell opened.
-
-The result: **every safe cell open**, without a single guess.
-
 ## Try it yourself
-
-<!-- demo-try:begin -->
-We wrote this game as a demo to test SCRY with. You will find it
-[in the repository](https://github.com/scry-mcp/scry-dosbox-x/tree/main/demos/mines), with its source code, ready to use.
-<!-- demo-try:end -->
 
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/mines/mines.conf` with `MINES.COM` as its program, run to
 the program's own `int 3` and load `mines.sym` there. Each of these is a step of

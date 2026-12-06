@@ -66,21 +66,6 @@ Deluxe Paint takes the mouse as movement, so it needs a DOSBox-X whose input dev
 relative motion ([`send_mouse`](../../docs/reference/input.md#send_mouse)). On a build without
 it the demo stops at its third step and says so.
 
-## What SCRY did
-
-SCRY **painted a sunset in Deluxe Paint**, the sea and a boat included, and signed it with its
-name.
-
-It painted the way you would: **pick a colour, pick a tool, drag the mouse**. For that it used
-SCRY's **screen map**, which gives a name to each button on the screen:
-[`screen_map_write`](../../docs/reference/read.md#screen_map_write) loads the map and
-[`screen_map_find`](../../docs/reference/read.md#screen_map_find) recognises the screen. From
-then on, [`send_mouse`](../../docs/reference/input.md#send_mouse) only needs the name.
-
-The strokes went one after another with
-[`perform`](../../docs/reference/sequences.md#perform), and at the end it picked up the keyboard
-and **typed its name** with [`send_keys`](../../docs/reference/input.md#send_keys).
-
 ## Try it yourself
 
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/dpaint/dpaint.conf` from your copy of the program. Each of these is a step of
