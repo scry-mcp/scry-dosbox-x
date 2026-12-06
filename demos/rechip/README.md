@@ -88,6 +88,10 @@ playing before it carries on.
 
 ## Try it yourself
 
+<!-- demo-try:begin -->
+You can try it with [ReChip!](https://github.com/MS-DOS-Club/rechip), which has a free demo for MS-DOS.
+<!-- demo-try:end -->
+
 [Add the server to your client](../../README.md#install) and open it in your copy of the program. Each of these is a step of
 the demo, in the order the demo makes them.
 

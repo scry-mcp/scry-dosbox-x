@@ -81,6 +81,11 @@ The result: **every safe cell open**, without a single guess.
 
 ## Try it yourself
 
+<!-- demo-try:begin -->
+We wrote this game as a demo to test SCRY with. You will find it
+[in the repository](https://github.com/scry-mcp/scry-dosbox-x/tree/main/demos/mines), with its source code, ready to use.
+<!-- demo-try:end -->
+
 [Add the server to your client](../../README.md#install) and ask it to start DOSBox-X on `demos/mines/mines.conf` with `MINES.COM` as its program, run to
 the program's own `int 3` and load `mines.sym` there. Each of these is a step of
 the demo, in the order the demo makes them.
