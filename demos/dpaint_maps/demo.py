@@ -110,13 +110,26 @@ def mix(run: Run) -> dict[str, Any]:
     """Pick brown, press red's arrow, wait for brown's red to reach the top, release."""
     red = f"{ds_segment(run):04X}:{BROWN_RED:04X}"
     return {"steps": [click("brown"),
-                      {"op": "watch_add", "ref": red, "mode": "change", "fmt": "u8"},
                       click("red_up", "down"),
+                      {"op": "watch_add", "ref": red, "mode": "change", "fmt": "u8"},
                       {"op": "screen_wait", "screen": "palette", "on_watch": red,
                        "condition": f"b@{red} == {RED_TOP:#x}", "seconds": WAIT_S},
-                      {"op": "send_mouse", "button": "left", "action": "up"},
-                      {"op": "declaration_clear", "kind": "watch", "all": True}],
+                      {"op": "declaration_clear", "kind": "watch", "all": True},
+                      {"op": "send_mouse", "button": "left", "action": "up"}],
             "summaries": True}
+
+
+def left_on_screen(name: str, frames: int, what: str) -> Step:
+    """`what` left on screen for `frames` retraces, so the moment that shows it lasts long
+    enough to read."""
+    return Step(name, "run_for", {"frames": frames, "seconds": WAIT_S},
+                lambda reply, run: f"{what} left on screen for {frames} retraces",
+                volatile={**host.RETRACE_STOP,
+                          **{key: "it names the instruction or the clock a retrace stop lands "
+                                  "on, which drift with the host's cycles"
+                             for key in ("summary", "emulated_before_s", "emulated_after_s")},
+                          "cycles": "the emulator's own count, a few cycles apart from run to "
+                                    "run"})
 
 
 def held(reply: Reply, run: Run) -> str:
@@ -191,27 +204,24 @@ STEPS = [
     *opening(boot, HERE / "dpaint-screen-map.json", "paint: freehand"),
     Step("is paint", "screen_map_find", {}, found("paint: freehand")),
     moves("open Color", ([click("color", "down")], "color menu")),
+    counted("menu open"),
     moves("choose Palette", ([click("palette", "up"), {"op": "run_to", "screen": "palette"}],
                              "palette"),
           volatile={"summary": "a row's summary names the instruction its retrace stop lands "
                                "on, which drifts with the host's cycles"}),
     counted("dialog open"),
+    left_on_screen("dialog shown", 80, "the Palette dialog"),
     # The arrow is held until the program's own copy of brown's red reaches the top: a change
     # watch on that byte, and the wait judged only at its firings, filtered by the value.
     Step("mix", "perform", mix, held),
-    Step("orange shown", "run_for", {"frames": 20, "seconds": WAIT_S},
-         lambda reply, run: "the mixed slot left on screen for 20 retraces",
-         volatile={**host.RETRACE_STOP,
-                   **{key: "it names the instruction or the clock a retrace stop lands on, "
-                           "which drift with the host's cycles"
-                      for key in ("summary", "emulated_before_s", "emulated_after_s")},
-                   "cycles": "the emulator's own count, a few cycles apart from run to run"}),
+    left_on_screen("orange shown", 45, "the mixed slot"),
     counted("mixed"),
     Step("orange", "palette", orange_swatch, mixed),
     moves("sky, sun and sea", ([click("ok")], "paint: freehand"),
           shape(["rect_filled", "brown"], [SKY], "paint: rectangle"),
           shape(["circle_filled", "yellow"], [SUN], "paint: circle"),
           shape(["rect_filled", "blue"], [SEA], "paint: rectangle")),
+    counted("sunset"),
     moves("glints and hull", shape(["line", "yellow"], GLINTS, "paint: line"),
           shape(["rect_filled", "black"], [HULL], "paint: rectangle")),
     moves("mast and sail", shape(["line", "black"], [MAST], "paint: line"),
@@ -242,9 +252,11 @@ STEPS = [
 ]
 
 MOMENTS = (
-    Moment("choose Palette", "mixed"),
-    Moment("boat drawn", "boat flipped",
-           skip=16, frames=170),
+    Moment("menu open", "dialog shown"),
+    Moment("dialog shown", "mixed"),
+    Moment("mixed", "sunset", skip=70, frames=237),
+    Moment("sunset", "boat drawn", skip=388, frames=237),
+    Moment("boat drawn", "boat flipped", skip=16, frames=170),
 )
 
 DEMO = declared("dpaint_maps", HERE, STEPS, MOMENTS)

@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # so `demos` impor
 from demos import host  # noqa: E402
 from demos.dpaint.program import (  # noqa: E402
     click,
+    counted,
     declared,
     drag,
     ds_segment,
@@ -262,11 +263,24 @@ def crossing(*spans: tuple[str, int]) -> Any:
     return host.crossing(COLOURS, lambda reply: bytes.fromhex(reply["hex"]), *spans)
 
 
+def held(name: str) -> Step:
+    """The picture left on screen for 40 retraces, so a shape's moment lasts long enough to read."""
+    return Step(name, "run_for", {"frames": 40, "seconds": 120},
+                lambda reply, run: "the shape left on screen for 40 retraces",
+                volatile={**host.RETRACE_STOP,
+                          **{key: "it names the instruction or the clock a retrace stop lands "
+                                  "on, which drift with the host's cycles"
+                             for key in ("summary", "emulated_before_s", "emulated_after_s")},
+                          "cycles": "the emulator's own count, a few cycles apart from run to "
+                                    "run"})
+
+
 STEPS = [
     *opening(boot, HERE / "dpaint-screen-map.json", "paint"),
     Step("find", "screen_map_find", {}, found),
     Step("blue", "send_mouse", {"target": "blue", "button": "left"},
          picked("blue picked off the palette"), events=pointer_events),
+    counted("blue picked"),
     Step("scan", "scan", scan_start, candidates),
     Step("is blue", "scan", {"method": "filter", "value": COLOURS["blue"], "limit": 8},
          narrowed),
@@ -279,7 +293,9 @@ STEPS = [
          lambda reply, run: "the colour byte shown at every stop"),
     shape("sky", "rect_filled", "peach", [SKY]),
     shape("sun", "circle_filled", "yellow", [SUN]),
+    held("sun shown"),
     shape("sea", "rect_filled", "navy", [SEA]),
+    held("sea shown"),
     shape("hull", None, "brown", [HULL]),
     shape("sail", "line", "white", SAIL),
     Step("word", "perform", {"steps": [
@@ -299,8 +315,10 @@ STEPS = [
 
 
 MOMENTS = (
-    Moment("watch", "sun"),
-    Moment("sun", "hull"),
+    Moment("blue picked", "sky"),
+    Moment("sky", "sun shown"),
+    Moment("sun shown", "sea shown"),
+    Moment("sea shown", "sail"),
     Moment("sail", "word"),
 )
 

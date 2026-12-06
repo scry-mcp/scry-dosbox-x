@@ -1,4 +1,4 @@
-Every call of the run with its reply, in order: 28 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
+Every call of the run with its reply, in order: 31 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
 
 **1. `start`**: OK start: DOSBox-X in a window, parked at the debugger before DOS boots
 
@@ -25,6 +25,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/deluxe-paint/dpaint2",
   "conf": "./demos/dpaint_maps/dpaint-maps.conf",
   "conf_digest": "daae6ab9a0232442",
   "watched": true,
@@ -95,18 +96,18 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "screen_wait screen 'paint: freehand': found after 13 frames",
+  "summary": "screen_wait screen 'paint: freehand': found after 12 frames",
   "status": "ok",
   "verdict": "TARGET",
   "predicate": "screen",
   "already": false,
   "waited_s": "<volatile>",
-  "polls": 13,
+  "polls": 12,
   "sampled_every": 0,
   "screen": {"name": "paint: freehand", "layer": "file"},
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 13,
+  "frame": 12,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
@@ -134,7 +135,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "machine_map (real): 22 mcbs, 2 devs, 20 kern, left out: bios_mem, callbacks, vga (see `omitted`)",
+  "summary": "machine_map (real): 22 mcbs, 2 devs, 21 kern, left out: bios_mem, callbacks, vga (see `omitted`)",
   "status": "ok",
   "cpu_mode": "real",
   "mcbs": [
@@ -269,14 +270,14 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     }
   ],
   "devs": [
-    {"header": "0075:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
-    {"header": "0071:0000", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"}
+    {"header": "0071:0048", "attr": "8004", "strat": "0000", "intr": "0000", "name": "NUL"},
+    {"header": "0070:0890", "attr": "8013", "strat": "FFFF", "intr": "FFFF", "name": "CON"}
   ],
   "kern": [
     {"seg": "0070", "size_bytes": 16, "what": "DOS_IHSEG"},
-    {"seg": "0071", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
-    {"seg": "0075", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
-    {"seg": "00a7", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "0071", "size_bytes": 800, "what": "DOS_INFOBLOCK_SEG"},
+    {"seg": "00a3", "size_bytes": 1376, "what": "DOS_SDA_SEG"},
+    {"seg": "00f9", "size_bytes": 64, "what": "DOS_CONDRV_SEG"},
     {"seg": "00fd", "size_bytes": 256, "what": "DOS_CDA_SEG"},
     {"seg": "010d", "size_bytes": 64, "what": "dos.tables.tempdta"},
     {"seg": "0111", "size_bytes": 64, "what": "dos.tables.fcbdelete"},
@@ -290,9 +291,10 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     {"seg": "0449", "size_bytes": 96, "what": "Fake disk buffer head"},
     {"seg": "044f", "size_bytes": 16, "what": "driver.sys.data.list"},
     {"seg": "0450", "size_bytes": 0, "what": "DOS_MEM_START"},
-    {"seg": "c400", "size_bytes": 16, "what": "xms_callback"},
-    {"seg": "c401", "size_bytes": 32, "what": "ems_baseseg"},
-    {"seg": "c403", "size_bytes": 16, "what": "i33loc"}
+    {"seg": "c400", "size_bytes": 48, "what": "MS-DOS 7 shell parameters"},
+    {"seg": "c403", "size_bytes": 16, "what": "xms_callback"},
+    {"seg": "c404", "size_bytes": 32, "what": "ems_baseseg"},
+    {"seg": "c406", "size_bytes": 16, "what": "i33loc"}
   ],
   "xms": [],
   "emu_mem": {
@@ -317,7 +319,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     "tr": {"selector": "0000", "base": "000E3001", "limit": "000000B7*1"},
     "ldtr": {"selector": "0000", "base": "000E3001", "limit": "000000B7*1"}
   },
-  "counts": {"mcbs": 22, "devs": 2, "kern": 20, "xms": 0},
+  "counts": {"mcbs": 22, "devs": 2, "kern": 21, "xms": 0},
   "sources": {
     "mcbs": ["DOS MCBS"],
     "devs": ["DOS DEVS"],
@@ -399,10 +401,10 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 13,
-      "frame_after": 29,
+      "frame_before": 12,
+      "frame_after": 28,
       "reply": {
-        "summary": "send_mouse: pointer at 251,5, program's own pointer not read; sent, reaction not checked, 16 frames to frame 29",
+        "summary": "send_mouse: pointer at 251,5, program's own pointer not read; sent, reaction not checked, 16 frames to frame 28",
         "status": "ok",
         "stop_seq": 18,
         "cause": "<volatile>"
@@ -411,8 +413,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     {
       "step": 1,
       "op": "screen_wait",
-      "frame_before": 29,
-      "frame_after": 29,
+      "frame_before": 28,
+      "frame_after": 28,
       "reply": {"summary": "screen_wait screen 'color menu': already on screen", "status": "ok"}
     },
     {
@@ -432,8 +434,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 29,
-      "frame_after": 29
+      "frame_before": 28,
+      "frame_after": 28
     }
   ],
   "steps_total": 3,
@@ -456,7 +458,44 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**7. `perform`**: OK choose Palette: the map named palette
+**7. `run_for`**: OK menu open: frame 29
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 1,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 1,
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 29,
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 19,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 28,
+  "frame_after": 29,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**8. `perform`**: OK choose Palette: the map named palette
 
 <details><summary>call and reply</summary>
 
@@ -481,21 +520,21 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
       "step": 0,
       "op": "send_mouse",
       "frame_before": 29,
-      "frame_after": 49,
+      "frame_after": 48,
       "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": 38, "cause": "<volatile>"}
     },
     {
       "step": 1,
       "op": "run_to",
-      "frame_before": 49,
-      "frame_after": 50,
+      "frame_before": 48,
+      "frame_after": 49,
       "reply": {"summary": "<volatile>", "status": "ok", "stop_seq": 39, "cause": "<volatile>"}
     },
     {
       "step": 2,
       "op": "screen_wait",
-      "frame_before": 50,
-      "frame_after": 50,
+      "frame_before": 49,
+      "frame_after": 49,
       "reply": {"summary": "<volatile>", "status": "ok"}
     },
     {
@@ -519,8 +558,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 50,
-      "frame_after": 50
+      "frame_before": 49,
+      "frame_after": 49
     }
   ],
   "steps_total": 4,
@@ -528,11 +567,11 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 19,
+    "stop_seq_first": 20,
     "stop_seq_last": 39,
     "surveyed": 2,
     "by_cause": {"the retrace the input's post ran to,": 1, "the retrace a run to a screen ran to,": 1},
-    "unaccounted": 19
+    "unaccounted": 18
   },
   "steps_completed": 4,
   "failed_at": {"available": false, "why": "no step failed"},
@@ -543,7 +582,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**8. `run_for`**: OK dialog open: frame 51
+**9. `run_for`**: OK dialog open: frame 50
 
 <details><summary>call and reply</summary>
 
@@ -562,7 +601,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "polls": 1,
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 51,
+  "frame": 50,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
@@ -571,8 +610,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 50,
-  "frame_after": 51,
+  "frame_before": 49,
+  "frame_after": 50,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -580,7 +619,45 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**9. `perform`**: OK mix: the brown slot picked, and red's arrow held until brown's red reached the top
+**10. `run_for`**: OK dialog shown: the Palette dialog left on screen for 80 retraces
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 80,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 80,
+  "note": "the stop landed in F000:0000CFC5 (linear 0xFCFC5), inside a ROM handler the program called into rather than in the program: `run_for` or `resume` leaves it, and a DPMI guest reaches a protected-mode stop with `stop(until=\"protected\")`",
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 130,
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 41,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 50,
+  "frame_after": 130,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**11. `perform`**: OK mix: the brown slot picked, and red's arrow held until brown's red reached the top
 
 <details><summary>call and reply</summary>
 
@@ -588,8 +665,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 {
   "steps": [
     {"op": "send_mouse", "target": "brown", "button": "left"},
-    {"op": "watch_add", "ref": "31B2:31BC", "mode": "change", "fmt": "u8"},
     {"op": "send_mouse", "target": "red_up", "button": "left", "action": "down"},
+    {"op": "watch_add", "ref": "31B2:31BC", "mode": "change", "fmt": "u8"},
     {
       "op": "screen_wait",
       "screen": "palette",
@@ -597,8 +674,8 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
       "condition": "b@31B2:31BC == 0x3f",
       "seconds": 60
     },
-    {"op": "send_mouse", "button": "left", "action": "up"},
-    {"op": "declaration_clear", "kind": "watch", "all": true}
+    {"op": "declaration_clear", "kind": "watch", "all": true},
+    {"op": "send_mouse", "button": "left", "action": "up"}
   ],
   "summaries": true
 }
@@ -612,70 +689,88 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 51,
-      "frame_after": 74,
+      "frame_before": 130,
+      "frame_after": 151,
       "reply": {
-        "summary": "send_mouse: pointer at 100,59, program's own pointer not read; sent, reaction not checked, 23 frames to frame 74",
+        "summary": "send_mouse: pointer at 100,59, program's own pointer not read; sent, reaction not checked, 21 frames to frame 151",
         "status": "ok",
-        "stop_seq": 63,
+        "stop_seq": 62,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
-      "op": "watch_add",
-      "frame_before": 74,
-      "frame_after": 74,
-      "reply": {"summary": "watch_add 31B2:31BC: armed", "status": "ok"}
-    },
-    {
-      "step": 2,
       "op": "send_mouse",
-      "frame_before": 74,
-      "frame_after": 94,
+      "frame_before": 151,
+      "frame_after": 171,
       "reply": {
-        "summary": "send_mouse: pointer at 7,39, program's own pointer not read; sent, reaction not checked, 22 frames to frame 94",
+        "summary": "send_mouse: pointer at 7,39, program's own pointer not read; sent, reaction not checked, 20 frames to frame 171",
         "status": "ok",
-        "stop_seq": 85,
+        "stop_seq": 82,
         "cause": "<volatile>"
       }
     },
     {
+      "step": 2,
+      "op": "watch_add",
+      "frame_before": 171,
+      "frame_after": 171,
+      "reply": {"summary": "watch_add 31B2:31BC: armed", "status": "ok"}
+    },
+    {
       "step": 3,
       "op": "screen_wait",
-      "frame_before": 94,
-      "frame_after": 105,
+      "frame_before": 171,
+      "frame_after": 180,
       "reply": {
-        "summary": "screen_wait screen 'palette': found after 28 firings of watch '31B2:31BC'",
+        "summary": "screen_wait screen 'palette': found after 24 firings of watch '31B2:31BC'",
         "status": "ok",
-        "stop_seq": 86,
+        "stop_seq": 83,
         "cause": "<volatile>"
       }
     },
     {
       "step": 4,
-      "op": "send_mouse",
-      "frame_before": 105,
-      "frame_after": 115,
-      "reply": {
-        "summary": "send_mouse: pointer at 7,39; sent, reaction not checked, 76 frames to frame 115",
-        "status": "ok",
-        "stop_seq": 162,
-        "cause": "<volatile>"
-      }
+      "op": "declaration_clear",
+      "frame_before": 180,
+      "frame_after": 180,
+      "reply": {"summary": "declaration_clear watch all: 1 cleared", "status": "ok"}
     },
     {
       "step": 5,
-      "op": "declaration_clear",
+      "op": "send_mouse",
       "reply": {
-        "summary": "declaration_clear watch all: 1 cleared",
+        "summary": "send_mouse: pointer at 7,39; sent, reaction not checked, 11 frames to frame 191",
         "status": "ok",
-        "declarations_cleared": 1,
-        "disarmed": ["BPMEM 31B2:31BC (3F)"],
+        "units": "screen",
+        "button": "left",
+        "action": "up",
+        "route": "guest",
+        "pointer": {
+          "screen": {"x": 7, "y": 39, "width": 640, "height": 480},
+          "mouse": {"x": 60, "y": 316, "max_x": 5112, "max_y": 3832},
+          "buttons": [],
+          "bios_mode": "0x12"
+        },
+        "arrived": true,
+        "polls": 11,
+        "pc": "<volatile>",
+        "cpu_mode": "real",
+        "stop_seq": 94,
+        "frame": 191,
+        "instruction": "<volatile>",
+        "regs": "<volatile>",
+        "watches": [],
+        "cause": "<volatile>",
+        "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+        "verify": {
+          "checked": false,
+          "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
+        },
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 115,
-      "frame_after": 115
+      "frame_before": 180,
+      "frame_after": 191
     }
   ],
   "steps_total": 6,
@@ -683,14 +778,14 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 41,
-    "stop_seq_last": 162,
+    "stop_seq_first": 42,
+    "stop_seq_last": 94,
     "surveyed": 4,
     "by_cause": {
-      "the retrace the input's post ran to,": 1,
-      "no declared code breakpoint, and the debugger does not say which row stopped the machine, so what made this stop cannot be told": 3
+      "the retrace the input's post ran to,": 3,
+      "no declared code breakpoint, and the debugger does not say which row stopped the machine, so what made this stop cannot be told": 1
     },
-    "unaccounted": 118
+    "unaccounted": 49
   },
   "steps_completed": 6,
   "failed_at": {"available": false, "why": "no step failed"},
@@ -701,13 +796,13 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**10. `run_for`**: OK orange shown: the mixed slot left on screen for 20 retraces
+**12. `run_for`**: OK orange shown: the mixed slot left on screen for 45 retraces
 
 <details><summary>call and reply</summary>
 
 ```json
 {
-  "frames": 20,
+  "frames": 45,
   "seconds": 60
 }
 ```
@@ -717,21 +812,21 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "verdict": "ELAPSED",
-  "polls": 20,
+  "polls": 45,
   "note": "the stop landed in F000:0000CFC5 (linear 0xFCFC5), inside a ROM handler the program called into rather than in the program: `run_for` or `resume` leaves it, and a DPMI guest reaches a protected-mode stop with `stop(until=\"protected\")`",
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 135,
+  "frame": 236,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 163,
+  "stop_seq": 95,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 115,
-  "frame_after": 135,
+  "frame_before": 191,
+  "frame_after": 236,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -739,7 +834,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**11. `run_for`**: OK mixed: frame 136
+**13. `run_for`**: OK mixed: frame 237
 
 <details><summary>call and reply</summary>
 
@@ -758,17 +853,17 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
   "polls": 1,
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 136,
+  "frame": 237,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 164,
+  "stop_seq": 96,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 135,
-  "frame_after": 136,
+  "frame_before": 236,
+  "frame_after": 237,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -776,7 +871,7 @@ Every call of the run with its reply, in order: 28 calls. `<volatile>` stands fo
 
 </details>
 
-**12. `palette`**: OK orange: the brown slot now holds #ff5500, orange
+**14. `palette`**: OK orange: the brown slot now holds #ff5500, orange
 
 <details><summary>call and reply</summary>
 
@@ -817,7 +912,7 @@ Also attached: image/png.
 
 </details>
 
-**13. `perform`**: OK sky, sun and sea: the map named paint: freehand, then paint: rectangle, then paint: circle, then paint: rectangle
+**15. `perform`**: OK sky, sun and sea: the map named paint: freehand, then paint: rectangle, then paint: circle, then paint: rectangle
 
 <details><summary>call and reply</summary>
 
@@ -866,211 +961,211 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 136,
-      "frame_after": 157,
+      "frame_before": 237,
+      "frame_after": 258,
       "reply": {
-        "summary": "send_mouse: pointer at 37,149, program's own pointer not read; sent, reaction not checked, 21 frames to frame 157",
+        "summary": "send_mouse: pointer at 37,149, program's own pointer not read; sent, reaction not checked, 21 frames to frame 258",
         "status": "ok",
-        "stop_seq": 185,
+        "stop_seq": 117,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "screen_wait",
-      "frame_before": 157,
-      "frame_after": 159,
+      "frame_before": 258,
+      "frame_after": 260,
       "reply": {
         "summary": "screen_wait screen 'paint: freehand': found after 2 frames",
         "status": "ok",
-        "stop_seq": 186,
+        "stop_seq": 118,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "screen_map_find",
-      "frame_before": 159,
-      "frame_after": 159,
+      "frame_before": 260,
+      "frame_after": 260,
       "reply": {"summary": "screen_map_find: paint: freehand (file), 14 controls", "status": "ok"}
     },
     {
       "step": 3,
       "op": "send_mouse",
-      "frame_before": 159,
-      "frame_after": 182,
+      "frame_before": 260,
+      "frame_after": 283,
       "reply": {
-        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 23 frames to frame 182",
+        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 23 frames to frame 283",
         "status": "ok",
-        "stop_seq": 209,
+        "stop_seq": 141,
         "cause": "<volatile>"
       }
     },
     {
       "step": 4,
       "op": "send_mouse",
-      "frame_before": 182,
-      "frame_after": 207,
+      "frame_before": 283,
+      "frame_after": 308,
       "reply": {
-        "summary": "send_mouse: pointer at 604,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 207",
+        "summary": "send_mouse: pointer at 604,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 308",
         "status": "ok",
-        "stop_seq": 234,
+        "stop_seq": 166,
         "cause": "<volatile>"
       }
     },
     {
       "step": 5,
       "op": "send_mouse",
-      "frame_before": 207,
-      "frame_after": 237,
+      "frame_before": 308,
+      "frame_after": 338,
       "reply": {
-        "summary": "send_mouse: pointer at 587,259, program's own pointer not read; sent, reaction not checked, 30 frames to frame 237",
+        "summary": "send_mouse: pointer at 587,259, program's own pointer not read; sent, reaction not checked, 30 frames to frame 338",
         "status": "ok",
-        "stop_seq": 264,
+        "stop_seq": 196,
         "cause": "<volatile>"
       }
     },
     {
       "step": 6,
       "op": "send_mouse",
-      "frame_before": 237,
-      "frame_after": 252,
+      "frame_before": 338,
+      "frame_after": 353,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 252",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 353",
         "status": "ok",
-        "stop_seq": 279,
+        "stop_seq": 211,
         "cause": "<volatile>"
       }
     },
     {
       "step": 7,
       "op": "screen_wait",
-      "frame_before": 252,
-      "frame_after": 252,
+      "frame_before": 353,
+      "frame_after": 353,
       "reply": {"summary": "screen_wait screen 'paint: rectangle': already on screen", "status": "ok"}
     },
     {
       "step": 8,
       "op": "screen_map_find",
-      "frame_before": 252,
-      "frame_after": 252,
+      "frame_before": 353,
+      "frame_after": 353,
       "reply": {"summary": "screen_map_find: paint: rectangle (file), 14 controls", "status": "ok"}
     },
     {
       "step": 9,
       "op": "send_mouse",
-      "frame_before": 252,
-      "frame_after": 277,
+      "frame_before": 353,
+      "frame_after": 378,
       "reply": {
-        "summary": "send_mouse: pointer at 634,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 277",
+        "summary": "send_mouse: pointer at 634,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 378",
         "status": "ok",
-        "stop_seq": 304,
+        "stop_seq": 236,
         "cause": "<volatile>"
       }
     },
     {
       "step": 10,
       "op": "send_mouse",
-      "frame_before": 277,
-      "frame_after": 302,
+      "frame_before": 378,
+      "frame_after": 403,
       "reply": {
-        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 302",
+        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 403",
         "status": "ok",
-        "stop_seq": 329,
+        "stop_seq": 261,
         "cause": "<volatile>"
       }
     },
     {
       "step": 11,
       "op": "send_mouse",
-      "frame_before": 302,
-      "frame_after": 332,
+      "frame_before": 403,
+      "frame_after": 433,
       "reply": {
-        "summary": "send_mouse: pointer at 356,259, program's own pointer not read; sent, reaction not checked, 30 frames to frame 332",
+        "summary": "send_mouse: pointer at 356,259, program's own pointer not read; sent, reaction not checked, 30 frames to frame 433",
         "status": "ok",
-        "stop_seq": 359,
+        "stop_seq": 291,
         "cause": "<volatile>"
       }
     },
     {
       "step": 12,
       "op": "send_mouse",
-      "frame_before": 332,
-      "frame_after": 347,
+      "frame_before": 433,
+      "frame_after": 448,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 347",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 448",
         "status": "ok",
-        "stop_seq": 374,
+        "stop_seq": 306,
         "cause": "<volatile>"
       }
     },
     {
       "step": 13,
       "op": "screen_wait",
-      "frame_before": 347,
-      "frame_after": 347,
+      "frame_before": 448,
+      "frame_after": 448,
       "reply": {"summary": "screen_wait screen 'paint: circle': already on screen", "status": "ok"}
     },
     {
       "step": 14,
       "op": "screen_map_find",
-      "frame_before": 347,
-      "frame_after": 347,
+      "frame_before": 448,
+      "frame_after": 448,
       "reply": {"summary": "screen_map_find: paint: circle (file), 14 controls", "status": "ok"}
     },
     {
       "step": 15,
       "op": "send_mouse",
-      "frame_before": 347,
-      "frame_after": 372,
+      "frame_before": 448,
+      "frame_after": 473,
       "reply": {
-        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 372",
+        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 473",
         "status": "ok",
-        "stop_seq": 399,
+        "stop_seq": 331,
         "cause": "<volatile>"
       }
     },
     {
       "step": 16,
       "op": "send_mouse",
-      "frame_before": 372,
-      "frame_after": 397,
+      "frame_before": 473,
+      "frame_after": 498,
       "reply": {
-        "summary": "send_mouse: pointer at 604,344, program's own pointer not read; sent, reaction not checked, 25 frames to frame 397",
+        "summary": "send_mouse: pointer at 604,344, program's own pointer not read; sent, reaction not checked, 25 frames to frame 498",
         "status": "ok",
-        "stop_seq": 424,
+        "stop_seq": 356,
         "cause": "<volatile>"
       }
     },
     {
       "step": 17,
       "op": "send_mouse",
-      "frame_before": 397,
-      "frame_after": 427,
+      "frame_before": 498,
+      "frame_after": 528,
       "reply": {
-        "summary": "send_mouse: pointer at 587,475, program's own pointer not read; sent, reaction not checked, 30 frames to frame 427",
+        "summary": "send_mouse: pointer at 587,475, program's own pointer not read; sent, reaction not checked, 30 frames to frame 528",
         "status": "ok",
-        "stop_seq": 454,
+        "stop_seq": 386,
         "cause": "<volatile>"
       }
     },
     {
       "step": 18,
       "op": "send_mouse",
-      "frame_before": 427,
-      "frame_after": 442,
+      "frame_before": 528,
+      "frame_after": 543,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 442",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 543",
         "status": "ok",
-        "stop_seq": 469,
+        "stop_seq": 401,
         "cause": "<volatile>"
       }
     },
     {
       "step": 19,
       "op": "screen_wait",
-      "frame_before": 442,
-      "frame_after": 442,
+      "frame_before": 543,
+      "frame_after": 543,
       "reply": {"summary": "screen_wait screen 'paint: rectangle': already on screen", "status": "ok"}
     },
     {
@@ -1102,8 +1197,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 442,
-      "frame_after": 442
+      "frame_before": 543,
+      "frame_after": 543
     }
   ],
   "steps_total": 21,
@@ -1111,8 +1206,8 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 165,
-    "stop_seq_last": 469,
+    "stop_seq_first": 97,
+    "stop_seq_last": 401,
     "surveyed": 14,
     "by_cause": {
       "the retrace the input's post ran to,": 13,
@@ -1129,7 +1224,44 @@ Also attached: image/png.
 
 </details>
 
-**14. `perform`**: OK glints and hull: the map named paint: line, then paint: rectangle
+**16. `run_for`**: OK sunset: frame 544
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 1,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 1,
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 544,
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 402,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 543,
+  "frame_after": 544,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**17. `perform`**: OK glints and hull: the map named paint: line, then paint: rectangle
 
 <details><summary>call and reply</summary>
 
@@ -1195,142 +1327,142 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 442,
-      "frame_after": 467,
+      "frame_before": 544,
+      "frame_after": 568,
       "reply": {
-        "summary": "send_mouse: pointer at 605,89, program's own pointer not read; sent, reaction not checked, 25 frames to frame 467",
+        "summary": "send_mouse: pointer at 605,89, program's own pointer not read; sent, reaction not checked, 24 frames to frame 568",
         "status": "ok",
-        "stop_seq": 494,
+        "stop_seq": 426,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 467,
-      "frame_after": 492,
+      "frame_before": 568,
+      "frame_after": 593,
       "reply": {
-        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 492",
+        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 593",
         "status": "ok",
-        "stop_seq": 519,
+        "stop_seq": 451,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "send_mouse",
-      "frame_before": 492,
-      "frame_after": 522,
+      "frame_before": 593,
+      "frame_after": 623,
       "reply": {
-        "summary": "send_mouse: pointer at 336,272, program's own pointer not read; sent, reaction not checked, 30 frames to frame 522",
+        "summary": "send_mouse: pointer at 336,272, program's own pointer not read; sent, reaction not checked, 30 frames to frame 623",
         "status": "ok",
-        "stop_seq": 549,
+        "stop_seq": 481,
         "cause": "<volatile>"
       }
     },
     {
       "step": 3,
       "op": "send_mouse",
-      "frame_before": 522,
-      "frame_after": 552,
+      "frame_before": 623,
+      "frame_after": 653,
       "reply": {
-        "summary": "send_mouse: pointer at 322,284, program's own pointer not read; sent, reaction not checked, 30 frames to frame 552",
+        "summary": "send_mouse: pointer at 322,284, program's own pointer not read; sent, reaction not checked, 30 frames to frame 653",
         "status": "ok",
-        "stop_seq": 579,
+        "stop_seq": 511,
         "cause": "<volatile>"
       }
     },
     {
       "step": 4,
       "op": "send_mouse",
-      "frame_before": 552,
-      "frame_after": 582,
+      "frame_before": 653,
+      "frame_after": 683,
       "reply": {
-        "summary": "send_mouse: pointer at 308,296, program's own pointer not read; sent, reaction not checked, 30 frames to frame 582",
+        "summary": "send_mouse: pointer at 308,296, program's own pointer not read; sent, reaction not checked, 30 frames to frame 683",
         "status": "ok",
-        "stop_seq": 609,
+        "stop_seq": 541,
         "cause": "<volatile>"
       }
     },
     {
       "step": 5,
       "op": "send_mouse",
-      "frame_before": 582,
-      "frame_after": 597,
+      "frame_before": 683,
+      "frame_after": 698,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 597",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 698",
         "status": "ok",
-        "stop_seq": 624,
+        "stop_seq": 556,
         "cause": "<volatile>"
       }
     },
     {
       "step": 6,
       "op": "screen_wait",
-      "frame_before": 597,
-      "frame_after": 597,
+      "frame_before": 698,
+      "frame_after": 698,
       "reply": {"summary": "screen_wait screen 'paint: line': already on screen", "status": "ok"}
     },
     {
       "step": 7,
       "op": "screen_map_find",
-      "frame_before": 597,
-      "frame_after": 597,
+      "frame_before": 698,
+      "frame_after": 698,
       "reply": {"summary": "screen_map_find: paint: line (file), 14 controls", "status": "ok"}
     },
     {
       "step": 8,
       "op": "send_mouse",
-      "frame_before": 597,
-      "frame_after": 622,
+      "frame_before": 698,
+      "frame_after": 723,
       "reply": {
-        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 622",
+        "summary": "send_mouse: pointer at 610,142, program's own pointer not read; sent, reaction not checked, 25 frames to frame 723",
         "status": "ok",
-        "stop_seq": 649,
+        "stop_seq": 581,
         "cause": "<volatile>"
       }
     },
     {
       "step": 9,
       "op": "send_mouse",
-      "frame_before": 622,
-      "frame_after": 647,
+      "frame_before": 723,
+      "frame_after": 748,
       "reply": {
-        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 647",
+        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 748",
         "status": "ok",
-        "stop_seq": 674,
+        "stop_seq": 606,
         "cause": "<volatile>"
       }
     },
     {
       "step": 10,
       "op": "send_mouse",
-      "frame_before": 647,
-      "frame_after": 677,
+      "frame_before": 748,
+      "frame_after": 778,
       "reply": {
-        "summary": "send_mouse: pointer at 180,395, program's own pointer not read; sent, reaction not checked, 30 frames to frame 677",
+        "summary": "send_mouse: pointer at 180,395, program's own pointer not read; sent, reaction not checked, 30 frames to frame 778",
         "status": "ok",
-        "stop_seq": 704,
+        "stop_seq": 636,
         "cause": "<volatile>"
       }
     },
     {
       "step": 11,
       "op": "send_mouse",
-      "frame_before": 677,
-      "frame_after": 692,
+      "frame_before": 778,
+      "frame_after": 793,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 692",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 793",
         "status": "ok",
-        "stop_seq": 719,
+        "stop_seq": 651,
         "cause": "<volatile>"
       }
     },
     {
       "step": 12,
       "op": "screen_wait",
-      "frame_before": 692,
-      "frame_after": 692,
+      "frame_before": 793,
+      "frame_after": 793,
       "reply": {"summary": "screen_wait screen 'paint: rectangle': already on screen", "status": "ok"}
     },
     {
@@ -1362,8 +1494,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 692,
-      "frame_after": 692
+      "frame_before": 793,
+      "frame_after": 793
     }
   ],
   "steps_total": 14,
@@ -1371,11 +1503,11 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 470,
-    "stop_seq_last": 719,
+    "stop_seq_first": 403,
+    "stop_seq_last": 651,
     "surveyed": 10,
     "by_cause": {"the retrace the input's post ran to,": 10},
-    "unaccounted": 240
+    "unaccounted": 239
   },
   "steps_completed": 14,
   "failed_at": {"available": false, "why": "no step failed"},
@@ -1386,7 +1518,7 @@ Also attached: image/png.
 
 </details>
 
-**15. `perform`**: OK mast and sail: the map named paint: line, then paint: line
+**18. `perform`**: OK mast and sail: the map named paint: line, then paint: line
 
 <details><summary>call and reply</summary>
 
@@ -1442,118 +1574,118 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 692,
-      "frame_after": 717,
+      "frame_before": 793,
+      "frame_after": 818,
       "reply": {
-        "summary": "send_mouse: pointer at 605,89, program's own pointer not read; sent, reaction not checked, 25 frames to frame 717",
+        "summary": "send_mouse: pointer at 605,89, program's own pointer not read; sent, reaction not checked, 25 frames to frame 818",
         "status": "ok",
-        "stop_seq": 744,
+        "stop_seq": 676,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 717,
-      "frame_after": 742,
+      "frame_before": 818,
+      "frame_after": 843,
       "reply": {
-        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 742",
+        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 843",
         "status": "ok",
-        "stop_seq": 769,
+        "stop_seq": 701,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "send_mouse",
-      "frame_before": 742,
-      "frame_after": 772,
+      "frame_before": 843,
+      "frame_after": 873,
       "reply": {
-        "summary": "send_mouse: pointer at 140,320, program's own pointer not read; sent, reaction not checked, 30 frames to frame 772",
+        "summary": "send_mouse: pointer at 140,320, program's own pointer not read; sent, reaction not checked, 30 frames to frame 873",
         "status": "ok",
-        "stop_seq": 799,
+        "stop_seq": 731,
         "cause": "<volatile>"
       }
     },
     {
       "step": 3,
       "op": "send_mouse",
-      "frame_before": 772,
-      "frame_after": 787,
+      "frame_before": 873,
+      "frame_after": 888,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 787",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 888",
         "status": "ok",
-        "stop_seq": 814,
+        "stop_seq": 746,
         "cause": "<volatile>"
       }
     },
     {
       "step": 4,
       "op": "screen_wait",
-      "frame_before": 787,
-      "frame_after": 787,
+      "frame_before": 888,
+      "frame_after": 888,
       "reply": {"summary": "screen_wait screen 'paint: line': already on screen", "status": "ok"}
     },
     {
       "step": 5,
       "op": "screen_map_find",
-      "frame_before": 787,
-      "frame_after": 787,
+      "frame_before": 888,
+      "frame_after": 888,
       "reply": {"summary": "screen_map_find: paint: line (file), 14 controls", "status": "ok"}
     },
     {
       "step": 6,
       "op": "send_mouse",
-      "frame_before": 787,
-      "frame_after": 812,
+      "frame_before": 888,
+      "frame_after": 913,
       "reply": {
-        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 812",
+        "summary": "send_mouse: pointer at 628,448, program's own pointer not read; sent, reaction not checked, 25 frames to frame 913",
         "status": "ok",
-        "stop_seq": 839,
+        "stop_seq": 771,
         "cause": "<volatile>"
       }
     },
     {
       "step": 7,
       "op": "send_mouse",
-      "frame_before": 812,
-      "frame_after": 842,
+      "frame_before": 913,
+      "frame_after": 943,
       "reply": {
-        "summary": "send_mouse: pointer at 176,374, program's own pointer not read; sent, reaction not checked, 30 frames to frame 842",
+        "summary": "send_mouse: pointer at 176,374, program's own pointer not read; sent, reaction not checked, 30 frames to frame 943",
         "status": "ok",
-        "stop_seq": 869,
+        "stop_seq": 801,
         "cause": "<volatile>"
       }
     },
     {
       "step": 8,
       "op": "send_mouse",
-      "frame_before": 842,
-      "frame_after": 872,
+      "frame_before": 943,
+      "frame_after": 973,
       "reply": {
-        "summary": "send_mouse: pointer at 142,374, program's own pointer not read; sent, reaction not checked, 30 frames to frame 872",
+        "summary": "send_mouse: pointer at 142,374, program's own pointer not read; sent, reaction not checked, 30 frames to frame 973",
         "status": "ok",
-        "stop_seq": 899,
+        "stop_seq": 831,
         "cause": "<volatile>"
       }
     },
     {
       "step": 9,
       "op": "send_mouse",
-      "frame_before": 872,
-      "frame_after": 887,
+      "frame_before": 973,
+      "frame_after": 988,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 887",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 988",
         "status": "ok",
-        "stop_seq": 914,
+        "stop_seq": 846,
         "cause": "<volatile>"
       }
     },
     {
       "step": 10,
       "op": "screen_wait",
-      "frame_before": 887,
-      "frame_after": 887,
+      "frame_before": 988,
+      "frame_after": 988,
       "reply": {"summary": "screen_wait screen 'paint: line': already on screen", "status": "ok"}
     },
     {
@@ -1585,8 +1717,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 887,
-      "frame_after": 887
+      "frame_before": 988,
+      "frame_after": 988
     }
   ],
   "steps_total": 12,
@@ -1594,8 +1726,8 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 720,
-    "stop_seq_last": 914,
+    "stop_seq_first": 652,
+    "stop_seq_last": 846,
     "surveyed": 8,
     "by_cause": {"the retrace the input's post ran to,": 8},
     "unaccounted": 187
@@ -1609,7 +1741,7 @@ Also attached: image/png.
 
 </details>
 
-**16. `perform`**: OK SCRY: the map named paint: text, then paint: freehand
+**19. `perform`**: OK SCRY: the map named paint: text, then paint: freehand
 
 <details><summary>call and reply</summary>
 
@@ -1640,106 +1772,106 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 887,
-      "frame_after": 912,
+      "frame_before": 988,
+      "frame_after": 1013,
       "reply": {
-        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 912",
+        "summary": "send_mouse: pointer at 604,323, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1013",
         "status": "ok",
-        "stop_seq": 939,
+        "stop_seq": 871,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 912,
-      "frame_after": 937,
+      "frame_before": 1013,
+      "frame_after": 1038,
       "reply": {
-        "summary": "send_mouse: pointer at 629,185, program's own pointer not read; sent, reaction not checked, 25 frames to frame 937",
+        "summary": "send_mouse: pointer at 629,185, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1038",
         "status": "ok",
-        "stop_seq": 964,
+        "stop_seq": 896,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "send_mouse",
-      "frame_before": 937,
-      "frame_after": 952,
+      "frame_before": 1038,
+      "frame_after": 1053,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 952",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1053",
         "status": "ok",
-        "stop_seq": 979,
+        "stop_seq": 911,
         "cause": "<volatile>"
       }
     },
     {
       "step": 3,
       "op": "screen_wait",
-      "frame_before": 952,
-      "frame_after": 952,
+      "frame_before": 1053,
+      "frame_after": 1053,
       "reply": {"summary": "screen_wait screen 'paint: text': already on screen", "status": "ok"}
     },
     {
       "step": 4,
       "op": "screen_map_find",
-      "frame_before": 952,
-      "frame_after": 952,
+      "frame_before": 1053,
+      "frame_after": 1053,
       "reply": {"summary": "screen_map_find: paint: text (file), 14 controls", "status": "ok"}
     },
     {
       "step": 5,
       "op": "send_mouse",
-      "frame_before": 952,
-      "frame_after": 977,
+      "frame_before": 1053,
+      "frame_after": 1078,
       "reply": {
-        "summary": "send_mouse: pointer at 40,60, program's own pointer not read; sent, reaction not checked, 25 frames to frame 977",
+        "summary": "send_mouse: pointer at 40,60, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1078",
         "status": "ok",
-        "stop_seq": 1004,
+        "stop_seq": 936,
         "cause": "<volatile>"
       }
     },
     {
       "step": 6,
       "op": "send_keys",
-      "frame_before": 977,
-      "frame_after": 1027,
+      "frame_before": 1078,
+      "frame_after": 1128,
       "reply": {
-        "summary": "send_keys (guest): sent, reaction not checked, 50 frames to frame 1027",
+        "summary": "send_keys (guest): sent, reaction not checked, 50 frames to frame 1128",
         "status": "ok",
-        "stop_seq": 1054,
+        "stop_seq": 986,
         "cause": "<volatile>"
       }
     },
     {
       "step": 7,
       "op": "send_mouse",
-      "frame_before": 1027,
-      "frame_after": 1052,
+      "frame_before": 1128,
+      "frame_after": 1153,
       "reply": {
-        "summary": "send_mouse: pointer at 629,65, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1052",
+        "summary": "send_mouse: pointer at 629,65, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1153",
         "status": "ok",
-        "stop_seq": 1079,
+        "stop_seq": 1011,
         "cause": "<volatile>"
       }
     },
     {
       "step": 8,
       "op": "send_mouse",
-      "frame_before": 1052,
-      "frame_after": 1067,
+      "frame_before": 1153,
+      "frame_after": 1168,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1067",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1168",
         "status": "ok",
-        "stop_seq": 1094,
+        "stop_seq": 1026,
         "cause": "<volatile>"
       }
     },
     {
       "step": 9,
       "op": "screen_wait",
-      "frame_before": 1067,
-      "frame_after": 1067,
+      "frame_before": 1168,
+      "frame_after": 1168,
       "reply": {"summary": "screen_wait screen 'paint: freehand': already on screen", "status": "ok"}
     },
     {
@@ -1771,8 +1903,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 1067,
-      "frame_after": 1067
+      "frame_before": 1168,
+      "frame_after": 1168
     }
   ],
   "steps_total": 11,
@@ -1780,8 +1912,8 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 915,
-    "stop_seq_last": 1094,
+    "stop_seq_first": 847,
+    "stop_seq_last": 1026,
     "surveyed": 7,
     "by_cause": {"the retrace the input's post ran to,": 7},
     "unaccounted": 173
@@ -1795,7 +1927,7 @@ Also attached: image/png.
 
 </details>
 
-**17. `run_for`**: OK boat drawn: frame 1068
+**20. `run_for`**: OK boat drawn: frame 1169
 
 <details><summary>call and reply</summary>
 
@@ -1814,17 +1946,17 @@ Also attached: image/png.
   "polls": 1,
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 1068,
+  "frame": 1169,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 1095,
+  "stop_seq": 1027,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 1067,
-  "frame_after": 1068,
+  "frame_before": 1168,
+  "frame_after": 1169,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -1832,7 +1964,7 @@ Also attached: image/png.
 
 </details>
 
-**18. `perform`**: OK flip the boat: the map named paint: grab, then paint: custom brush, then brush menu, then paint: custom brush, then paint: custom brush
+**21. `perform`**: OK flip the boat: the map named paint: grab, then paint: custom brush, then brush menu, then paint: custom brush, then paint: custom brush
 
 <details><summary>call and reply</summary>
 
@@ -1879,177 +2011,177 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 1068,
-      "frame_after": 1092,
+      "frame_before": 1169,
+      "frame_after": 1193,
       "reply": {
-        "summary": "send_mouse: pointer at 605,185, program's own pointer not read; sent, reaction not checked, 24 frames to frame 1092",
+        "summary": "send_mouse: pointer at 605,185, program's own pointer not read; sent, reaction not checked, 24 frames to frame 1193",
         "status": "ok",
-        "stop_seq": 1119,
+        "stop_seq": 1051,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 1092,
-      "frame_after": 1107,
+      "frame_before": 1193,
+      "frame_after": 1208,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1107",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1208",
         "status": "ok",
-        "stop_seq": 1134,
+        "stop_seq": 1066,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "screen_wait",
-      "frame_before": 1107,
-      "frame_after": 1107,
+      "frame_before": 1208,
+      "frame_after": 1208,
       "reply": {"summary": "screen_wait screen 'paint: grab': already on screen", "status": "ok"}
     },
     {
       "step": 3,
       "op": "screen_map_find",
-      "frame_before": 1107,
-      "frame_after": 1107,
+      "frame_before": 1208,
+      "frame_after": 1208,
       "reply": {"summary": "screen_map_find: paint: grab (file), 14 controls", "status": "ok"}
     },
     {
       "step": 4,
       "op": "send_mouse",
-      "frame_before": 1107,
-      "frame_after": 1137,
+      "frame_before": 1208,
+      "frame_after": 1238,
       "reply": {
-        "summary": "send_mouse: pointer at 184,399, program's own pointer not read; sent, reaction not checked, 30 frames to frame 1137",
+        "summary": "send_mouse: pointer at 184,399, program's own pointer not read; sent, reaction not checked, 30 frames to frame 1238",
         "status": "ok",
-        "stop_seq": 1164,
+        "stop_seq": 1096,
         "cause": "<volatile>"
       }
     },
     {
       "step": 5,
       "op": "send_mouse",
-      "frame_before": 1137,
-      "frame_after": 1152,
+      "frame_before": 1238,
+      "frame_after": 1253,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1152",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1253",
         "status": "ok",
-        "stop_seq": 1179,
+        "stop_seq": 1111,
         "cause": "<volatile>"
       }
     },
     {
       "step": 6,
       "op": "screen_wait",
-      "frame_before": 1152,
-      "frame_after": 1152,
+      "frame_before": 1253,
+      "frame_after": 1253,
       "reply": {"summary": "screen_wait screen 'paint: custom brush': already on screen", "status": "ok"}
     },
     {
       "step": 7,
       "op": "screen_map_find",
-      "frame_before": 1152,
-      "frame_after": 1152,
+      "frame_before": 1253,
+      "frame_after": 1253,
       "reply": {"summary": "screen_map_find: paint: custom brush (file), 14 controls", "status": "ok"}
     },
     {
       "step": 8,
       "op": "send_mouse",
-      "frame_before": 1152,
-      "frame_after": 1172,
+      "frame_before": 1253,
+      "frame_after": 1273,
       "reply": {
-        "summary": "send_mouse: pointer at 203,5, program's own pointer not read; sent, reaction not checked, 20 frames to frame 1172",
+        "summary": "send_mouse: pointer at 203,5, program's own pointer not read; sent, reaction not checked, 20 frames to frame 1273",
         "status": "ok",
-        "stop_seq": 1199,
+        "stop_seq": 1131,
         "cause": "<volatile>"
       }
     },
     {
       "step": 9,
       "op": "screen_wait",
-      "frame_before": 1172,
-      "frame_after": 1172,
+      "frame_before": 1273,
+      "frame_after": 1273,
       "reply": {"summary": "screen_wait screen 'brush menu': already on screen", "status": "ok"}
     },
     {
       "step": 10,
       "op": "screen_map_find",
-      "frame_before": 1172,
-      "frame_after": 1172,
+      "frame_before": 1273,
+      "frame_after": 1273,
       "reply": {"summary": "screen_map_find: brush menu (file), 2 controls", "status": "ok"}
     },
     {
       "step": 11,
       "op": "send_mouse",
-      "frame_before": 1172,
-      "frame_after": 1192,
+      "frame_before": 1273,
+      "frame_after": 1293,
       "reply": {
-        "summary": "send_mouse: pointer at 269,18, program's own pointer not read; sent, reaction not checked, 20 frames to frame 1192",
+        "summary": "send_mouse: pointer at 269,18, program's own pointer not read; sent, reaction not checked, 20 frames to frame 1293",
         "status": "ok",
-        "stop_seq": 1219,
+        "stop_seq": 1151,
         "cause": "<volatile>"
       }
     },
     {
       "step": 12,
       "op": "send_mouse",
-      "frame_before": 1192,
-      "frame_after": 1207,
+      "frame_before": 1293,
+      "frame_after": 1308,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1207",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1308",
         "status": "ok",
-        "stop_seq": 1234,
+        "stop_seq": 1166,
         "cause": "<volatile>"
       }
     },
     {
       "step": 13,
       "op": "screen_wait",
-      "frame_before": 1207,
-      "frame_after": 1217,
+      "frame_before": 1308,
+      "frame_after": 1318,
       "reply": {
         "summary": "screen_wait screen 'paint: custom brush': found after 10 frames",
         "status": "ok",
-        "stop_seq": 1235,
+        "stop_seq": 1167,
         "cause": "<volatile>"
       }
     },
     {
       "step": 14,
       "op": "screen_map_find",
-      "frame_before": 1217,
-      "frame_after": 1217,
+      "frame_before": 1318,
+      "frame_after": 1318,
       "reply": {"summary": "screen_map_find: paint: custom brush (file), 14 controls", "status": "ok"}
     },
     {
       "step": 15,
       "op": "send_mouse",
-      "frame_before": 1217,
-      "frame_after": 1238,
+      "frame_before": 1318,
+      "frame_after": 1339,
       "reply": {
-        "summary": "send_mouse: pointer at 440,357, program's own pointer not read; sent, reaction not checked, 21 frames to frame 1238",
+        "summary": "send_mouse: pointer at 440,357, program's own pointer not read; sent, reaction not checked, 21 frames to frame 1339",
         "status": "ok",
-        "stop_seq": 1256,
+        "stop_seq": 1188,
         "cause": "<volatile>"
       }
     },
     {
       "step": 16,
       "op": "send_mouse",
-      "frame_before": 1238,
-      "frame_after": 1253,
+      "frame_before": 1339,
+      "frame_after": 1354,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1253",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1354",
         "status": "ok",
-        "stop_seq": 1271,
+        "stop_seq": 1203,
         "cause": "<volatile>"
       }
     },
     {
       "step": 17,
       "op": "screen_wait",
-      "frame_before": 1253,
-      "frame_after": 1253,
+      "frame_before": 1354,
+      "frame_after": 1354,
       "reply": {"summary": "screen_wait screen 'paint: custom brush': already on screen", "status": "ok"}
     },
     {
@@ -2081,8 +2213,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 1253,
-      "frame_after": 1253
+      "frame_before": 1354,
+      "frame_after": 1354
     }
   ],
   "steps_total": 19,
@@ -2090,8 +2222,8 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 1096,
-    "stop_seq_last": 1271,
+    "stop_seq_first": 1028,
+    "stop_seq_last": 1203,
     "surveyed": 10,
     "by_cause": {
       "the retrace the input's post ran to,": 9,
@@ -2108,7 +2240,7 @@ Also attached: image/png.
 
 </details>
 
-**19. `run_for`**: OK boat flipped: frame 1254
+**22. `run_for`**: OK boat flipped: frame 1355
 
 <details><summary>call and reply</summary>
 
@@ -2127,17 +2259,17 @@ Also attached: image/png.
   "polls": 1,
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 1254,
+  "frame": 1355,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 1272,
+  "stop_seq": 1204,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 1253,
-  "frame_after": 1254,
+  "frame_before": 1354,
+  "frame_after": 1355,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -2145,7 +2277,7 @@ Also attached: image/png.
 
 </details>
 
-**20. `perform`**: OK Pict, and the brush put down: the map named pict menu, then paint: custom brush, then paint: freehand
+**23. `perform`**: OK Pict, and the brush put down: the map named pict menu, then paint: custom brush, then paint: freehand
 
 <details><summary>call and reply</summary>
 
@@ -2177,108 +2309,108 @@ Also attached: image/png.
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 1254,
-      "frame_after": 1273,
+      "frame_before": 1355,
+      "frame_after": 1374,
       "reply": {
-        "summary": "send_mouse: pointer at 119,5, program's own pointer not read; sent, reaction not checked, 19 frames to frame 1273",
+        "summary": "send_mouse: pointer at 119,5, program's own pointer not read; sent, reaction not checked, 19 frames to frame 1374",
         "status": "ok",
-        "stop_seq": 1291,
+        "stop_seq": 1223,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "screen_wait",
-      "frame_before": 1273,
-      "frame_after": 1273,
+      "frame_before": 1374,
+      "frame_after": 1374,
       "reply": {"summary": "screen_wait screen 'pict menu': already on screen", "status": "ok"}
     },
     {
       "step": 2,
       "op": "screen_map_find",
-      "frame_before": 1273,
-      "frame_after": 1273,
+      "frame_before": 1374,
+      "frame_after": 1374,
       "reply": {"summary": "screen_map_find: pict menu (file), 1 control", "status": "ok"}
     },
     {
       "step": 3,
       "op": "send_mouse",
-      "frame_before": 1273,
-      "frame_after": 1288,
+      "frame_before": 1374,
+      "frame_after": 1389,
       "reply": {
-        "summary": "send_mouse: pointer at 119,5; sent, reaction not checked, 15 frames to frame 1288",
+        "summary": "send_mouse: pointer at 119,5; sent, reaction not checked, 15 frames to frame 1389",
         "status": "ok",
-        "stop_seq": 1306,
+        "stop_seq": 1238,
         "cause": "<volatile>"
       }
     },
     {
       "step": 4,
       "op": "send_mouse",
-      "frame_before": 1288,
-      "frame_after": 1303,
+      "frame_before": 1389,
+      "frame_after": 1404,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1303",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1404",
         "status": "ok",
-        "stop_seq": 1321,
+        "stop_seq": 1253,
         "cause": "<volatile>"
       }
     },
     {
       "step": 5,
       "op": "screen_wait",
-      "frame_before": 1303,
-      "frame_after": 1303,
+      "frame_before": 1404,
+      "frame_after": 1404,
       "reply": {"summary": "screen_wait screen 'paint: custom brush': already on screen", "status": "ok"}
     },
     {
       "step": 6,
       "op": "screen_map_find",
-      "frame_before": 1303,
-      "frame_after": 1303,
+      "frame_before": 1404,
+      "frame_after": 1404,
       "reply": {"summary": "screen_map_find: paint: custom brush (file), 14 controls", "status": "ok"}
     },
     {
       "step": 7,
       "op": "send_mouse",
-      "frame_before": 1303,
-      "frame_after": 1328,
+      "frame_before": 1404,
+      "frame_after": 1429,
       "reply": {
-        "summary": "send_mouse: pointer at 599,21, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1328",
+        "summary": "send_mouse: pointer at 599,21, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1429",
         "status": "ok",
-        "stop_seq": 1346,
+        "stop_seq": 1278,
         "cause": "<volatile>"
       }
     },
     {
       "step": 8,
       "op": "send_mouse",
-      "frame_before": 1328,
-      "frame_after": 1353,
+      "frame_before": 1429,
+      "frame_after": 1454,
       "reply": {
-        "summary": "send_mouse: pointer at 629,65, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1353",
+        "summary": "send_mouse: pointer at 629,65, program's own pointer not read; sent, reaction not checked, 25 frames to frame 1454",
         "status": "ok",
-        "stop_seq": 1371,
+        "stop_seq": 1303,
         "cause": "<volatile>"
       }
     },
     {
       "step": 9,
       "op": "send_mouse",
-      "frame_before": 1353,
-      "frame_after": 1368,
+      "frame_before": 1454,
+      "frame_after": 1469,
       "reply": {
-        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1368",
+        "summary": "send_mouse: pointer at 610,300, program's own pointer not read; no button pressed; sent, reaction not checked, 15 frames to frame 1469",
         "status": "ok",
-        "stop_seq": 1386,
+        "stop_seq": 1318,
         "cause": "<volatile>"
       }
     },
     {
       "step": 10,
       "op": "screen_wait",
-      "frame_before": 1368,
-      "frame_after": 1368,
+      "frame_before": 1469,
+      "frame_after": 1469,
       "reply": {"summary": "screen_wait screen 'paint: freehand': already on screen", "status": "ok"}
     },
     {
@@ -2310,8 +2442,8 @@ Also attached: image/png.
         ],
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 1368,
-      "frame_after": 1368
+      "frame_before": 1469,
+      "frame_after": 1469
     }
   ],
   "steps_total": 12,
@@ -2319,8 +2451,8 @@ Also attached: image/png.
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 1273,
-    "stop_seq_last": 1386,
+    "stop_seq_first": 1205,
+    "stop_seq_last": 1318,
     "surveyed": 6,
     "by_cause": {"the retrace the input's post ran to,": 6},
     "unaccounted": 108
@@ -2334,7 +2466,7 @@ Also attached: image/png.
 
 </details>
 
-**21. `run_for`**: OK last frame: frame 1369
+**24. `run_for`**: OK last frame: frame 1470
 
 <details><summary>call and reply</summary>
 
@@ -2353,17 +2485,17 @@ Also attached: image/png.
   "polls": 1,
   "pc": "<volatile>",
   "cpu_mode": "real",
-  "frame": 1369,
+  "frame": 1470,
   "regs": "<volatile>",
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 1387,
+  "stop_seq": 1319,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
-  "frame_before": 1368,
-  "frame_after": 1369,
+  "frame_before": 1469,
+  "frame_after": 1470,
   "cycles": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -2371,7 +2503,7 @@ Also attached: image/png.
 
 </details>
 
-**22. `screen_view`**: OK word row: the row reads frame x 4, then orange x 37, then black x 4, then orange x 3, then black x 2, then orange x 6, then black x 5, then orange x 4, then black x 5, then orange x 518, then frame x 4
+**25. `screen_view`**: OK word row: the row reads frame x 4, then orange x 37, then black x 4, then orange x 3, then black x 2, then orange x 6, then black x 5, then orange x 4, then black x 5, then orange x 518, then frame x 4
 
 <details><summary>call and reply</summary>
 
@@ -2414,7 +2546,7 @@ Also attached: image/png.
 
 </details>
 
-**23. `screen_view`**: OK sun row: the row reads frame x 4, then orange x 239, then yellow x 107, then orange x 238, then frame x 4
+**26. `screen_view`**: OK sun row: the row reads frame x 4, then orange x 239, then yellow x 107, then orange x 238, then frame x 4
 
 <details><summary>call and reply</summary>
 
@@ -2457,7 +2589,7 @@ Also attached: image/png.
 
 </details>
 
-**24. `screen_view`**: OK glint row: the row reads frame x 4, then blue x 252, then yellow x 81, then blue x 251, then frame x 4
+**27. `screen_view`**: OK glint row: the row reads frame x 4, then blue x 252, then yellow x 81, then blue x 251, then frame x 4
 
 <details><summary>call and reply</summary>
 
@@ -2500,7 +2632,7 @@ Also attached: image/png.
 
 </details>
 
-**25. `screen_view`**: OK sail row: the row reads frame x 4, then blue x 136, then black x 1, then blue x 19, then yellow x 1, then blue x 258, then yellow x 1, then blue x 20, then black x 1, then blue x 147, then frame x 4
+**28. `screen_view`**: OK sail row: the row reads frame x 4, then blue x 136, then black x 1, then blue x 19, then yellow x 1, then blue x 258, then yellow x 1, then blue x 20, then black x 1, then blue x 147, then frame x 4
 
 <details><summary>call and reply</summary>
 
@@ -2543,7 +2675,7 @@ Also attached: image/png.
 
 </details>
 
-**26. `screen_view`**: OK hull row: the row reads frame x 4, then blue x 96, then black x 81, then blue x 219, then black x 81, then blue x 107, then frame x 4
+**29. `screen_view`**: OK hull row: the row reads frame x 4, then blue x 96, then black x 81, then blue x 219, then black x 81, then blue x 107, then frame x 4
 
 <details><summary>call and reply</summary>
 
@@ -2586,7 +2718,7 @@ Also attached: image/png.
 
 </details>
 
-**27. `screen_view`**: OK screen: mode M_EGA, 640x480 by palette index
+**30. `screen_view`**: OK screen: mode M_EGA, 640x480 by palette index
 
 <details><summary>call and reply</summary>
 
@@ -2627,7 +2759,7 @@ Also attached: image/png.
 
 </details>
 
-**28. `close`**: OK close: closed: quit
+**31. `close`**: OK close: closed: quit
 
 <details><summary>call and reply</summary>
 
@@ -2641,6 +2773,7 @@ Also attached: image/png.
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/deluxe-paint/dpaint2",
   "conf": "./demos/dpaint_maps/dpaint-maps.conf",
   "conf_digest": "daae6ab9a0232442",
   "watched": true,

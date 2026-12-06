@@ -1,4 +1,4 @@
-Every call of the run with its reply, in order: 23 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
+Every call of the run with its reply, in order: 26 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
 
 **1. `start`**: OK start: DOSBox-X in a window, parked at the debugger before DOS boots
 
@@ -404,7 +404,44 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**7. `scan`**: OK scan: 65535 bytes of the data segment are candidates
+**7. `run_for`**: OK blue picked: frame 29
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 1,
+  "seconds": 60
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 1,
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 29,
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 24,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 28,
+  "frame_after": 29,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**8. `scan`**: OK scan: 65535 bytes of the data segment are candidates
 
 <details><summary>call and reply</summary>
 
@@ -433,7 +470,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**8. `scan`**: OK is blue: 71 bytes hold 0x09 now
+**9. `scan`**: OK is blue: 71 bytes hold 0x09 now
 
 <details><summary>call and reply</summary>
 
@@ -471,7 +508,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**9. `send_mouse`**: OK orange: orange picked off the palette
+**10. `send_mouse`**: OK orange: orange picked off the palette
 
 <details><summary>call and reply</summary>
 
@@ -484,7 +521,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 ```json
 {
-  "summary": "send_mouse: pointer at 317,175, program's own pointer not read; sent, reaction not checked, 25 frames to frame 53",
+  "summary": "send_mouse: pointer at 317,175, program's own pointer not read; sent, reaction not checked, 24 frames to frame 53",
   "status": "ok",
   "x": 317,
   "y": 175,
@@ -499,7 +536,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     "bios_mode": "0x13"
   },
   "driver_arrived": true,
-  "polls": 25,
+  "polls": 24,
   "pc": "<volatile>",
   "cpu_mode": "real",
   "stop_seq": 48,
@@ -523,7 +560,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**10. `scan`**: OK is orange: 7 bytes followed both clicks: 3 in the stack's frames above the stack pointer, and 4 static ones from 31B2:017C
+**11. `scan`**: OK is orange: 7 bytes followed both clicks: 3 in the stack's frames above the stack pointer, and 4 static ones from 31B2:017C
 
 <details><summary>call and reply</summary>
 
@@ -559,7 +596,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**11. `scan`**: OK unscan: scan closed
+**12. `scan`**: OK unscan: scan closed
 
 <details><summary>call and reply</summary>
 
@@ -580,7 +617,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**12. `watch_add`**: OK watch: the colour byte shown at every stop
+**13. `watch_add`**: OK watch: the colour byte shown at every stop
 
 <details><summary>call and reply</summary>
 
@@ -610,7 +647,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**13. `perform`**: OK sky: peach, the colour byte at 52, 1 drag
+**14. `perform`**: OK sky: peach, the colour byte at 52, 1 drag
 
 <details><summary>call and reply</summary>
 
@@ -725,7 +762,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**14. `perform`**: OK sun: yellow, the colour byte at 14, 1 drag
+**15. `perform`**: OK sun: yellow, the colour byte at 14, 1 drag
 
 <details><summary>call and reply</summary>
 
@@ -848,7 +885,55 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**15. `perform`**: OK sea: navy, the colour byte at 1, 1 drag
+**16. `run_for`**: OK sun shown: the shape left on screen for 40 retraces
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 40,
+  "seconds": 120
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 40,
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 253,
+  "regs": "<volatile>",
+  "watches": [
+    {
+      "ref": "31B2:017C",
+      "by": "address",
+      "mode": "show",
+      "length": 1,
+      "fmt": "u8",
+      "state": "evaluated",
+      "value": 14,
+      "bytes": "0e"
+    }
+  ],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 209,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 213,
+  "frame_after": 253,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**17. `perform`**: OK sea: navy, the colour byte at 1, 1 drag
 
 <details><summary>call and reply</summary>
 
@@ -871,24 +956,24 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 213,
-      "frame_after": 238,
+      "frame_before": 253,
+      "frame_after": 274,
       "reply": {
-        "summary": "send_mouse: pointer at 306,77, program's own pointer not read; sent, reaction not checked, 25 frames to frame 238",
+        "summary": "send_mouse: pointer at 306,77, program's own pointer not read; sent, reaction not checked, 21 frames to frame 274",
         "status": "ok",
-        "stop_seq": 233,
+        "stop_seq": 230,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 238,
-      "frame_after": 263,
+      "frame_before": 274,
+      "frame_after": 299,
       "reply": {
-        "summary": "send_mouse: pointer at 300,163, program's own pointer not read; sent, reaction not checked, 25 frames to frame 263",
+        "summary": "send_mouse: pointer at 300,163, program's own pointer not read; sent, reaction not checked, 25 frames to frame 299",
         "status": "ok",
-        "stop_seq": 258,
+        "stop_seq": 255,
         "cause": "<volatile>"
       }
     },
@@ -896,7 +981,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
       "step": 2,
       "op": "send_mouse",
       "reply": {
-        "summary": "send_mouse: pointer at 294,198, program's own pointer not read; sent, reaction not checked, 30 frames to frame 293",
+        "summary": "send_mouse: pointer at 294,198, program's own pointer not read; sent, reaction not checked, 30 frames to frame 329",
         "status": "ok",
         "x": 2,
         "y": 113,
@@ -914,8 +999,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         "polls": 30,
         "pc": "<volatile>",
         "cpu_mode": "real",
-        "stop_seq": 288,
-        "frame": 293,
+        "stop_seq": 285,
+        "frame": 329,
         "instruction": "<volatile>",
         "regs": "<volatile>",
         "watches": [
@@ -939,8 +1024,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         },
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 263,
-      "frame_after": 293
+      "frame_before": 299,
+      "frame_after": 329
     }
   ],
   "steps_total": 3,
@@ -948,11 +1033,11 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 209,
-    "stop_seq_last": 288,
+    "stop_seq_first": 210,
+    "stop_seq_last": 285,
     "surveyed": 3,
     "by_cause": {"the retrace the input's post ran to,": 3},
-    "unaccounted": 77
+    "unaccounted": 73
   },
   "steps_completed": 3,
   "failed_at": {"available": false, "why": "no step failed"},
@@ -963,7 +1048,55 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**16. `perform`**: OK hull: brown, the colour byte at 6, 1 drag
+**18. `run_for`**: OK sea shown: the shape left on screen for 40 retraces
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 40,
+  "seconds": 120
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": 40,
+  "pc": "<volatile>",
+  "cpu_mode": "real",
+  "frame": 369,
+  "regs": "<volatile>",
+  "watches": [
+    {
+      "ref": "31B2:017C",
+      "by": "address",
+      "mode": "show",
+      "length": 1,
+      "fmt": "u8",
+      "state": "evaluated",
+      "value": 1,
+      "bytes": "01"
+    }
+  ],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 286,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": 329,
+  "frame_after": 369,
+  "cycles": "<volatile>",
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**19. `perform`**: OK hull: brown, the colour byte at 6, 1 drag
 
 <details><summary>call and reply</summary>
 
@@ -993,12 +1126,12 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 293,
-      "frame_after": 318,
+      "frame_before": 369,
+      "frame_after": 390,
       "reply": {
-        "summary": "send_mouse: pointer at 300,173, program's own pointer not read; sent, reaction not checked, 25 frames to frame 318",
+        "summary": "send_mouse: pointer at 300,173, program's own pointer not read; sent, reaction not checked, 21 frames to frame 390",
         "status": "ok",
-        "stop_seq": 313,
+        "stop_seq": 307,
         "cause": "<volatile>"
       }
     },
@@ -1006,7 +1139,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
       "step": 1,
       "op": "send_mouse",
       "reply": {
-        "summary": "send_mouse: pointer at 112,158, program's own pointer not read; sent, reaction not checked, 30 frames to frame 348",
+        "summary": "send_mouse: pointer at 112,158, program's own pointer not read; sent, reaction not checked, 30 frames to frame 420",
         "status": "ok",
         "x": 60,
         "y": 150,
@@ -1024,8 +1157,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         "polls": 30,
         "pc": "<volatile>",
         "cpu_mode": "real",
-        "stop_seq": 343,
-        "frame": 348,
+        "stop_seq": 337,
+        "frame": 420,
         "instruction": "<volatile>",
         "regs": "<volatile>",
         "watches": [
@@ -1049,8 +1182,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         },
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 318,
-      "frame_after": 348
+      "frame_before": 390,
+      "frame_after": 420
     }
   ],
   "steps_total": 2,
@@ -1058,11 +1191,11 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 289,
-    "stop_seq_last": 343,
+    "stop_seq_first": 287,
+    "stop_seq_last": 337,
     "surveyed": 2,
     "by_cause": {"the retrace the input's post ran to,": 2},
-    "unaccounted": 53
+    "unaccounted": 49
   },
   "steps_completed": 2,
   "failed_at": {"available": false, "why": "no step failed"},
@@ -1073,7 +1206,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**17. `perform`**: OK sail: white, the colour byte at 15, 3 drags
+**20. `perform`**: OK sail: white, the colour byte at 15, 3 drags
 
 <details><summary>call and reply</summary>
 
@@ -1114,48 +1247,48 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 348,
-      "frame_after": 373,
+      "frame_before": 420,
+      "frame_after": 445,
       "reply": {
-        "summary": "send_mouse: pointer at 302,51, program's own pointer not read; sent, reaction not checked, 25 frames to frame 373",
+        "summary": "send_mouse: pointer at 302,51, program's own pointer not read; sent, reaction not checked, 25 frames to frame 445",
         "status": "ok",
-        "stop_seq": 368,
+        "stop_seq": 362,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 373,
-      "frame_after": 398,
+      "frame_before": 445,
+      "frame_after": 470,
       "reply": {
-        "summary": "send_mouse: pointer at 300,191, program's own pointer not read; sent, reaction not checked, 25 frames to frame 398",
+        "summary": "send_mouse: pointer at 300,191, program's own pointer not read; sent, reaction not checked, 25 frames to frame 470",
         "status": "ok",
-        "stop_seq": 393,
+        "stop_seq": 387,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "send_mouse",
-      "frame_before": 398,
-      "frame_after": 428,
+      "frame_before": 470,
+      "frame_after": 500,
       "reply": {
-        "summary": "send_mouse: pointer at 86,118, program's own pointer not read; sent, reaction not checked, 30 frames to frame 428",
+        "summary": "send_mouse: pointer at 86,118, program's own pointer not read; sent, reaction not checked, 30 frames to frame 500",
         "status": "ok",
-        "stop_seq": 423,
+        "stop_seq": 417,
         "cause": "<volatile>"
       }
     },
     {
       "step": 3,
       "op": "send_mouse",
-      "frame_before": 428,
-      "frame_after": 458,
+      "frame_before": 500,
+      "frame_after": 530,
       "reply": {
-        "summary": "send_mouse: pointer at 108,146, program's own pointer not read; sent, reaction not checked, 30 frames to frame 458",
+        "summary": "send_mouse: pointer at 108,146, program's own pointer not read; sent, reaction not checked, 30 frames to frame 530",
         "status": "ok",
-        "stop_seq": 453,
+        "stop_seq": 447,
         "cause": "<volatile>"
       }
     },
@@ -1163,7 +1296,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
       "step": 4,
       "op": "send_mouse",
       "reply": {
-        "summary": "send_mouse: pointer at 86,146, program's own pointer not read; sent, reaction not checked, 30 frames to frame 488",
+        "summary": "send_mouse: pointer at 86,146, program's own pointer not read; sent, reaction not checked, 30 frames to frame 560",
         "status": "ok",
         "x": 108,
         "y": 146,
@@ -1181,8 +1314,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         "polls": 30,
         "pc": "<volatile>",
         "cpu_mode": "real",
-        "stop_seq": 483,
-        "frame": 488,
+        "stop_seq": 477,
+        "frame": 560,
         "instruction": "<volatile>",
         "regs": "<volatile>",
         "watches": [
@@ -1206,8 +1339,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         },
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 458,
-      "frame_after": 488
+      "frame_before": 530,
+      "frame_after": 560
     }
   ],
   "steps_total": 5,
@@ -1215,8 +1348,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 344,
-    "stop_seq_last": 483,
+    "stop_seq_first": 338,
+    "stop_seq_last": 477,
     "surveyed": 5,
     "by_cause": {"the retrace the input's post ran to,": 5},
     "unaccounted": 135
@@ -1230,7 +1363,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**18. `perform`**: OK word: SCRY typed at 20,180, then the line tool again, which ends the text
+**21. `perform`**: OK word: SCRY typed at 20,180, then the line tool again, which ends the text
 
 <details><summary>call and reply</summary>
 
@@ -1254,36 +1387,36 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
     {
       "step": 0,
       "op": "send_mouse",
-      "frame_before": 488,
-      "frame_after": 513,
+      "frame_before": 560,
+      "frame_after": 585,
       "reply": {
-        "summary": "send_mouse: pointer at 314,98, program's own pointer not read; sent, reaction not checked, 25 frames to frame 513",
+        "summary": "send_mouse: pointer at 314,98, program's own pointer not read; sent, reaction not checked, 25 frames to frame 585",
         "status": "ok",
-        "stop_seq": 508,
+        "stop_seq": 502,
         "cause": "<volatile>"
       }
     },
     {
       "step": 1,
       "op": "send_mouse",
-      "frame_before": 513,
-      "frame_after": 538,
+      "frame_before": 585,
+      "frame_after": 610,
       "reply": {
-        "summary": "send_mouse: pointer at 20,180, program's own pointer not read; sent, reaction not checked, 25 frames to frame 538",
+        "summary": "send_mouse: pointer at 20,180, program's own pointer not read; sent, reaction not checked, 25 frames to frame 610",
         "status": "ok",
-        "stop_seq": 533,
+        "stop_seq": 527,
         "cause": "<volatile>"
       }
     },
     {
       "step": 2,
       "op": "send_keys",
-      "frame_before": 538,
-      "frame_after": 588,
+      "frame_before": 610,
+      "frame_after": 660,
       "reply": {
-        "summary": "send_keys (guest): sent, reaction not checked, 50 frames to frame 588",
+        "summary": "send_keys (guest): sent, reaction not checked, 50 frames to frame 660",
         "status": "ok",
-        "stop_seq": 583,
+        "stop_seq": 577,
         "cause": "<volatile>"
       }
     },
@@ -1291,7 +1424,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
       "step": 3,
       "op": "send_mouse",
       "reply": {
-        "summary": "send_mouse: pointer at 302,51, program's own pointer not read; sent, reaction not checked, 25 frames to frame 613",
+        "summary": "send_mouse: pointer at 302,51, program's own pointer not read; sent, reaction not checked, 25 frames to frame 685",
         "status": "ok",
         "x": 302,
         "y": 51,
@@ -1309,8 +1442,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         "polls": 25,
         "pc": "<volatile>",
         "cpu_mode": "real",
-        "stop_seq": 608,
-        "frame": 613,
+        "stop_seq": 602,
+        "frame": 685,
         "instruction": "<volatile>",
         "regs": "<volatile>",
         "watches": [
@@ -1337,8 +1470,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
         "identified_at_stop": 2,
         "session": {"alive": true, "running": false, "altered": false}
       },
-      "frame_before": 588,
-      "frame_after": 613
+      "frame_before": 660,
+      "frame_after": 685
     }
   ],
   "steps_total": 4,
@@ -1346,8 +1479,8 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
   "ran_path": "<volatile>",
   "replies_path": "<volatile>",
   "stops": {
-    "stop_seq_first": 484,
-    "stop_seq_last": 608,
+    "stop_seq_first": 478,
+    "stop_seq_last": 602,
     "surveyed": 4,
     "by_cause": {"the retrace the input's post ran to,": 4},
     "unaccounted": 121
@@ -1361,7 +1494,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**19. `read_memory`**: OK sun row: the row reads peach x 25, then yellow x 51, then peach x 52
+**22. `read_memory`**: OK sun row: the row reads peach x 25, then yellow x 51, then peach x 52
 
 <details><summary>call and reply</summary>
 
@@ -1397,7 +1530,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**20. `read_memory`**: OK boat row: the row reads navy x 30, then brown x 53, then navy x 29
+**23. `read_memory`**: OK boat row: the row reads navy x 30, then brown x 53, then navy x 29
 
 <details><summary>call and reply</summary>
 
@@ -1433,7 +1566,7 @@ Every call of the run with its reply, in order: 23 calls. `<volatile>` stands fo
 
 </details>
 
-**21. `screen_view`**: OK screen: mode M_VGA, 320x200 by palette index
+**24. `screen_view`**: OK screen: mode M_VGA, 320x200 by palette index
 
 <details><summary>call and reply</summary>
 
@@ -1474,7 +1607,7 @@ Also attached: image/png.
 
 </details>
 
-**22. `declaration_clear`**: OK unwatch: watch cleared
+**25. `declaration_clear`**: OK unwatch: watch cleared
 
 <details><summary>call and reply</summary>
 
@@ -1497,7 +1630,7 @@ Also attached: image/png.
 
 </details>
 
-**23. `close`**: OK close: closed: quit
+**26. `close`**: OK close: closed: quit
 
 <details><summary>call and reply</summary>
 
