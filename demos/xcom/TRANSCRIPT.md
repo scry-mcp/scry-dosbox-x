@@ -1,4 +1,4 @@
-Every call of the run with its reply, in order: 27 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
+Every call of the run with its reply, in order: 29 calls. `<volatile>` stands for a value that changes from run to run, and `<host>` for one this host decides.
 
 **1. `start`**: OK start: shared DOSBox-X, parked at the debugger before DOS boots
 
@@ -15,6 +15,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "dos_calls": true,
   "session_seconds": 900,
   "logfile": "<host>",
+  "capture_video": true,
   "captures_dir": "<host>"
 }
 ```
@@ -24,12 +25,13 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "summary": "<volatile>",
   "status": "ok",
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/xcom-apocalypse",
   "conf": "./tmp/demos/xcom/xcom.conf",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 900,
   "elapsed_s": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/xcom/video",
   "state_dir": "<volatile>",
   "shared": true,
   "ready_after_s": "<volatile>",
@@ -129,8 +131,8 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "posted": 1,
   "bytes": 2,
   "frames": 2,
-  "frame_before": 11,
-  "frame_after": 17,
+  "frame_before": 32,
+  "frame_after": 38,
   "verify": {
     "checked": false,
     "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
@@ -193,8 +195,8 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "posted": 1,
   "bytes": 2,
   "frames": 2,
-  "frame_before": 178,
-  "frame_after": 184,
+  "frame_before": 183,
+  "frame_after": 190,
   "verify": {
     "checked": false,
     "why": "no `expect` was given, so the reply says what went into the guest and NOT that the program took it; pass expect=<E9 pattern> to confirm its reaction"
@@ -385,7 +387,47 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**13. `send_mouse`**: OK campaign: pressed at 318,186
+**13. `run_for`**: OK menu shown: the main menu left on screen for 120 retraces
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 120,
+  "seconds": 120
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "<volatile>",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 3,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": {
+    "available": false,
+    "why": "the cycle count counts only what the normal core runs, and this session started on the dynamic core: start on `flags=[\"-set\", \"cpu core=normal\"]` for a count"
+  },
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**14. `send_mouse`**: OK campaign: pressed at 318,186
 
 <details><summary>call and reply</summary>
 
@@ -438,7 +480,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**14. `run_for`**: OK campaign held: held for 35 frames
+**15. `run_for`**: OK campaign held: held for 35 frames
 
 <details><summary>call and reply</summary>
 
@@ -478,7 +520,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**15. `send_mouse`**: OK campaign up: released
+**16. `send_mouse`**: OK campaign up: released
 
 <details><summary>call and reply</summary>
 
@@ -524,7 +566,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**16. `screen_wait`**: OK difficulty drawn: difficulty on screen
+**17. `screen_wait`**: OK difficulty drawn: difficulty on screen
 
 <details><summary>call and reply</summary>
 
@@ -561,7 +603,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**17. `screen_map_find`**: OK found difficulty: difficulty, 5 controls
+**18. `screen_map_find`**: OK found difficulty: difficulty, 5 controls
 
 <details><summary>call and reply</summary>
 
@@ -591,7 +633,47 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**18. `send_mouse`**: OK novice: pressed at 318,186
+**19. `run_for`**: OK difficulty shown: the difficulty screen left on screen for 120 retraces
+
+<details><summary>call and reply</summary>
+
+```json
+{
+  "frames": 120,
+  "seconds": 120
+}
+```
+
+```json
+{
+  "summary": "<volatile>",
+  "status": "ok",
+  "verdict": "ELAPSED",
+  "polls": "<volatile>",
+  "pc": "<volatile>",
+  "cpu_mode": "<volatile>",
+  "frame": "<volatile>",
+  "regs": "<volatile>",
+  "watches": [],
+  "cause": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 33,
+  "instruction": "<volatile>",
+  "emulated_before_s": "<volatile>",
+  "emulated_after_s": "<volatile>",
+  "frame_before": "<volatile>",
+  "frame_after": "<volatile>",
+  "cycles": {
+    "available": false,
+    "why": "the cycle count counts only what the normal core runs, and this session started on the dynamic core: start on `flags=[\"-set\", \"cpu core=normal\"]` for a count"
+  },
+  "session": {"alive": true, "running": false, "altered": false}
+}
+```
+
+</details>
+
+**20. `send_mouse`**: OK novice: pressed at 318,186
 
 <details><summary>call and reply</summary>
 
@@ -623,7 +705,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "polls": "<volatile>",
   "pc": "<volatile>",
   "cpu_mode": "<volatile>",
-  "stop_seq": 48,
+  "stop_seq": 49,
   "frame": "<volatile>",
   "instruction": "<volatile>",
   "regs": "<volatile>",
@@ -644,7 +726,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**19. `run_for`**: OK novice held: held for 35 frames
+**21. `run_for`**: OK novice held: held for 35 frames
 
 <details><summary>call and reply</summary>
 
@@ -668,7 +750,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 49,
+  "stop_seq": 50,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
@@ -684,7 +766,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**20. `send_mouse`**: OK novice up: released
+**22. `send_mouse`**: OK novice up: released
 
 <details><summary>call and reply</summary>
 
@@ -713,7 +795,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "polls": "<volatile>",
   "pc": "<volatile>",
   "cpu_mode": "<volatile>",
-  "stop_seq": 60,
+  "stop_seq": 61,
   "frame": "<volatile>",
   "instruction": "<volatile>",
   "regs": "<volatile>",
@@ -730,7 +812,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**21. `resume`**: OK on: the game runs
+**23. `resume`**: OK on: the game runs
 
 <details><summary>call and reply</summary>
 
@@ -750,7 +832,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**22. `log_wait`**: OK city: the campaign is loading its city: UFODATA/CITYMAP1.BLD
+**24. `log_wait`**: OK city: the campaign is loading its city: UFODATA/CITYMAP1.BLD
 
 <details><summary>call and reply</summary>
 
@@ -782,7 +864,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**23. `stop`**: OK stopped: stopped with the city on its way
+**25. `stop`**: OK stopped: stopped with the city on its way
 
 <details><summary>call and reply</summary>
 
@@ -803,7 +885,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "watches": [],
   "cause": "<volatile>",
   "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
-  "stop_seq": 61,
+  "stop_seq": 62,
   "instruction": "<volatile>",
   "session": {"alive": true, "running": false, "altered": false}
 }
@@ -811,15 +893,14 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**24. `record`**: OK drawn: recorded 900 frames in ./tmp/demos/xcom/drawn.avi
+**26. `run_for`**: OK city drawn: the city left running for 900 retraces
 
 <details><summary>call and reply</summary>
 
 ```json
 {
   "frames": 900,
-  "dest": "./tmp/demos/xcom/drawn.avi",
-  "seconds": 300
+  "seconds": 120
 }
 ```
 
@@ -833,30 +914,26 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
   "cpu_mode": "<volatile>",
   "frame": "<volatile>",
   "regs": "<volatile>",
-  "watches": "<volatile>",
+  "watches": [],
   "cause": "<volatile>",
-  "e9": "<volatile>",
-  "stop_seq": "<volatile>",
+  "e9": {"lines_total": 0, "truncated": false, "lines": [], "mark": "<volatile>"},
+  "stop_seq": 63,
   "instruction": "<volatile>",
   "emulated_before_s": "<volatile>",
   "emulated_after_s": "<volatile>",
   "frame_before": "<volatile>",
   "frame_after": "<volatile>",
-  "cycles": "<volatile>",
-  "kind": "avi",
-  "frames": 900,
-  "began": true,
-  "ended": true,
-  "path": "./tmp/demos/xcom/drawn.avi",
-  "bytes": "<volatile>",
-  "avi_frames": "<volatile>",
+  "cycles": {
+    "available": false,
+    "why": "the cycle count counts only what the normal core runs, and this session started on the dynamic core: start on `flags=[\"-set\", \"cpu core=normal\"]` for a count"
+  },
   "session": {"alive": true, "running": false, "altered": false}
 }
 ```
 
 </details>
 
-**25. `log`**: OK files: 100 FindFirst calls, one per file the game opened, UFODATA/CITYMAP1 among them
+**27. `log`**: OK files: 100 FindFirst calls, one per file the game opened, UFODATA/CITYMAP1 among them
 
 <details><summary>call and reply</summary>
 
@@ -883,7 +960,7 @@ Every call of the run with its reply, in order: 27 calls. `<volatile>` stands fo
 
 </details>
 
-**26. `screen_view`**: OK screen: mode M_LIN8, 640x480 by palette index
+**28. `screen_view`**: OK screen: mode M_LIN8, 640x480 by palette index
 
 <details><summary>call and reply</summary>
 
@@ -924,7 +1001,7 @@ Also attached: image/png.
 
 </details>
 
-**27. `close`**: OK close: closed: quit
+**29. `close`**: OK close: closed: quit
 
 <details><summary>call and reply</summary>
 
@@ -938,12 +1015,13 @@ Also attached: image/png.
   "status": "ok",
   "closed": true,
   "pid": "<volatile>",
+  "cwd": "~/.local/share/scry-bench/xcom-apocalypse",
   "conf": "./tmp/demos/xcom/xcom.conf",
   "conf_digest": "<volatile>",
   "watched": true,
   "bound_s": 900,
   "elapsed_s": "<volatile>",
-  "captures": "off",
+  "captures": "./tmp/demos/xcom/video",
   "state_dir": "<volatile>",
   "ended_by": "quit",
   "exit_code": 0,

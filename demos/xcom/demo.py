@@ -6,6 +6,7 @@ repository.
 from __future__ import annotations
 
 import hashlib
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,6 @@ from scry_core.demo import (
     Run,
     Step,
     expect,
-    recording,
     window_args,
 )
 
@@ -109,11 +109,17 @@ def conf(run: Run) -> Path:
     return written
 
 
+def video(run: Run) -> Path:
+    """Where the session records itself: the whole run, the intro to the city, in one stretch."""
+    return run.dir / "video"
+
+
 def boot(run: Run) -> dict[str, Any]:
+    shutil.rmtree(video(run), ignore_errors=True)
     return {**window_args(run), "conf": str(conf(run)), "cwd": str(checkout(run)),
             "program": "XCOMAPOC.EXE", "dos_calls": True, "session_seconds": SESSION_S,
             "logfile": str(run.dir / "xcom.log"),
-            "captures_dir": str(run.dir / "xcom-captures")}
+            "capture_video": True, "captures_dir": video(run)}
 
 
 def reached(what: str) -> Any:
@@ -203,6 +209,13 @@ WAITED = {
     "calls_dropped": "the oldest calls past the server's hold, which the host's speed moves"}
 
 
+def shown(name: str, what: str) -> Step:
+    """`what` left on screen for 120 retraces, so the moment that shows it lasts long enough."""
+    return Step(name, "run_for", {"frames": 120, "seconds": WAIT_S},
+                lambda reply, run: f"{what} left on screen for 120 retraces",
+                volatile=LANDED, optional=ROM_NOTE)
+
+
 def waited(name: str, pattern: str, what: str) -> Step:
     return Step(name, "log_wait", {"channel": "dos", "pattern": pattern, "seconds": WAIT_S},
                 reached(what), volatile={**WAITED, "call": "the guest's clock stamps the call",
@@ -229,11 +242,13 @@ STEPS = [
     # retraces until the menu's own button is on screen: no symbol, log or polled place is left.
     shown_on("main menu drawn", "main_menu"),
     Step("found menu", "screen_map_find", {}, found("main_menu")),
+    shown("menu shown", "the main menu"),
     Step("campaign", "send_mouse", {"target": "start_campaign", "action": "down"}, clicked,
          volatile={**LANDED, **INPUT_TIMING}, optional=ROM_NOTE),
     *released("campaign"),
     shown_on("difficulty drawn", "difficulty"),
     Step("found difficulty", "screen_map_find", {}, found("difficulty")),
+    shown("difficulty shown", "the difficulty screen"),
     Step("novice", "send_mouse", {"target": "novice", "action": "down"}, clicked,
          volatile={**LANDED, **INPUT_TIMING}, optional=ROM_NOTE),
     *released("novice"),
@@ -241,7 +256,9 @@ STEPS = [
     waited("city", CITY_BUILT, "the campaign is loading its city"),
     Step("stopped", "stop", {}, lambda reply, run: "stopped with the city on its way",
          volatile=LANDED, optional=ROM_NOTE),
-    recording("drawn", CITY_FRAMES),
+    Step("city drawn", "run_for", {"frames": CITY_FRAMES, "seconds": WAIT_S},
+         lambda reply, run: f"the city left running for {CITY_FRAMES} retraces",
+         volatile=LANDED, optional=ROM_NOTE),
     Step("files", "log", {"channel": "dos", "pattern": "find first", "limit": 400}, looked_up,
          volatile={"calls": "each call carries the guest's clock, which the host's load moves",
                    "lines_total": "the calls held when the log was read, which the host's speed "
@@ -262,8 +279,11 @@ DEMO = Demo(
     name="xcom", root=ROOT, server=[sys.executable, "-m", "scry_dosbox_x.server"],
     folder=HERE, about=ABOUT, steps=STEPS,
     capture=lambda run: run.dir / "screen.png",
-    moments=(Moment("stopped", "drawn",
-                    skip=CITY_SKIP, frames=CITY_SHOWN),),
+    video=video,
+    moments=(Moment("held", "menu shown"),
+             Moment("menu shown", "difficulty shown"),
+             Moment("difficulty shown", "city drawn", frames=270),
+             Moment("stopped", "city drawn", skip=CITY_SKIP, frames=CITY_SHOWN)),
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=checked,
     volatile=VOLATILE_GAME,
     host_args={"cwd": "the reader's copy of the game, wherever it was installed",
