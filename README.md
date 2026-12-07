@@ -198,9 +198,9 @@ Each demo is a `demo.py` that makes the calls a model would and checks every ans
 folder: its transcript, the recording and the original video.
 
 <p align="center">
-  <a href="demos/bricks/"><img src="demos/bricks/screen.png" alt="Bricks with its ball in play" width="240" height="150"></a>
-  <a href="demos/mines/"><img src="demos/mines/screen.png" alt="Minesweeper won, every safe cell open" width="202" height="150"></a>
-  <a href="demos/dpaint/"><img src="demos/dpaint/screen.png" alt="A sunset painted in Deluxe Paint" width="242" height="150"></a>
+  <a href="demos/bricks/"><img src="demos/bricks/screen.png" alt="Bricks with its ball in play" width="209" height="150"></a>
+  <a href="demos/mines/"><img src="demos/mines/screen.png" alt="Minesweeper won, every safe cell open" width="200" height="150"></a>
+  <a href="demos/dpaint/"><img src="demos/dpaint/screen.png" alt="A sunset painted in Deluxe Paint" width="202" height="150"></a>
   <a href="demos/dpaint_maps/"><img src="demos/dpaint_maps/screen.png" alt="A sunset and two boats in Deluxe Paint" width="200" height="150"></a>
 </p>
 <p align="center">
