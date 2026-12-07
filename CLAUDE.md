@@ -40,6 +40,8 @@ load those still gets them.
 - What ships is `main`'s tip: there is no release workflow and no tag. A change a client notices
   adds its line under `## Unreleased` in `CHANGELOG.md` in the same commit. A version bump or a
   tag happens only when the owner asks.
+- The front README's stills are declared at their own shape, 150 high, and the site renders that
+  README as the server's page; a test of the reference pages holds the sizes.
 
 Pending work lives on the GitHub Projects board of `scry-mcp/scry-core`, which a session asks
 through the `opt-board` agent or the `board` MCP and never by listing cards from memory. This
