@@ -536,7 +536,7 @@ DEMO = Demo(
              Moment("clear a", "clear b"),
              Moment("clear b", "cleared drawn")),
     video=video,
-    sound_path=film_sound,
+    sound_path=film_sound, sound_from="film sound on",
     precheck=precheck, offers=frozenset({"display"}),
     host_args={"display": DISPLAY,
                "captures_dir": "the run's own directory"},

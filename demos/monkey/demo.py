@@ -917,7 +917,7 @@ DEMO = Demo(
              Moment("film say", "film reply")),
     video=video,
     decorator=decorator,
-    sound_path=film_sound,
+    sound_path=film_sound, sound_from="sound on",
     offers=frozenset({"cwd", "display"}), reads=frozenset({"cwd"}), precheck=precheck,
     host_args={"display": DISPLAY,
                "binary": "the host's own DOSBox-X"},

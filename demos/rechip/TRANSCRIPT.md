@@ -979,7 +979,7 @@ Every call of the run with its reply, in order: 67 calls. `<volatile>` stands fo
   },
   "target": "abrir",
   "screen": "<volatile>",
-  "identified_at_stop": 559,
+  "identified_at_stop": 558,
   "session": {"alive": true, "running": false, "altered": true, "range_widened": "<volatile>"}
 }
 ```
@@ -2856,7 +2856,7 @@ Every call of the run with its reply, in order: 67 calls. `<volatile>` stands fo
 
 </details>
 
-**57. `debug`**: OK capture off: the film's sound: 705070 samples, 15.99 s at 44100 Hz, peaks -13479..12600
+**57. `debug`**: OK capture off: the film's sound: 705115 samples, 15.99 s at 44100 Hz, peaks -13465..12515
 
 <details><summary>call and reply</summary>
 
