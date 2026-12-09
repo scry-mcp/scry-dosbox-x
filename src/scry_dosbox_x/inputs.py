@@ -66,6 +66,16 @@ SCAN_SET1: dict[str, tuple[int, ...]] = {
 }
 MAX_KEYS_PER_CALL = 64    # each scan byte is a frame, a BIOS tick apart, under the session's lock
 
+#: Each scan code's one canonical name: where several spellings share a code (`ctrl` and
+#: `control`, `alt` and `option`, `esc` and `escape`, `enter` and `return`), the one that
+#: sorts first alphabetically, so the held set names a key the same way whichever of its
+#: spellings the caller used. Keyed as `stub_link.keys_down` keys them: `(extended, code)`.
+CANONICAL_NAMES: dict[tuple[bool, int], str] = {}
+for _name, _code in SCAN_SET1.items():
+    _key = (len(_code) > 1, _code[-1])
+    if _key not in CANONICAL_NAMES or _name < CANONICAL_NAMES[_key]:
+        CANONICAL_NAMES[_key] = _name
+
 
 def scan_sequence(keys: list[str], mods: str, action: str = "press") -> bytes:
     """The scan bytes of pressing `keys` with `mods` held; unknown names are refused. `down`
@@ -362,6 +372,52 @@ def _released(session: ds.Session, counts: Counts) -> dict[str, Any]:
         return {}
     return {"note": "before its own commands this call released the keys an earlier send, cut "
                     "or cancelled part-way, had left pressed"}
+
+
+def _track_holds(session: ds.Session, seq: bytes, action: str) -> str:
+    """What a call does to the session's held keys: the scan bytes it actually sent decide, as
+    `stub_link.keys_down` reads them. A make code adds the key's canonical name, a break code
+    removes it, so the set says what the guest holds rather than what the caller meant: a
+    `press` of a held modifier sends its make and its break and leaves the set without it, and
+    an `up` under one spelling (`control`) lets go of a `down` under its alias (`ctrl`), the
+    same code. A loaded state clears the set (`Session.stub_replaced`) and a saved one carries
+    it back (`saved_states`). Returns the note of a `down` that stacked on keys an earlier
+    `down` was already holding."""
+    stacked: set[str] = set()
+    extended = False
+    for b in seq:
+        if b == stub_link.EXTENDED:
+            extended = True
+            continue
+        name = CANONICAL_NAMES[(extended, b & 0x7F)]
+        extended = False
+        if b & 0x80:
+            session.keys_held.discard(name)
+        else:
+            if action == "down":
+                stacked |= session.keys_held & {name}
+            session.keys_held.add(name)
+    if not stacked:
+        return ""
+    return (f"the session was already holding {', '.join(sorted(stacked))} down from an earlier "
+            f"`down` with no `up`: a held key makes no repeat of its own; an `up` of it, or a "
+            f"`press` that takes it, lets it go")
+
+
+def _scans_written(e: stub_link.Cut) -> bytes:
+    """The scan bytes of the key commands a cut send wrote: what the guest holds of them, which
+    is what the session's held set must say."""
+    return bytes(c[1] for c in e.written_commands if c[:1] == OP_KEY)
+
+
+def _drain_paid(session: ds.Session) -> None:
+    """The releases a send paid ahead of its own commands, from an earlier cut or cancel: the keys
+    they let up leave the held set, derived from their break bytes the way the set derives every
+    other name. A route without a link (a fake's) owes nothing."""
+    link = getattr(session, "_link", None)
+    if isinstance(link, stub_link.Link) and link.paid_scans:
+        _track_holds(session, bytes(link.paid_scans), "up")
+        link.paid_scans.clear()
 
 
 def _parked_fields(parked: Retraces | None) -> dict[str, Any]:
@@ -722,10 +778,17 @@ def send_keys(session: ds.Session, keys: list[str], modifiers: list[str] | None,
         try:
             _send(session, key_commands(seq), parked)
         except ds.Invalid as e:
+            _drain_paid(session)          # the payment came before this call's own commands
+            if isinstance(e, stub_link.Cut):
+                _track_holds(session, _scans_written(e), action)
             raise _delivered(e, session, counts, parked) from None
+        _drain_paid(session)
         session.keys_posted += 1
+        released = _released(session, counts)
+        note = " ".join(filter(None, (released.get("note"),
+                                      _track_holds(session, seq, action))))
         return {"route": "guest", "posted": len(keys), "bytes": len(seq), "frames": len(seq),
-                **_parked_fields(parked), **_released(session, counts)}
+                **_parked_fields(parked), **released, **({"note": note} if note else {})}
     return _post_and_verify(session, "key", post, expect, seconds, progress=progress,
                             parked=parked, first_key=first_key, keys=keys,
                             modifiers=modifiers or [])

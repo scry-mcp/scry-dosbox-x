@@ -159,6 +159,7 @@ class FakeSession(SessionGates):
                  mode: str = "Real") -> None:
         self.altered = False
         self.keys_posted = 0
+        self.keys_held: set[str] = set()
         self.log_seen_bytes = 0
         # the data-view screens are real-mode; a case on the protected-mode `SELINFO` capture says
         # `Pr32`
@@ -204,7 +205,8 @@ class FakeSession(SessionGates):
         raise ds.Invalid("no_channel", "this DOSBox-X has no `SAVESTATE` debugger command")
 
     def stub_replaced(self) -> None:
-        """No input link here to prove again."""
+        """No input link here to prove again, but a loaded state still clears the held keys."""
+        self.keys_held.clear()
 
     def arming_writes(self) -> bool:
         return False
@@ -674,6 +676,7 @@ class NamesFake(SessionGates):
         self._running = False
         self.stop_count = 0
         self.keys_posted = 0
+        self.keys_held: set[str] = set()
         self.log_seen_bytes = 0
         self.stop_unread = False
         self.reap_failed = ""

@@ -34,7 +34,7 @@ from scry_core import steps as step_judge
 from scry_core import vocabulary as vocab
 from scry_core.host_program import absolute as _abs
 
-from scry_dosbox_x import checks, inputs, machine, run_state, running, sequence, server
+from scry_dosbox_x import checks, inputs, machine, run_state, running, sequence, server, stub_link
 from scry_dosbox_x import declarations as dec
 from scry_dosbox_x import docs as dosbox_docs
 from scry_dosbox_x import launch as dlaunch
@@ -138,6 +138,66 @@ def test_a_held_key_is_sent_as_its_makes_and_released_as_its_breaks(tmp_path: Pa
     assert sent == [[b"K\x2A", b"K\xE0", b"K\x4D"], [b"K\xE0", b"K\xCD", b"K\xAA"]], sent
     bad = cast(dict[str, Any], server.send_keys(keys=["a"], action="hold"))
     assert bad["status"] == "INVALID", bad
+
+
+def test_a_held_key_stays_held_until_an_up_lets_it_go(tmp_path: Path) -> None:
+    fake = _names(tmp_path, watched=False)
+    fake.running = True
+    first = cast(dict[str, Any], server.send_keys(keys=["right"], modifiers=["shift"],
+                                                 action="down"))
+    assert "note" not in first, first
+    assert server.status()["keys_held"] == ["right", "shift"], server.status()
+    # A second `down` on a key the session is already holding says so, whatever its case.
+    again = cast(dict[str, Any], server.send_keys(keys=["RIGHT"], action="down"))
+    assert "already holding right down" in again["note"], again
+    assert server.status()["keys_held"] == ["right", "shift"]
+    # An `up` lets go only of the keys it names: the modifier stays held.
+    up = cast(dict[str, Any], server.send_keys(keys=["right"], action="up"))
+    assert "note" not in up, up
+    assert server.status()["keys_held"] == ["shift"]
+    # A `press` never touches the held set.
+    server.send_keys(keys=["enter"])
+    assert server.status()["keys_held"] == ["shift"]
+
+
+def test_a_press_of_a_held_modifier_says_what_the_guest_holds(tmp_path: Path) -> None:
+    """A `press` sends a modifier's make and its break, so the guest ends up holding nothing
+    and the session must say nothing is held: the set follows the scan bytes the call sent,
+    not the names the caller gave."""
+    fake = _names(tmp_path, watched=False)
+    fake.running = True
+    server.send_keys(keys=["alt"], action="down")
+    assert server.status()["keys_held"] == ["alt"]
+    server.send_keys(keys=["x"], modifiers=["alt"])
+    assert server.status()["keys_held"] == [], server.status()
+    # A `down` after it holds again: the bytes said so both ways.
+    server.send_keys(keys=["alt"], action="down")
+    assert server.status()["keys_held"] == ["alt"]
+
+
+def test_an_up_under_one_spelling_lets_go_of_a_down_under_another(tmp_path: Path) -> None:
+    """`ctrl` and `control`, `alt` and `option`, `escape` and `esc`, `return` and `enter` are
+    the same scan code, so an `up` under any spelling releases a `down` under its alias; the
+    held set keeps the alphabetically first spelling of each code."""
+    fake = _names(tmp_path, watched=False)
+    fake.running = True
+    for downed, upped, held_as in (("ctrl", "control", "control"), ("alt", "option", "alt"),
+                                   ("escape", "esc", "esc"), ("return", "enter", "enter")):
+        server.send_keys(keys=[downed], action="down")
+        assert server.status()["keys_held"] == [held_as]
+        server.send_keys(keys=[upped], action="up")
+        assert server.status()["keys_held"] == []
+
+
+def test_a_loaded_state_clears_the_held_keys(tmp_path: Path) -> None:
+    fake = _names(tmp_path, watched=False)
+    fake.running = True
+    server.send_keys(keys=["right", "shift"], action="down")
+    assert server.status()["keys_held"] == ["right", "shift"]
+    # What a load does to the session (`saved_states._stub_replaced`), unbound as it calls it.
+    ds.Session.stub_replaced(cast(ds.Session, fake))
+    assert fake.keys_held == set()
+    assert server.status()["keys_held"] == []
 
 
 def test_send_mouse_moves_presses_and_reads_the_pointer_back(tmp_path: Path) -> None:
@@ -1131,6 +1191,7 @@ class _KeyRoute:
     launch = SimpleNamespace(watched=False, input_port=5555, logfile=None)
     stub_protocol = inputs.STUB_PROTOCOL
     keys_posted = 1
+    keys_held: set[str] = set()
     inputs_written = releases_sent = 0
 
     def e9_mark(self) -> int:
@@ -1157,6 +1218,40 @@ class _KeyRoute:
         return {"verdict": "TARGET", "line": "READY", "already": False, "lines_total": 1,
                 "lines_before": 0,
                 "arrived_during": 1, "waited_s": 1.0, "lines_examined": 1}
+
+
+class _CutRoute(_KeyRoute):
+    """A running session whose link cuts its first send after `cut_after` of its commands went
+    out, and takes the ones after it."""
+
+    cut_after = 1
+    cuts_left = 1
+
+    def send_commands(self, commands: list[bytes]) -> list[str]:
+        if not self.cuts_left:
+            return []
+        self.cuts_left = 0
+        written = list(commands[:self.cut_after])
+        self.inputs_written += sum(1 for c in written if c[0] != stub_link.OP_REPORT)
+        raise stub_link.Cut(ds.Invalid("host_failed", "the channel went silent"),
+                            written, 0, list(commands), len(written))
+
+
+def test_a_down_cut_part_way_holds_the_keys_that_went_in() -> None:
+    """A `down` the channel cut after its press went out: the guest holds that key, so the
+    session's held set says so too. A cut `down` owes no debt: it holds the key on purpose, so
+    what empties the set is the `up` call below, whose own break byte discards the name."""
+    route = _CutRoute()
+    route.keys_held = set()
+    out = inputs.send_keys(route, ["z"], None, None, None,  # type: ignore[arg-type]
+                           action="down")
+    assert out["status"] == "INVALID" and out["delivered"] is True, out
+    assert "cut part-way" in out["message"], out
+    assert route.keys_held == {"z"}, route.keys_held
+    # The set empties because this `up` call's own break byte discards the name: a cut `down`
+    # owed no release to pay.
+    out = inputs.send_keys(route, ["z"], None, None, None, action="up")  # type: ignore[arg-type]
+    assert out["status"] == "ok" and route.keys_held == set(), out
 
 
 def test_send_keys_hands_its_progress_to_the_wait_for_the_reaction() -> None:

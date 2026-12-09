@@ -950,6 +950,41 @@ def test_a_key_cut_by_a_silent_channel_says_what_went_in_and_is_released_by_the_
     assert later["status"] == "ok" and "released" in later.get("note", ""), later
 
 
+def test_a_cut_press_owes_its_release_and_the_next_send_pays_it_out_of_the_held_set(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A `press` cut after its first command wrote: the make went out, the break did not, and the
+    link owes the release. The next send pays it, the guest releases the key, and the session's
+    held set follows: the key is out of it, as an `up` of it would have taken it out."""
+    fake = _guest(tmp_path)
+    host, guest = socket.socketpair()
+    link = stub_link.Link(host, parked=lambda: False)
+    fake.send_commands, fake._link = link.send, link
+    real, calls = link._deliver, {"n": 0}
+
+    def cut_after_the_first(command: bytes) -> None:
+        calls["n"] += 1
+        if calls["n"] == 2:      # the alt make went out; the press's rest is what is lost
+            raise ds.Invalid("host_failed", "no acknowledgement of a K command")
+        real(command)
+    monkeypatch.setattr(link, "_deliver", cut_after_the_first)
+    carried: list[bytes] = []
+    stub = _stub(guest, carried)
+    try:
+        got = cast(dict[str, Any], server.send_keys(keys=["x"], modifiers=["alt"]))
+        assert fake.keys_held == {"alt"}, fake.keys_held
+        later = cast(dict[str, Any], server.send_keys(keys=["a"]))
+    finally:
+        host.close()
+        guest.close()
+    stub.join(timeout=5)
+    assert got["status"] == "INVALID" and got.get("delivered") is True, got
+    assert "1 input command of this call went to the guest and 3 were not written" in (
+        got["message"]), got["message"]
+    assert carried[:2] == [b"K\x38", b"K\xb8"], carried
+    assert later["status"] == "ok" and "released" in later.get("note", ""), later
+    assert fake.keys_held == set(), fake.keys_held
+
+
 def test_a_click_whose_read_back_waited_on_a_silent_channel_counts_the_click(
         tmp_path: Path, silent: SilentChannel) -> None:
     """The move and the click went in and the report after them is what the silence cut: the

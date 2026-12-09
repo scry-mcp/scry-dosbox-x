@@ -137,6 +137,7 @@ def save_state(ses: ds.Session, name: str, seconds: float = ds.STATE_WAIT_S) -> 
         raise Invalid("unexpected_answer",
             f"the emulator answered SAVESTATE and {dest} is not there")
     meta = dlaunch.state_meta(dest)
+    ses._held_by_state[name] = set(ses.keys_held)   # a load gives this set back
     return {"name": name, "path": str(dest), "bytes": meta["bytes"],
             **{k: meta[k] for k in dlaunch.STATE_META}, **outcome}
 
@@ -175,6 +176,7 @@ def load_state(ses: ds.Session, name: str, seconds: float = ds.STATE_WAIT_S) -> 
                 ses.stop_count += 1
         raise
     _replaced(ses)
+    ses.keys_held.update(ses._held_by_state.get(name, set()))   # what this save held
     if not outcome["paused"]:
         ses.stop_count += 1
     return {"name": name, "path": str(source),

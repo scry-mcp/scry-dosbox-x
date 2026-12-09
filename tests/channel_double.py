@@ -365,6 +365,8 @@ def session_over(machine: Machine, cwd: Path, *, logfile: Path | None = None,
     s.frames = machine.frames        # what a `RUNSTATE` survey leaves on the session
     s.fired_entry = None
     s.vars_held, s.stub_protocol = 0, ""
+    s.keys_held = set()
+    s._held_by_state = {}
     s.image = None          # no table loaded, so no executable to watch
     s._link, s._input = None, None
     s.proc = SimpleNamespace(poll=lambda: None if machine.alive else -9, pid=4242)

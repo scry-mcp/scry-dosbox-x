@@ -4,6 +4,10 @@ What a client of the server notices.
 
 ## Unreleased
 
+- A key left held by `send_keys(action="down")` stays visible: `status` carries `keys_held`, and
+  a second `down` on a key the session already holds says so in its `note`. A load gives back what
+  its save held; a load of a state this session has not saved leaves the set clear, since what the
+  guest holds after it is unknown.
 - Pins scry-core 0.132.0: a demo with no sound keeps its original recording too, whatever
   frame rate its screen reports, and a film's sound begins where its demo says.
 - Pins scry-core 0.129.0: a demo has no README, `--help` says what it needs, and `--update`

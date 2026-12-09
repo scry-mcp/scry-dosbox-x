@@ -220,7 +220,8 @@ Refused: an unknown key or modifier, `seconds` without `expect`, no stub, a stop
 machine on a build with no `RUNSTATE` (`no_channel`).
 
 Reply: `route`, `posted`, `bytes`, `frames` (stub commands, a BIOS tick apart), `verify`
-(`verdict` `TARGET` or `TIMEOUT`, `seen`); from a running machine `frame_before` and
+(`verdict` `TARGET` or `TIMEOUT`, `seen`), `note` when a `down` stacked on keys an earlier
+`down` was already holding; from a running machine `frame_before` and
 `frame_after`, the display frames it went in between; from a stopped machine `polls` and
 the stop it was left at (the stop: `pc` (`SSSS:OOOOOOOO`), `cpu_mode`, `stop_seq`, `frame`, `instruction`, `regs`, `watches`, `cause`, `regpoint_hit` (a registerpoint stopped it) and `e9`).
 

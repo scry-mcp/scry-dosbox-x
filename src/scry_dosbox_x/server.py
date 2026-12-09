@@ -342,7 +342,9 @@ def status() -> dict[str, Any]:
     session has ended; with a session also `presence`, `pid`,
     `cwd`, `conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`,
     `watched`, `bound_s`, `elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`,
-    `declarations`, `pc` and `cpu_mode`;
+    `declarations`, `pc`, `cpu_mode` and `keys_held` (the keys the guest holds, each under one
+    canonical name, so `down ctrl` reads back as `control`; a `send_keys` `down` holds its keys
+    until an `up` or a `press` that takes the key lets them go);
     `symbols_held` (`path`, `base_from`, `waiting_for`) while a `start` table waits for its
     program, which costs a memory-chain read at every stop. `session` carries `alive`,
     `running`, `altered` and each alarm while it holds.
@@ -359,11 +361,13 @@ def status() -> dict[str, Any]:
                else STATE.session.outside_kill_note())
     failed = dnaming.GUARD.failed()
     names_failed: dict[str, Any] = {} if failed is None else {"names_failed": dict(failed)}
+    held: dict[str, Any] = ({} if STATE.session is None or not STATE.session.alive()
+                            else {"keys_held": sorted(STATE.session.keys_held)})
     return st.reply(**st.process_facts(), last_stop=STATE.dated(),
                     pending=STATE.pending_summary(),
                     knowledge=knowledge_tool.counts(dknowledge.base()),
                     **running.status_facts(STATE.session, stopped), **shown,
-                    **names_failed,
+                    **names_failed, **held,
                     **({"note": outside} if outside else {}))
 
 
@@ -1653,7 +1657,8 @@ def send_keys(keys: list[str],
     machine on a build with no `RUNSTATE` (`no_channel`).
 
     Reply: `route`, `posted`, `bytes`, `frames` (stub commands, a BIOS tick apart), `verify`
-    (`verdict` `TARGET` or `TIMEOUT`, `seen`); from a running machine `frame_before` and
+    (`verdict` `TARGET` or `TIMEOUT`, `seen`), `note` when a `down` stacked on keys an earlier
+    `down` was already holding; from a running machine `frame_before` and
     `frame_after`, the display frames it went in between; from a stopped machine `polls` and
     the stop it was left at ({STOP_FIELDS}).
 

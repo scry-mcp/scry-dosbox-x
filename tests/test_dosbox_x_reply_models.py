@@ -50,6 +50,7 @@ REPLY_WORDS: dict[str, tuple[str, ...]] = {
     "screen_signature": ("dest", "scale"),
     "screen_view": ("isolate", "pixel"),
     "captures": ("bytes",),
+    "send_keys": ("down",),
     "audio_compare": ("peak_dbfs", "rms_dbfs", "silent", "silence_spans", "onset_s",
                       "clipping_run", "clipped"),
 }

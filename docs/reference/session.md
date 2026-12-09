@@ -583,7 +583,7 @@ Takes no argument.
 - `symbols_held`: Present while a `start` symbol table waits for its program: its `path`, its `base_from` and `waiting_for`, the program's file name.
 - `knowledge`: How many entries the base serves (`served`) and how many it holds without serving (`held_back`).
 
-<details><summary>All 22 reply fields</summary>
+<details><summary>All 23 reply fields</summary>
 
 - `bound_s` (number)
 - `bundle` (string)
@@ -592,6 +592,7 @@ Takes no argument.
 - `cwd` (string)
 - `conf_changed_on_disk` (boolean or object)
 - `image_changed_on_disk` (boolean or object)
+- `keys_held` (array of string)
 - `conf_digest` (string or object)
 - `cpu_mode` (string or object)
 - `declarations` (object)
@@ -654,7 +655,9 @@ refs, a `disarm` count, `symbols_load`, `base_remeasure`), both unavailable or e
 session has ended; with a session also `presence`, `pid`,
 `cwd`, `conf`, `conf_digest`, `conf_changed_on_disk`, `image_changed_on_disk`,
 `watched`, `bound_s`, `elapsed_s`, `output_bytes_dropped`, `captures`, `state_dir`,
-`declarations`, `pc` and `cpu_mode`;
+`declarations`, `pc`, `cpu_mode` and `keys_held` (the keys the guest holds, each under one
+canonical name, so `down ctrl` reads back as `control`; a `send_keys` `down` holds its keys
+until an `up` or a `press` that takes the key lets them go);
 `symbols_held` (`path`, `base_from`, `waiting_for`) while a `start` table waits for its
 program, which costs a memory-chain read at every stop. `session` carries `alive`,
 `running`, `altered` and each alarm while it holds.

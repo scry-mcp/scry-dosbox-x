@@ -99,6 +99,8 @@ class StateFake:
         self.machine_replaced = False
         self.pointer_owed: dpointer.Owed | None = None
         self._link: Any = None
+        self.keys_held: set[str] = set()
+        self._held_by_state: dict[str, set[str]] = {}
         self.stop_count = 0
         self.halts_on_release = False
         self.release_s = 0.0
@@ -311,6 +313,18 @@ def test_a_state_saved_as_boss_1_is_the_file_boss_1_and_loads_and_lists_by_that_
         ds.Session.save_state(as_session(fake), "boss 1", 5.0)
     listed = cast(list[dict[str, Any]], ds.Session.state_list(as_session(fake))["states"])
     assert [(s["name"], "note" in s) for s in listed] == [("boss-1", False)]
+
+
+def test_a_saved_state_carries_the_keys_held_when_it_was_saved(tmp_path: Path) -> None:
+    """`down shift`, save, `up shift`, load leaves the guest holding shift, so the session's
+    set comes back with the state instead of staying empty. The carry is keyed by the
+    normalized state name, so any spelling of a name loads the set its save left."""
+    fake = StateFake(tmp_path / "save")
+    fake.keys_held.add("shift")     # what a `down shift` holds
+    ds.Session.save_state(as_session(fake), "Boss_1", 5.0)
+    fake.keys_held.clear()           # what an `up shift` lets go
+    ds.Session.load_state(as_session(fake), "boss 1", 5.0)
+    assert fake.keys_held == {"shift"}
 
 
 def test_the_default_state_directory_is_one_spelling_for_start_and_the_session(

@@ -296,6 +296,11 @@ class Session(dprocess.Process):
         self.stop_count = 0         # how many times the flag went False -> True: each is a
         # stop the server may not have observed through a tool
         self.keys_posted = 0        # how many `send_keys` posted: the first can be swallowed
+        # The keys the guest holds, by the scan bytes `send_keys` sent: a make adds, a break
+        # removes. A loaded state gives back what its save held (`_held_by_state`); one from
+        # another session has no entry and the set stays clear: after such a load it is unknown.
+        self.keys_held: set[str] = set()
+        self._held_by_state: dict[str, set[str]] = {}
         self.log_seen_bytes = 0     # the logfile's high-water mark: a smaller file lost lines
         self.paging: bool | None = None     # the last stop survey's paging bit, None unread
         # THIS STOP'S SURVEY, kept until the machine moves or a register is written.
@@ -322,6 +327,7 @@ class Session(dprocess.Process):
 
     def stub_replaced(self) -> None:
         """The guest's memory was replaced (a loaded state), the stub's last sequence with it."""
+        self.keys_held.clear()
         if self._link is not None:
             self._link.unprove()
 

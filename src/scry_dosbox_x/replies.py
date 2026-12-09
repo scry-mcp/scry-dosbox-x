@@ -596,6 +596,7 @@ class StatusReply(DosboxEnvelope, total=False):
     cwd: Annotated[str, When("with a session")]
     conf_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
     image_changed_on_disk: Annotated[bool | dict[str, Any], OmitEmpty]
+    keys_held: Annotated[list[str], When("with a session")]
     conf_digest: Annotated[str | dict[str, Any], When("with a session")]
     cpu_mode: Annotated[str | dict[str, Any], When("with a session")]
     declarations: Annotated[dict[str, Any], When("with a session")]

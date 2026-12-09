@@ -109,6 +109,7 @@ class Cut(Invalid):
                          f"{cause} ({acknowledged} of {len(commands)} commands acknowledged)")
         self.cause, self.held = cause, held
         self.written, self.total = _inputs(written), _inputs(commands)
+        self.written_commands = list(written)
 
 
 def _inputs(commands: list[bytes]) -> int:
@@ -141,12 +142,15 @@ class Link:
         #: Since the link opened, so a caller can tell what one call put in.
         self.inputs_written = 0
         self.releases_sent = 0
+        #: The scan byte of each real release paid here, its extended prefix inline (an E0).
+        self.paid_scans: list[int] = []
 
     def unprove(self) -> None:
         """The stub's memory was replaced (a state loaded)."""
         self.proved = False
         # The held key was the replaced machine's.
         self._debt = []
+        self.paid_scans = []
 
     @property
     def owed(self) -> list[bytes]:
@@ -213,6 +217,8 @@ class Link:
         while self._debt:
             (first, *rest), key = self._debt[0]
             self._deliver(first)
+            if key:
+                self.paid_scans.append(first[1])
             self._debt[0:1] = [(tuple(rest), key)] if rest else []
             self.releases_sent += 1
 
