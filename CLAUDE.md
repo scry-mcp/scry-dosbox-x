@@ -56,4 +56,4 @@ The knowledge rows under `src/scry_dosbox_x/knowledge_index/` are sealed against
 there, so a row is written, read and sealed through the harness in `scry-kb` and never edited by
 hand; a hand edit changes no seal, and a reworded sealed row is held back until it is read again.
 
-- The harness, mandates, reports and source material the knowledge base was written from live in the private repository `scry-mcp/scry-kb`.
+- The harness, mandates, reports and source material the knowledge base was written from live in the public repository `scry-mcp/scry-kb`.

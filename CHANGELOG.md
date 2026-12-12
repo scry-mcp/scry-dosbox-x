@@ -4,6 +4,8 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Installing the server no longer needs git-lfs: the knowledge base comes from a wheel on its
+  release, not from a clone of its repository.
 - A key left held by `send_keys(action="down")` stays visible: `status` carries `keys_held`, and
   a second `down` on a key the session already holds says so in its `note`. A load gives back what
   its save held; a load of a state this session has not saved leaves the set clear, since what the
