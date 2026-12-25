@@ -592,7 +592,7 @@
     "code_bits": "16 or 32, the width the code was decoded in. `code_bits_from` says where that width was read.",
     "resolved": "Only with symbols loaded: each direct call or branch target and memory operand, with its address and nearest symbol. Rows carry `line`, `operand`, `kind`, `register`, `seg_off`, `addr`, `symbol` and `delta`.",
     "seg_off": "The address `ref` resolved to, as segment and offset.",
-    "line_notes": "Where the base names an operand: `line`, `note`, and `live` when a register named it. A person's comment stays on its line."
+    "line_notes": "Where the base names an operand: `line`, `note`, `live` when a register named it. An `ambiguous:` note lists what the number can mean; nothing here says which."
    },
    "refuses": [
     "A `length` that runs past the end of a 16-bit segment, where the cpu wraps; the refusal names the most bytes that fit (`bad_argument`).",

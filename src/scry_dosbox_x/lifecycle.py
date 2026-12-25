@@ -17,7 +17,10 @@ from scry_core import window as core_window
 
 from scry_dosbox_x import (
     arming,
+    hardware,
     inputs,
+    knowledge,
+    machine,
     paths,
     placement,
     run_state,
@@ -70,6 +73,85 @@ def _judge_window(wanted: core_window.WindowRequest | None, conf: Path | None,
         return wanted
     return core_window.fit_size(
         wanted, lambda usable, scale: window_size.aspect_fit((4, 3), usable, scale, sys.platform))
+
+
+#: Ports only that device answers, for one the conf cannot move. A probe for a device's absence
+#: needs every way of having it: any of the parallel ports, any disk controller.
+SIGNATURES = {"adlib": (0x38A,), "disk": (0x1F0, 0x170, 0x1E8, 0x168, 0x3F2),
+              "parallel": (0x378, 0x278, 0x3BC), "tandysound": (0xC1,)}
+#: Never absent, or with no port that says so.
+ALWAYS_INSTALLED = frozenset({"motherboard", "video", "gameport", "serial"})
+DISK_SECTIONS = ("ide, primary", "ide, secondary", "ide, tertiary", "ide, quaternary",
+                 "fdc, primary", "fdc, secondary")
+#: The bases DOSBox-X takes for a card; another is replaced by its default.
+SBLASTER_BASES = range(0x220, 0x2E1, 0x20)
+GUS_BASES = (0x210, 0x220, 0x230, 0x240, 0x250, 0x260, 0x280, 0x2A0, 0x2C0, 0x2E0, 0x300)
+
+
+def _said(launch: dlaunch.Launch, section: str, key: str) -> str:
+    """`[section] key` as the conf or a `-set` states it, empty when neither does."""
+    return dconf.setting(launch.conf, launch.flags, section, key, "")
+
+
+def _base(text: str, default: int) -> int | None:
+    """The port base `text` states, `default` when empty, None when it is no number."""
+    try:
+        return int(text, 16) if text else default
+    except ValueError:
+        return None
+
+
+def _installed(session: ds.Session, launch: dlaunch.Launch) -> frozenset[str]:
+    """The devices that may be there: every one the ports or the conf do not rule out. A card the
+    conf moved is asked at its base, and whatever is left in doubt counts as there."""
+    def answers(*ports: int) -> bool:
+        return any(any(hardware.devices_at(session, p).values()) for p in ports)
+
+    there = set(ALWAYS_INSTALLED)
+    there.update(device for device, ports in SIGNATURES.items() if answers(*ports))
+    if any("base:" in _said(launch, "parallel", f"parallel{n}") for n in range(1, 10)):
+        there.add("parallel")
+    if any(_said(launch, section, "io") for section in DISK_SECTIONS):
+        there.add("disk")
+    # An MPU-401 base DOSBox-X does not take, `0` included, is 0x330.
+    moved = _base(_said(launch, "midi", "mpubase"), 0x330)
+    if answers(*{0x330, moved or 0x330}):
+        there.add("mpu401")
+    gus = _base(_said(launch, "gus", "gusbase"), 0x240)
+    # No Sound Blaster reaches 0x102 past the base; another device answering there is doubt.
+    if gus is None or gus not in GUS_BASES or answers(gus + 0x102):
+        there.add("gus")
+    sb = _base(_said(launch, "sblaster", "sbbase"), 0x220)
+    if sb is not None and 0xD2 <= sb <= 0xDE:      # the PC-98 spelling, which a PC translates
+        sb = 0x200 + ((sb & 0xF) << 4)
+    second = _said(launch, "sblaster2", "sbtype") not in ("", "none")
+    if sb is None or sb not in SBLASTER_BASES or second:
+        there.add("sblaster")
+    elif sb == gus and "gus" in there:
+        # The GUS answers every port of the card: only the conf can rule it out.
+        if _said(launch, "sblaster", "sbtype") != "none":
+            there.add("sblaster")
+    elif answers(sb + 0xC):
+        there.add("sblaster")
+    return frozenset(there)
+
+
+def this_machine(session: ds.Session,
+                 launch: dlaunch.Launch) -> tuple[tuple[str, ...], frozenset[str] | None]:
+    """The knowledge scopes of the machine just booted and its installed devices, None when they
+    cannot be told. Never refuses: names are no reason to fail a `start`."""
+    try:
+        model = machine.parse_emu_machine(session.command("EMU MACHINE"))
+    except (ds.Invalid, machine.Unreadable):
+        model = ""
+    scopes = knowledge.TANDY_SCOPES if model.startswith("Tandy") else (knowledge.SCOPE,)
+    # The signatures are a PC's, so an unread model knows nothing either.
+    if not model or model.startswith(("PC-98", "FM Towns")) or not session.has(hardware.PORTINFO):
+        return scopes, None
+    try:
+        return scopes, _installed(session, launch)
+    except ds.Invalid:
+        return scopes, None
 
 
 def _refuse_unreaped(session: ds.Session, cause: ds.Invalid) -> None:
@@ -241,6 +323,7 @@ def start(conf: str, cwd: str, session_seconds: int | None, shared: bool,
                 if isinstance(e, ds.Invalid):
                     _refuse_unreaped(session, e)
                 raise
+        STATE.scopes, STATE.installed = this_machine(session, launch)
         STATE.start_symbols = held
         # Before the park's survey, so the first stop lists them.
         rearm = arming.arm_at_start(session)

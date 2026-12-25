@@ -21,7 +21,7 @@ from scry_core import promote as core_promote
 from scry_core import reply_contract as contract
 
 from scry_dosbox_x import declarations as dec
-from scry_dosbox_x import grammar
+from scry_dosbox_x import grammar, knowledge
 from scry_dosbox_x import program as dprogram
 from scry_dosbox_x import session as ds
 from scry_dosbox_x import symbols as sym
@@ -113,6 +113,10 @@ class State:
         # reply is judged as the session was.
         self.names = True
         self.e9_offset = 0
+        # What `start` learnt of the machine: the knowledge scopes, its own first, and the
+        # devices installed (None: unknown).
+        self.scopes: tuple[str, ...] = (knowledge.SCOPE,)
+        self.installed: frozenset[str] | None = None
         # Process-lived, so a path handed back still opens after `close`.
         self.scratch: Path | None = None
         self.batches = 0
@@ -260,6 +264,7 @@ class State:
         self.applied_last.clear()
         self.found_stop_last = {}
         self.e9_offset = 0
+        self.scopes, self.installed = (knowledge.SCOPE,), None
         self.written.clear()
         self.scan_forget()
         self.retrace_pending = False

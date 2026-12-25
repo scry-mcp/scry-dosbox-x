@@ -49,7 +49,7 @@ def interrupt_call(base: Index[Any], interrupt: int, registers: Mapping[str, int
     if interrupt == XMS_KEY:
         return None
     try:
-        return naming.named_call(base, knowledge.SCOPE, interrupt, registers)
+        return naming.named_call(base, STATE.scopes, interrupt, registers)
     except KeyFault:
         return None
 
@@ -73,20 +73,23 @@ class DosboxNamer:
         self._base = base
 
     def _entry(self, kind: str, value: int, access: str = "") -> Named | None:
+        number = f"0x{value:0{_WIDTH.get(kind, 2)}X}"
+        if kind == "port":
+            return naming.named_number(self._base, kind, value, number, STATE.scopes,
+                                       STATE.installed, access)
         try:
             key = keyspelling.canonical(kind, f"0x{value:X}")
         except KeyFault:
             return None
-        found = (self._base.get(kind, key, knowledge.SCOPE, access) if access else None) \
-            or self._base.get(kind, key, knowledge.SCOPE)
+        found = naming.first_scope(STATE.scopes, lambda scope: self._base.get(kind, key, scope))
         if found is None:
             return None
-        return Named(kind, found.name, f"0x{value:0{_WIDTH.get(kind, 2)}X}", id=found.id)
+        return Named(kind, found.name, number, id=found.id)
 
     def _address(self, value: int) -> Named | None:
         """The memory area `value` sits in, in the spelling the reply prints it, and how many
         bytes into it."""
-        found = self._base.at(value, knowledge.SCOPE)
+        found = naming.first_scope(STATE.scopes, lambda scope: self._base.at(value, scope))
         if found is None:
             return None
         entry, delta = found

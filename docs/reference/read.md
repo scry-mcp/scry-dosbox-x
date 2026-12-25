@@ -314,7 +314,7 @@ Four 16-bit instructions from `brick_hit`; the first ends with the comment writt
 - `code_bits`: 16 or 32, the width the code was decoded in. `code_bits_from` says where that width was read.
 - `resolved`: Only with symbols loaded: each direct call or branch target and memory operand, with its address and nearest symbol. Rows carry `line`, `operand`, `kind`, `register`, `seg_off`, `addr`, `symbol` and `delta`.
 - `seg_off`: The address `ref` resolved to, as segment and offset.
-- `line_notes`: Where the base names an operand: `line`, `note`, and `live` when a register named it. A person's comment stays on its line.
+- `line_notes`: Where the base names an operand: `line`, `note`, `live` when a register named it. An `ambiguous:` note lists what the number can mean; nothing here says which.
 
 <details><summary>All 10 reply fields</summary>
 
@@ -378,7 +378,9 @@ last is completed unless the segment ends first. A line a comment is placed on e
 Reply: `ref`, `seg_off`, `length`, `code_bits`, `code_bits_from`, `lines`, `flow` (per line:
 `call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, `line_notes` where the
 base names an operand (each `line`, its `note`, and `live` where the stop's registers named
-it, a memory operand's linear address among them), and with symbols loaded `resolved`
+it, a memory operand's linear address among them; `ambiguous:` in a note means the number
+can mean each thing listed and the machine does not say which), and with symbols loaded
+`resolved`
 (direct call/branch targets and memory operands: `line`, `operand`, `seg_off`, `addr`,
 `symbol`, `delta`).
 

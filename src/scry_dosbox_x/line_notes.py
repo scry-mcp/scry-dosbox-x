@@ -72,8 +72,8 @@ def operands(insn: disasm.Insn, registers: Mapping[str, int] | None,
 def of_insn(insn: disasm.Insn, registers: Mapping[str, int] | None = None,
             segment_base: SegmentBase | None = None) -> notes.Note | None:
     """The base's note for `insn`, or None when it names nothing or the `names` switch is off."""
-    return notes.note(knowledge.base(), knowledge.SCOPE, operands(insn, registers, segment_base),
-                      names_on=STATE.names)
+    return notes.note(knowledge.base(), STATE.scopes, operands(insn, registers, segment_base),
+                      names_on=STATE.names, installed=STATE.installed)
 
 
 def on_instruction(row: dict[str, Any], insn: disasm.Insn, regs: Mapping[str, str],
@@ -110,4 +110,5 @@ def of_text(text: str) -> notes.Note | None:
     parts = [p.strip() for p in rest.split(",")] if rest.strip() else []
     stated = _stated(mnemonic.lower(), parts,
                      lambda word: int(word, 16) if _BARE_HEX.fullmatch(word) else None, None)
-    return notes.note(knowledge.base(), knowledge.SCOPE, stated, names_on=STATE.names)
+    return notes.note(knowledge.base(), STATE.scopes, stated, names_on=STATE.names,
+                      installed=STATE.installed)

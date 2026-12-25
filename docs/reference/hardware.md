@@ -112,7 +112,9 @@ A read marks the session `altered` too: reading a port is a bus cycle the device
 One access of an I/O port, the one kind a memory write cannot make. Marks the session
 `altered`, a read too: reading a port can change its device (3DAh resets the attribute
 flip-flop, 60h takes the key). Needs the machine stopped and a build whose debugger has
-`PORTINFO`. `port` and `value` are integers or `0x` hex, as the reply spells them.
+`PORTINFO`. `port` and `value` are integers or `0x` hex, as the reply spells them. A name in
+`names` with `candidates` is ambiguous: the port can mean any of them, and the machine
+does not settle which.
 
 `read`: `port`, `bits` (8, 16 or 32). Reply: `port`, `bits`, `value`.
 

@@ -6,8 +6,13 @@ What a client of the server notices.
 
 - `start` with no `conf` on a macOS app bundle keeps the session's `cwd`: memory, screen and dump
   reads no longer answer that `MCPDUMP.BIN` cannot be opened.
-- Each I/O port entry in the server's dictionaries says which DOSBox-X device it is, where
-  DOSBox-X has one. No reply changes until the server takes a published base that carries it.
+- A port is named for every meaning it can have on the running machine. A port in a range such as
+  `0x60` is now named. One that several things can answer says `ambiguous`, lists up to three in
+  `names[].candidates`, and a note reads `ambiguous: <name> (<range>) | ...`.
+- `start` reads the machine type and which devices DOSBox-X installed. Where an installed device
+  answers a port, absent cards are left out, and a Tandy's own meaning replaces the PC's.
+- Pins scry-core 0.133.0 and scry-kb-data 1.1.0, whose port entries say which DOSBox-X device
+  each is.
 - Installing the server no longer needs git-lfs: the knowledge base comes from a wheel on its
   release, not from a clone of its repository.
 - A key left held by `send_keys(action="down")` stays visible: `status` carries `keys_held`, and

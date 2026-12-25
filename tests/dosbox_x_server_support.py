@@ -963,6 +963,9 @@ class NamesFake(SessionGates):
                 "declared": counted,
                 "note": "" if verdict == "TARGET" else f"{verdict.lower()}: not at the target"}
 
+    def exec(self, command: str, seconds: float | None = None) -> tuple[bool, list[str]]:
+        return True, self.command(command).splitlines()
+
     def command(self, text: str, **_k: object) -> str:
         if text.startswith("BPDEL "):
             idx = text.split()[1]

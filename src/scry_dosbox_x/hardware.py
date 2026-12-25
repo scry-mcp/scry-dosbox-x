@@ -81,7 +81,7 @@ def check_port_write(**given: Any) -> None:
     check_port(write=True, **given)
 
 
-def _devices(session: ds.Session, port: int) -> dict[str, bool]:
+def devices_at(session: ds.Session, port: int) -> dict[str, bool]:
     """Which accesses of `port` reach a device, by one `PORTINFO`: `r8` .. `w32`."""
     command = f"{PORTINFO} {dbg.typed_hex(port)}"
     ok, lines = session.exec(command)
@@ -100,7 +100,7 @@ def _reached(session: ds.Session, port: int, bits: int, write: bool, tool: str) 
                           "answering 0xFF,")
     session.require_stopped(tool)
     side = "w" if write else "r"
-    if not _devices(session, port)[f"{side}{bits}"]:
+    if not devices_at(session, port)[f"{side}{bits}"]:
         raise Invalid("no_channel",
                       f"no device answers a {bits}-bit {'write' if write else 'read'} of port "
                       f"0x{port:X} on this machine: the emulator would "

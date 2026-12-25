@@ -11,6 +11,7 @@ from scry_core.knowledge import quote, sealed, shared
 from scry_dosbox_x.knowledge.support import PINS
 
 SCOPE = "ibm-pc"
+TANDY_SCOPES = ("tandy", SCOPE)
 #: Beside `knowledge_rows/`, for the same reason.
 ROWS_LOCK = "knowledge_index/rows-lock.json"
 ROWS_INDEX = "knowledge_index/quotes.json"

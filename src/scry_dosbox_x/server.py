@@ -532,7 +532,9 @@ def disassemble(ref: str, length: Annotated[int, vocab.bounds(1, code.LENGTH_MAX
     Reply: `ref`, `seg_off`, `length`, `code_bits`, `code_bits_from`, `lines`, `flow` (per line:
     `call`, `branch`, `return`, `sequential`, `unknown`), `flow_source`, `line_notes` where the
     base names an operand (each `line`, its `note`, and `live` where the stop's registers named
-    it, a memory operand's linear address among them), and with symbols loaded `resolved`
+    it, a memory operand's linear address among them; `ambiguous:` in a note means the number
+    can mean each thing listed and the machine does not say which), and with symbols loaded
+    `resolved`
     (direct call/branch targets and memory operands: `line`, `operand`, `seg_off`, `addr`,
     `symbol`, `delta`).
 
@@ -731,7 +733,9 @@ def port(method: Annotated[str, vocab.enum(tuple(folds.PORT))],
     """One access of an I/O port, the one kind a memory write cannot make. Marks the session
     `altered`, a read too: reading a port can change its device (3DAh resets the attribute
     flip-flop, 60h takes the key). Needs the machine stopped and a build whose debugger has
-    `PORTINFO`. `port` and `value` are integers or `0x` hex, as the reply spells them.
+    `PORTINFO`. `port` and `value` are integers or `0x` hex, as the reply spells them. A name in
+    `names` with `candidates` is ambiguous: the port can mean any of them, and the machine
+    does not settle which.
 
     `read`: `port`, `bits` (8, 16 or 32). Reply: `port`, `bits`, `value`.
 
