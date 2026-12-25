@@ -10,6 +10,7 @@
   {
    "key": "0x00..0x1F",
    "name": "DMA controller 1",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -364,6 +365,7 @@
   {
    "key": "0x20..0x3F",
    "name": "PIC 1 (8259A)",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -2936,6 +2938,7 @@
   {
    "key": "0x40..0x5F",
    "name": "PIT (8253/8254)",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -3724,6 +3727,7 @@
   {
    "key": "0x60..0x6F",
    "name": "keyboard controller",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -5062,6 +5066,7 @@
   {
    "key": "0x70..0x7F",
    "name": "CMOS RAM/RTC",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -6905,6 +6910,7 @@
   {
    "key": "0x80..0x8F",
    "name": "DMA page registers",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -7420,6 +7426,7 @@
   {
    "key": "0x90..0x9F",
    "name": "PS/2 POS registers",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -7751,6 +7758,7 @@
   {
    "key": "0xA0..0xAF",
    "name": "PIC 2 (8259A)",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -8008,6 +8016,7 @@
   {
    "key": "0xA0",
    "name": "XT NMI mask register",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -9055,6 +9064,7 @@
   {
    "key": "0xC0",
    "name": "TI SN746496 tone",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -9157,6 +9167,7 @@
   {
    "key": "0xC0..0xDF",
    "name": "DMA controller 2",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -14711,6 +14722,7 @@
   {
    "key": "0x168..0x16F",
    "name": "Quaternary EIDE 0168h",
+   "device": "disk",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -14995,6 +15007,7 @@
   {
    "key": "0x170..0x177",
    "name": "HDC 2 (2nd fixed disk)",
+   "device": "disk",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -15567,6 +15580,7 @@
   {
    "key": "0x1CE..0x1CF",
    "name": "ATI Mach32 index/data",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -15980,6 +15994,7 @@
   {
    "key": "0x1F0..0x1F7",
    "name": "HDC 1 (1st fixed disk)",
+   "device": "disk",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -17587,6 +17602,7 @@
   {
    "key": "0x200..0x20F",
    "name": "Game port 0200h",
+   "device": "gameport",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -18988,6 +19004,7 @@
   {
    "key": "0x220..0x223",
    "name": "SB/Adlib stereo 0220h",
+   "device": "adlib",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -19159,6 +19176,7 @@
   {
    "key": "0x220..0x227",
    "name": "SB Pro and SSB16 ASP",
+   "device": "sblaster",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -19438,6 +19456,7 @@
   {
    "key": "0x220..0x22F",
    "name": "Sound Blaster Pro 0220h",
+   "device": "sblaster",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -20857,6 +20876,7 @@
   {
    "key": "0x240..0x24F",
    "name": "Gravis Ultra Sound",
+   "device": "gus",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -22319,6 +22339,7 @@
   {
    "key": "0x278",
    "name": "Covox speech thing",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -22397,6 +22418,7 @@
   {
    "key": "0x278..0x27A",
    "name": "Parallel printer port",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -22496,6 +22518,7 @@
   {
    "key": "0x278..0x27F",
    "name": "EPP-mode parallel port",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -22582,6 +22605,7 @@
   {
    "key": "0x279",
    "name": "Plug-and-Play index",
+   "device": "motherboard",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -25702,6 +25726,7 @@
   {
    "key": "0x2E8..0x2EF",
    "name": "COM4 serial port",
+   "device": "serial",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -26321,6 +26346,7 @@
   {
    "key": "0x2F8..0x2FF",
    "name": "COM2 serial port",
+   "device": "serial",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -28251,6 +28277,7 @@
   {
    "key": "0x330..0x331",
    "name": "MPU-401 at 0330h",
+   "device": "mpu401",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -29373,6 +29400,7 @@
   {
    "key": "0x34C..0x34F",
    "name": "Gravis UltraMax 034Ch",
+   "device": "gus",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -30391,6 +30419,7 @@
   {
    "key": "0x370..0x377",
    "name": "FDC 2 0370h",
+   "device": "disk",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -30565,6 +30594,7 @@
   {
    "key": "0x378",
    "name": "Covox 0378h",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -30920,6 +30950,7 @@
   {
    "key": "0x378..0x37A",
    "name": "LPT 0378h",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -31067,6 +31098,7 @@
   {
    "key": "0x378..0x37F",
    "name": "Intel EPP 0378h",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -31603,6 +31635,7 @@
   {
    "key": "0x388..0x38B",
    "name": "SB16 ASP FM 0388h",
+   "device": "adlib",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -32105,6 +32138,7 @@
   {
    "key": "0x388..0x389",
    "name": "AdLib 0388h",
+   "device": "adlib",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -35866,6 +35900,7 @@
   {
    "key": "0x3E8..0x3EF",
    "name": "COM3 03E8h",
+   "device": "serial",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -36098,6 +36133,7 @@
   {
    "key": "0x3B0..0x3BF",
    "name": "MDA 03B0h",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -36564,6 +36600,7 @@
   {
    "key": "0x3BC..0x3BF",
    "name": "LPT1 03BCh",
+   "device": "parallel",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -36749,6 +36786,7 @@
   {
    "key": "0x3BF",
    "name": "Hercules config 03BFh",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -36885,6 +36923,7 @@
   {
    "key": "0x3C0..0x3C1",
    "name": "Attribute controller",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -37136,6 +37175,7 @@
   {
    "key": "0x3C2..0x3CF",
    "name": "VGA misc 03C2h",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -37403,6 +37443,7 @@
   {
    "key": "0x3C4..0x3C5",
    "name": "VGA sequencer",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -37657,6 +37698,7 @@
   {
    "key": "0x3C6..0x3C9",
    "name": "VGA DAC",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -38024,6 +38066,7 @@
   {
    "key": "0x3CA..0x3CD",
    "name": "VGA feature 03CAh",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -38174,6 +38217,7 @@
   {
    "key": "0x3CE..0x3CF",
    "name": "VGA graphics ctrl",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -38401,6 +38445,7 @@
   {
    "key": "0x3D0..0x3D3",
    "name": "CGA CRT mirrors 03D0h",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -38626,6 +38671,7 @@
   {
    "key": "0x3D4..0x3D5",
    "name": "VGA CRT controller",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -38909,6 +38955,7 @@
   {
    "key": "0x3D6..0x3D7",
    "name": "CGA CRT mirrors 03D6h",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -39109,6 +39156,7 @@
   {
    "key": "0x3D8..0x3DF",
    "name": "CGA mode/status 03D8h",
+   "device": "video",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -39442,6 +39490,7 @@
   {
    "key": "0x3F0..0x3F7",
    "name": "FDC 1 03F0h",
+   "device": "disk",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",
@@ -40307,6 +40356,7 @@
   {
    "key": "0x3F8..0x3FF",
    "name": "COM1 03F8h",
+   "device": "serial",
    "regions": [
     {
      "ref": "rbil61:PORTS.B",

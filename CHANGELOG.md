@@ -4,6 +4,8 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Each I/O port entry in the server's dictionaries says which DOSBox-X device it is, where
+  DOSBox-X has one. No reply changes until the server takes a published base that carries it.
 - Installing the server no longer needs git-lfs: the knowledge base comes from a wheel on its
   release, not from a clone of its repository.
 - A key left held by `send_keys(action="down")` stays visible: `status` carries `keys_held`, and

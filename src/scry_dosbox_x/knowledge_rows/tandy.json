@@ -39,6 +39,7 @@
   {
    "key": "0xC0",
    "name": "SN76496 sound port",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "rbil61:PORTS.A",
@@ -296,6 +297,7 @@
   {
    "key": "0x1E0",
    "name": "SN76496 alias at 01E0h",
+   "device": "tandysound",
    "source": "emulator",
    "searched": [
     {
@@ -387,6 +389,7 @@
   {
    "key": "0x1E4..0x1E7",
    "name": "DAC alias at 01E4h",
+   "device": "tandysound",
    "source": "emulator",
    "searched": [
     {
@@ -503,6 +506,7 @@
   {
    "key": "0xC4",
    "name": "Tandy DAC mode register",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "datasheet:Tandy1000SL-Technical-Reference.raw.txt",
@@ -871,6 +875,7 @@
   {
    "key": "0xC5",
    "name": "Tandy DAC control",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "datasheet:Tandy1000SL-Technical-Reference.raw.txt",
@@ -1082,6 +1087,7 @@
   {
    "key": "0xC6",
    "name": "DAC frequency low",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "datasheet:Tandy1000SL-Technical-Reference.raw.txt",
@@ -1188,6 +1194,7 @@
   {
    "key": "0xC7",
    "name": "DAC freq high and volume",
+   "device": "tandysound",
    "regions": [
     {
      "ref": "datasheet:Tandy1000SL-Technical-Reference.raw.txt",
