@@ -4,6 +4,8 @@ What a client of the server notices.
 
 ## Unreleased
 
+- `start` with no `conf` on a macOS app bundle keeps the session's `cwd`: memory, screen and dump
+  reads no longer answer that `MCPDUMP.BIN` cannot be opened.
 - Each I/O port entry in the server's dictionaries says which DOSBox-X device it is, where
   DOSBox-X has one. No reply changes until the server takes a published base that carries it.
 - Installing the server no longer needs git-lfs: the knowledge base comes from a wheel on its

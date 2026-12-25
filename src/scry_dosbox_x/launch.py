@@ -126,11 +126,11 @@ def fingerprint(conf: Path) -> str:
 def build_argv(launch: Launch) -> list[str]:
     """The command line: our options with the caller's values, then the caller's `flags`."""
     argv = [launch.binary]
-    if launch.conf is None:
-        # The built-in defaults, not the host's own file, which nobody could read.
-        argv += ["-defaultconf"]
-    else:
+    if launch.conf is not None:
         argv += ["-conf", str(launch.conf)]
+    elif launch.working_conf is None:
+        # Built-in defaults, not the host's file; it skips every `-conf`, the working one too.
+        argv += ["-defaultconf"]
     argv += ["-time-limit", str(launch.seconds),
              "-break-start", "-fastlaunch", binaries.NO_FOLDER_PROMPT,
              # With a program loaded a TERM raises a quit dialog nobody answers.

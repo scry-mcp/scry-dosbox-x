@@ -82,6 +82,15 @@ def test_a_launch_with_no_conf_passes_no_conf_and_still_stops_at_the_debugger(
     assert "-break-start" in argv and "-nopromptfolder" in argv
 
 
+def test_a_bundle_with_no_conf_still_reads_its_working_directory_conf(tmp_path: Path) -> None:
+    """`-defaultconf` skips every `-conf`, the one that moves an opened app out of `/` included."""
+    working = tmp_path / dlaunch.WORKING_CONF
+    argv = dlaunch.build_argv(dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60,
+                                             working_conf=working))
+    assert argv[argv.index("-conf") + 1] == str(working)
+    assert "-defaultconf" not in argv
+
+
 def test_headless_uses_the_emulators_own_video_property(conf: Path) -> None:
     """Not SDL_VIDEODRIVER, and not -silent."""
     argv = dlaunch.build_argv(launch(conf))
