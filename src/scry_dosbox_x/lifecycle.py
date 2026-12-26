@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from scry_core import log_marks, narrowing, project_store, session_block, window_size
+from scry_core import log_marks, naming, narrowing, project_store, session_block, window_size
 from scry_core import overlay as ov
 from scry_core import reply_contract as contract
 from scry_core import window as core_window
@@ -136,10 +136,27 @@ def _installed(session: ds.Session, launch: dlaunch.Launch) -> frozenset[str]:
     return frozenset(there)
 
 
-def this_machine(session: ds.Session,
-                 launch: dlaunch.Launch) -> tuple[tuple[str, ...], frozenset[str] | None]:
-    """The knowledge scopes of the machine just booted and its installed devices, None when they
-    cannot be told. Never refuses: names are no reason to fail a `start`."""
+def _answering(session: ds.Session, scopes: tuple[str, ...],
+               installed: frozenset[str]) -> frozenset[int]:
+    """The ports that answer, of those where the base holds an installed device beside something
+    else: the only ones whose name depends on it."""
+    base = knowledge.base()
+    ports = {p for e in base.entries()
+             if e.kind == "port" and e.scope in scopes and e.device in installed
+             and e.lo is not None and e.hi is not None for p in range(e.lo, e.hi + 1)}
+
+    def contested(port: int) -> bool:
+        held = naming.first_scope(scopes, lambda scope: base.covering("port", port, (scope,)))
+        return any(e.device not in installed for e in held or [])
+
+    return frozenset(p for p in sorted(ports) if contested(p)
+                     and any(hardware.devices_at(session, p).values()))
+
+
+def this_machine(session: ds.Session, launch: dlaunch.Launch
+                 ) -> tuple[tuple[str, ...], frozenset[str] | None, frozenset[int]]:
+    """The knowledge scopes of the machine just booted, its installed devices, None when they
+    cannot be told, and `_answering`. Never refuses: names are no reason to fail a `start`."""
     try:
         model = machine.parse_emu_machine(session.command("EMU MACHINE"))
     except (ds.Invalid, machine.Unreadable):
@@ -147,11 +164,12 @@ def this_machine(session: ds.Session,
     scopes = knowledge.TANDY_SCOPES if model.startswith("Tandy") else (knowledge.SCOPE,)
     # The signatures are a PC's, so an unread model knows nothing either.
     if not model or model.startswith(("PC-98", "FM Towns")) or not session.has(hardware.PORTINFO):
-        return scopes, None
+        return scopes, None, frozenset()
     try:
-        return scopes, _installed(session, launch)
+        installed = _installed(session, launch)
+        return scopes, installed, _answering(session, scopes, installed)
     except ds.Invalid:
-        return scopes, None
+        return scopes, None, frozenset()
 
 
 def _refuse_unreaped(session: ds.Session, cause: ds.Invalid) -> None:
@@ -323,7 +341,7 @@ def start(conf: str, cwd: str, session_seconds: int | None, shared: bool,
                 if isinstance(e, ds.Invalid):
                     _refuse_unreaped(session, e)
                 raise
-        STATE.scopes, STATE.installed = this_machine(session, launch)
+        STATE.scopes, STATE.installed, STATE.answering = this_machine(session, launch)
         STATE.start_symbols = held
         # Before the park's survey, so the first stop lists them.
         rearm = arming.arm_at_start(session)

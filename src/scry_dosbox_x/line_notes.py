@@ -69,11 +69,17 @@ def operands(insn: disasm.Insn, registers: Mapping[str, int] | None,
     return out
 
 
+def _named(stated: Sequence[notes.Operand]) -> notes.Note | None:
+    """The base's note for `stated`, one port at most."""
+    port = next((o.value for o in stated if o.kind == "port"), None)
+    return notes.note(knowledge.base(), STATE.scopes, stated, names_on=STATE.names,
+                      installed=None if port is None else STATE.installed_at(port))
+
+
 def of_insn(insn: disasm.Insn, registers: Mapping[str, int] | None = None,
             segment_base: SegmentBase | None = None) -> notes.Note | None:
     """The base's note for `insn`, or None when it names nothing or the `names` switch is off."""
-    return notes.note(knowledge.base(), STATE.scopes, operands(insn, registers, segment_base),
-                      names_on=STATE.names, installed=STATE.installed)
+    return _named(operands(insn, registers, segment_base))
 
 
 def on_instruction(row: dict[str, Any], insn: disasm.Insn, regs: Mapping[str, str],
@@ -110,5 +116,4 @@ def of_text(text: str) -> notes.Note | None:
     parts = [p.strip() for p in rest.split(",")] if rest.strip() else []
     stated = _stated(mnemonic.lower(), parts,
                      lambda word: int(word, 16) if _BARE_HEX.fullmatch(word) else None, None)
-    return notes.note(knowledge.base(), STATE.scopes, stated, names_on=STATE.names,
-                      installed=STATE.installed)
+    return _named(stated)

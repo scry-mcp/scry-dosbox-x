@@ -76,7 +76,7 @@ class DosboxNamer:
         number = f"0x{value:0{_WIDTH.get(kind, 2)}X}"
         if kind == "port":
             return naming.named_number(self._base, kind, value, number, STATE.scopes,
-                                       STATE.installed, access)
+                                       STATE.installed_at(value), access)
         try:
             key = keyspelling.canonical(kind, f"0x{value:X}")
         except KeyFault:

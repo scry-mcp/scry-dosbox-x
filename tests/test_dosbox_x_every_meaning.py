@@ -35,7 +35,8 @@ class Machine(FakeSession):
 
 
 def learnt(tmp_path: Path, there: set[int], conf: str = "", machine: str = "VGA S3 Trio",
-           flags: list[str] | None = None) -> tuple[tuple[str, ...], frozenset[str] | None]:
+           flags: list[str] | None = None
+           ) -> tuple[tuple[str, ...], frozenset[str] | None, frozenset[int]]:
     path = None
     if conf:
         path = tmp_path / "m.conf"
@@ -126,14 +127,14 @@ def test_a_build_without_portinfo_or_an_unread_answer_knows_nothing(tmp_path: Pa
     launch = dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60)
     without = Machine(set())
     without.commands = frozenset()
-    assert lifecycle.this_machine(without, launch) == (("ibm-pc",), None)  # type: ignore[arg-type]
+    assert lifecycle.this_machine(without, launch) == (("ibm-pc",), None, frozenset())  # type: ignore[arg-type]
     assert without.executed == ["EMU MACHINE"]
     class Mute(Machine):
         def exec(self, command: str, seconds: float | None = None) -> tuple[bool, list[str]]:
             answered = super().exec(command)
             return answered if command == "EMU MACHINE" else (True, ["DEBUG: what?"])
 
-    assert lifecycle.this_machine(Mute(set()), launch) == (("ibm-pc",), None)  # type: ignore[arg-type]
+    assert lifecycle.this_machine(Mute(set()), launch) == (("ibm-pc",), None, frozenset())  # type: ignore[arg-type]
 
 
 def test_an_unread_machine_type_knows_no_device(tmp_path: Path) -> None:
@@ -144,7 +145,7 @@ def test_an_unread_machine_type_knows_no_device(tmp_path: Path) -> None:
 
     launch = dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60)
     got = lifecycle.this_machine(Untyped({0x22C}), launch)  # type: ignore[arg-type]
-    assert got == (("ibm-pc",), None)
+    assert got == (("ibm-pc",), None, frozenset())
 
 
 def note(text: str, operands: str) -> str:
@@ -161,12 +162,33 @@ def test_the_keyboard_controller_is_named_from_a_range_entry() -> None:
 
 def test_the_installed_card_is_named_alone_and_without_it_the_note_says_ambiguous() -> None:
     dstate.STATE.installed = frozenset(PLAIN | {"sblaster"})
+    dstate.STATE.answering = frozenset({0x22C})
     alone = note("out", "0x22c, al")
     assert "Sound Blaster" in alone and "ambiguous" not in alone, alone
     dstate.STATE.installed = frozenset(PLAIN)
     assert note("out", "0x22c, al").startswith("ambiguous: ")
     dstate.STATE.installed = None
     assert note("out", "0x22c, al").startswith("ambiguous: ")
+
+
+def test_a_silent_port_in_an_installed_devices_range_keeps_every_candidate() -> None:
+    """0x22 is a chipset's index as well as an address in the PIC's documented range."""
+    dstate.STATE.installed = frozenset(PLAIN)
+    silent = note("out", "0x22, al")
+    assert silent.startswith("ambiguous: ") and "chip set" in silent, silent
+    named = naming.NAMER.arguments("port", {"method": "write", "port": 0x22})["port"]
+    assert len(named.candidates) > 1, named
+    dstate.STATE.answering = frozenset({0x22})
+    assert note("out", "0x22, al") == "PIC 1 (8259A) (0x22)"
+
+
+def test_start_asks_only_the_ports_an_installed_device_would_settle(tmp_path: Path) -> None:
+    asked = Machine({0x22, 0x60, 0x22C})
+    launch = dlaunch.Launch(conf=None, cwd=tmp_path, seconds=60)
+    answering = lifecycle.this_machine(asked, launch)[2]  # type: ignore[arg-type]
+    assert {0x22, 0x22C} <= answering and 0x23 not in answering
+    assert "PORTINFO 23" in asked.executed, "a silent one was asked too"
+    assert len(asked.executed) < 400, len(asked.executed)
 
 
 def test_a_tandy_port_is_the_tandys_meaning() -> None:
@@ -182,14 +204,17 @@ def test_the_port_tool_names_every_candidate_the_machine_leaves() -> None:
     named = naming.NAMER.arguments("port", given)["port"]
     assert len(named.candidates) > 1 and named.number == "0x022C", named
     dstate.STATE.installed = frozenset(PLAIN | {"sblaster"})
+    dstate.STATE.answering = frozenset({0x22C})
     assert naming.NAMER.arguments("port", given)["port"].candidates == ()
 
 
 def test_a_sessions_end_forgets_its_machine() -> None:
     dstate.STATE.scopes, dstate.STATE.installed = ("tandy", "ibm-pc"), frozenset()
+    dstate.STATE.answering = frozenset({0x22})
     dstate.STATE.clear_running_state()
     held = vars(dstate.STATE)      # read past the types the line above narrowed
-    assert (held["scopes"], held["installed"]) == (("ibm-pc",), None)
+    assert (held["scopes"], held["installed"], held["answering"]) == (
+        ("ibm-pc",), None, frozenset())
 
 
 def test_start_keeps_what_it_learnt_of_the_machine(tmp_path: Path,
@@ -206,3 +231,4 @@ def test_start_keeps_what_it_learnt_of_the_machine(tmp_path: Path,
     assert got["status"] == "ok", got
     assert dstate.STATE.scopes == ("tandy", "ibm-pc")
     assert dstate.STATE.installed == frozenset(PLAIN | {"sblaster"})
+    assert dstate.STATE.answering == frozenset({0x22C})

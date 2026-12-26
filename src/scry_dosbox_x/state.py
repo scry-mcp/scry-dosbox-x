@@ -114,9 +114,11 @@ class State:
         self.names = True
         self.e9_offset = 0
         # What `start` learnt of the machine: the knowledge scopes, its own first, and the
-        # devices installed (None: unknown).
+        # devices installed (None: unknown), and the ports that answer among those where an
+        # installed device would rule another out.
         self.scopes: tuple[str, ...] = (knowledge.SCOPE,)
         self.installed: frozenset[str] | None = None
+        self.answering: frozenset[int] = frozenset()
         # Process-lived, so a path handed back still opens after `close`.
         self.scratch: Path | None = None
         self.batches = 0
@@ -252,6 +254,11 @@ class State:
                 "symbols_load": self.pending["load"] is not None,
                 "base_remeasure": bool(self.pending["remeasure"])}
 
+    def installed_at(self, port: int) -> frozenset[str] | None:
+        """The devices installed, for naming `port`: unknown where nothing answers it, since an
+        installed device's documented range is then no proof that the port is its own."""
+        return self.installed if port in self.answering else None
+
     def clear_running_state(self) -> None:
         """What a session's end takes with it."""
         self.last_stop.clear()
@@ -265,6 +272,7 @@ class State:
         self.found_stop_last = {}
         self.e9_offset = 0
         self.scopes, self.installed = (knowledge.SCOPE,), None
+        self.answering = frozenset()
         self.written.clear()
         self.scan_forget()
         self.retrace_pending = False

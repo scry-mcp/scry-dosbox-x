@@ -10,7 +10,8 @@ What a client of the server notices.
   `0x60` is now named. One that several things can answer says `ambiguous`, lists up to three in
   `names[].candidates`, and a note reads `ambiguous: <name> (<range>) | ...`.
 - `start` reads the machine type and which devices DOSBox-X installed. Where an installed device
-  answers a port, absent cards are left out, and a Tandy's own meaning replaces the PC's.
+  answers a port, absent cards are left out, and a Tandy's own meaning replaces the PC's. A port
+  nothing answers keeps every meaning: `0x22` is not taken for the PIC because its range holds it.
 - Pins scry-core 0.133.0 and scry-kb-data 1.1.0, whose port entries say which DOSBox-X device
   each is.
 - Installing the server no longer needs git-lfs: the knowledge base comes from a wheel on its
