@@ -55,3 +55,7 @@ that build. This is how that fork is kept.
   server names the capability (the command, the build option), never the fork, and what is
   posted upstream is the maintainer's own text.
 - On Windows DOSBox-X needs a console of its own: started as a pipe-fed child with none it exits within seconds with `0xC0000409`, and under a ConPTY it stays up but no byte of the debugger's screen arrives, because the debugger draws to the console it owns. So the Windows server starts it with `CREATE_NEW_CONSOLE` and reads everything through the channel. The same exit code has a second cause: `LINES` or `COLUMNS` in the environment make the release build resize its console and die at the debugger's first request.
+- A server workaround for something DOSBox-X does not offer, or does wrong, is raised as an
+  upstream patch at the moment it is designed, and asked: a branch per pull request, one card
+  labelled `upstream` kept In review until it is merged, the workaround kept until a release
+  carries the fix. Filing is the maintainers' call.
