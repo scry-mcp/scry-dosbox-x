@@ -45,8 +45,8 @@ load those still gets them.
 
 Pending work lives on the GitHub Projects board of `scry-mcp/scry-core`, which a session asks
 through the `opt-board` agent or the `board` MCP and never by listing cards from memory. This
-repository's live coordination is `.claude/plans/dosbox-x-upstream.coordination.md`, and the one
-list of what is pending is `PENDIENTE.md` in scry-core's own `.claude/plans/`.
+repository's live coordination is `.claude/plans/dosbox-x-upstream.coordination.md`, and the board
+is the one list of what is pending.
 
 ## Rules
 
