@@ -67,7 +67,6 @@ def _child(summary: Path, nodes: list[str]) -> int:
     seen = _Outcomes()
     # Own basetemp: pytest prunes the shared root's dirs under a running job.
     basetemp = Path(tempfile.mkdtemp(prefix="dosbox-x-live-pytest-tmp-"))
-    # Node ids last: `addopts` ends in `--cov`, which would swallow one.
     try:
         rc = pytest.main([*PYTEST_ARGS, "--basetemp", str(basetemp), *nodes], plugins=[seen])
     finally:
