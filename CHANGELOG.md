@@ -4,6 +4,9 @@ What a client of the server notices.
 
 ## Unreleased
 
+- Pins scry-core 0.134.0: `knowledge_find` answers where it used to say the base held nothing.
+  `scope` alone lists all a chip has, a word too many still answers the entries that hold most
+  words, and `note` names the call for the rest.
 - `start` with no `conf` on a macOS app bundle keeps the session's `cwd`: memory, screen and dump
   reads no longer answer that `MCPDUMP.BIN` cannot be opened.
 - A port is named for every meaning it can have on the running machine. A port in a range such as
