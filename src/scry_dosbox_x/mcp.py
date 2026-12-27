@@ -27,7 +27,8 @@ def refusal(name: str, arguments: dict[str, Any], cause: ValidationError) -> dic
     `found_stop_last`, which a concurrent call building its own reply must still carry.
     """
     return BOUNDARY.refused(name, arguments, lambda: st.reply(
-        status="INVALID", code="bad_argument", message=strict.schema_refusal(cause)))
+        status="INVALID", code="bad_argument",
+        message=strict.schema_refusal(cause, strict.takes(mcp, name))))
 
 
 #: What a refusal for a running guest names as answering.

@@ -115,7 +115,7 @@ The rectangle changes at four of the 14 frames, and at frame 104, 944 of its pix
 - `transitions`: For `region`: each change as `[frame, value]`, the first `limit` of them; `transitions_total` counts them all.
 - `path`: For `region`: a JSON file written beside the manifest, with every transition and each frame's value.
 
-<details><summary>All 33 reply fields</summary>
+<details><summary>All 35 reply fields</summary>
 
 - `a` (object or string)
 - `b` (object or string)
@@ -140,7 +140,9 @@ The rectangle changes at four of the 14 frames, and at frame 104, 944 of its pix
 - `missing` (array)
 - `missing_total` (integer)
 - `only_in_a` (array)
+- `only_in_a_total` (integer)
 - `only_in_b` (array)
+- `only_in_b_total` (integer)
 - `pairs` (integer)
 - `path` (string)
 - `series` (string)
@@ -197,8 +199,8 @@ Compare PNGs, series or a region of one, in numbers. `crop` [x, y, w, h]; `limit
 0..255. Reply: `differing_pixels`, `bbox`, `max_delta`, `width`, `height`.
 
 `series`: `scry-series/1` manifests `a`, `b`. Reply: `pairs`, `identical`, `differing`,
-`first_differing`, `only_in_a`, `only_in_b`; `control_silent` names the `series` when a
-series that cannot differ stopped it.
+`first_differing`, `only_in_a`, `only_in_b`, `only_in_a_total`, `only_in_b_total`;
+`control_silent` names the `series` when a series that cannot differ stopped it.
 
 `region`: `crop` of `manifest` by `measure`: `signature`, `changed_pixels`, or `match`
 against `ref` at `threshold` (0.98). Reply: `start`, `transitions`, `gaps`,

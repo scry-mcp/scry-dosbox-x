@@ -250,3 +250,10 @@ def test_a_scan_start_without_a_length_is_refused_by_name() -> None:
     from scry_dosbox_x import session as ds
     with pytest.raises(ds.Invalid, match="length"):
         checks.BY_OP["scan"](method="start", ref="0000:0400")
+
+
+def test_an_argument_the_tool_does_not_take_is_answered_with_the_ones_it_takes() -> None:
+    reply = asyncio.run(server.mcp.call_tool("disassemble", {"ref": "0x0", "lenght": 2}))
+    message = reply.structured_content["message"]
+    assert ". `disassemble` takes `ref`" in message, message
+    assert message.endswith("for `lenght`, did you mean `length`?"), message
